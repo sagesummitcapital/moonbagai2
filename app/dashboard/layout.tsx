@@ -3,6 +3,7 @@ import { ClerkProvider, UserButton } from "@clerk/nextjs";
 import { getOwnerAccess } from "@/lib/auth/owner";
 import { DashNav } from "./_components/DashNav";
 import RefreshButton from "./_components/RefreshButton";
+import PageClock from "./_components/PageClock";
 import { clerkAppearance } from "./_components/clerkAppearance";
 
 export const dynamic = "force-dynamic";
@@ -11,29 +12,26 @@ export const metadata = { title: "Moonbag — Desk", robots: { index: false, fol
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const access = await getOwnerAccess();
   // Server render time, Phoenix. Re-rendered by the Refresh button (router.refresh) so it doubles as "last updated".
-  const builtAt = new Date().toLocaleTimeString("en-US", { timeZone: "America/Phoenix", hour: "numeric", minute: "2-digit" });
+  const built = new Date();
+  const builtAt = built.toLocaleTimeString("en-US", { timeZone: "America/Phoenix", hour: "numeric", minute: "2-digit" });
 
   return (
     <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
       <div className="relative min-h-screen bg-black text-white">
-        <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/85 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-5 py-3 md:px-8">
-            <div className="flex items-center justify-between gap-3">
-              <Link href="/dashboard" className="font-semibold tracking-tight">
-                moonbag<span className="text-gradient">.ai</span>
+        <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-black/90 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 pt-2 md:px-8">
+            <div className="flex min-h-[40px] items-center justify-between gap-2">
+              <Link href="/dashboard" className="inline-flex min-h-[40px] items-center text-[15px] font-semibold tracking-tight text-white">
+                moonbag<span className="text-white/40">.ai</span>
                 <span className="ml-2 hidden font-mono text-[11px] uppercase tracking-[0.2em] text-white/40 sm:inline">desk</span>
               </Link>
-              <div className="flex items-center gap-3">
-                {access.allowed && (
-                  <span className="font-mono text-[11px] tabular-nums text-white/35" title="When this page was built (Phoenix). Refresh pulls live prices and rebuilds it.">
-                    as of {builtAt}
-                  </span>
-                )}
+              <div className="flex items-center gap-2 sm:gap-3">
+                {access.allowed && <PageClock at={built.toISOString()} label={builtAt} />}
                 {access.allowed && <RefreshButton />}
                 <UserButton />
               </div>
             </div>
-            {access.allowed && <DashNav />}
+            {access.allowed ? <DashNav /> : <div className="h-2" aria-hidden />}
           </div>
         </header>
 

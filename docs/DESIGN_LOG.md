@@ -154,3 +154,17 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Data gaps (for Claude, outside the design pass): no positions-value or unrealised P&L total on either book; Robinhood shows both box.openRisk and the page's own (entry − stop) × qty sum, so confirm they agree; Coinbase max_open_risk_pct and hand-off fields are read through casts (missing from types); Robinhood current_stop can be null while stop is set ("Stop now —"); loadLive upper-cases symbols but the pages look prices up by the raw symbol; "FUD boost" and the "thesis: LONG_TERM_THESIS.md" badge need plain-English names; prices cache for an hour (REVALIDATE_S = 3600).
 - Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm registry unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only missing-package/key-prop noise vs baseline. ~375 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
+
+## 2026-11-28 — Nav shell: a slimmer header with a clock you can read
+- The header's "as of" data time is now a readable clock: 14px near-white instrument numerals with "PHX" (was 11px at 35% white, the faintest thing in the header).
+- The clock shows its age ("as of · 3m ago") and keeps counting while the tab sits open, so an old tab no longer looks fresh. Neutral colour; no new warning rule.
+- The five pages (Today · Levels · Setups · Scorecard · System) sit in one flat row on the phone instead of a 3 + 2 box: sticky header roughly 165px → 95px on pages without a sub-row (about 210px → 135px with one).
+- The current page is marked with a white bar on the header hairline and a quiet white pill in the sub-row; the green dot is gone, so green stays for money.
+- Refresh is neutral hairline chrome instead of green-filled; on the phone it's a 40px icon (the clock beside it shows the new time). A failed refresh turns rose and says so. Refresh logic unchanged.
+- System's sub-row: System · Agents · Leverage desk first, then a hairline "ARCHIVE" label and the nine older pages in a dimmer shade. "Old desk" is now "Leverage desk" (same address). The sub-row scrolls to the page you're on.
+- Smaller: logo ".ai" plain grey instead of gradient; header padding lines up with page content; keyboard focus ring on nav links.
+- Files: app/dashboard/layout.tsx, app/dashboard/_components/DashNav.tsx, app/dashboard/_components/RefreshButton.tsx, app/dashboard/_components/PageClock.tsx (new)
+- Held back (needs Stavros's OK): colouring the header clock by age (amber > 5 min, rose > 15 min — a new warning rule); a one-tap leverage desk from every page (sixth tab or header shortcut — changes the CR-78 five-page layout); moving the leverage desk out of System; renaming "Old home"; folding the archive behind a "More" tap.
+- Data gaps (for Claude, outside the design pass): the header clock is the layout's build time, which Next may keep across in-app page changes, so it can read older than the page (safe direction, now visible via the age); no single "oldest data on this page" time; refreshLive() returns only ok/at, so a failure can't say which feed; globals.css `[id] { scroll-margin-top: 7.5rem }` is a little short of the ~135px header with a sub-row.
+- Reviewed from code only (live site asked for a sign-in in the Claude browser). npm registry unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only missing-package/JSX noise vs baseline. ~228 changed lines. Built on Fable.
+- Stavros's reaction: (pending)

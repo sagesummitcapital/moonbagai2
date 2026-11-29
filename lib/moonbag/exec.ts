@@ -13,6 +13,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  *  - His BloFin rules are checked before every order: 1% risk (BLOFIN_RISK_PCT, capped at 2%), stop for the day after −2% or two losses,
  *    one trade per coin, combined open risk ≤ 15%, leverage capped so liquidation sits well beyond the stop.
  *  - Each signal is handled once (exec_orders.signal_id is the primary key).
+ * CR-107 (Stavros 11/29: "make it live - use it with blofin"): the limit-ladder strategy places RESTING limits (valid 5 days);
+ * the bridge cancels any that expire or run to target unfilled. A resting order keeps its coin busy and counts toward open risk.
  * Fills, partials and closes come back through the existing read-only BloFin sync (blofin_* tables, v_blofin_reconcile).
  */
 const BASE = "https://openapi.blofin.com";
@@ -83,7 +85,12 @@ export async function runBridge() {
     const base = { signal_id: q.signal_id, coin: q.coin, side: q.side, inst_id: instId, entry, stop, tp, equity, risk_pct: riskPct, mode: live ? "live" : "paper" };
     // claim the signal first so it is never sent twice
     const claim = await db.from("exec_orders").insert({ ...base, status: "sending" });
-    if (claim.error) continue; // already handled by another run
+    if (claim.error) {
+      // retry only an order BloFin rejected for a key/setup problem (v_exec_queue lists those); anything else was already handled
+      const retry = await db.from("exec_orders").update({ ...base, status: "sending", updated_at: new Date().toISOString() })
+        .eq("signal_id", q.signal_id).eq("status", "error").select("signal_id");
+      if (retry.error || !retry.data?.length) continue;
+    }
     const done = async (patch: Record<string, unknown>) => {
       await db.from("exec_orders").update({ ...patch, updated_at: new Date().toISOString() }).eq("signal_id", q.signal_id);
       out.push({ signal_id: q.signal_id, ...patch });
@@ -132,5 +139,21 @@ export async function runBridge() {
       await done({ status: "error", reason: e instanceof Error ? e.message.slice(0, 300) : "unknown error" });
     }
   }
-  return { live, trade_key: tradeKeyConfigured(), risk_pct: riskPct, handled: out };
+  // CR-107: cancel resting limits whose window ended or that ran to target without filling (v_exec_cancel).
+  const cancelled: Record<string, unknown>[] = [];
+  if (live) {
+    const { data: stale } = await db.from("v_exec_cancel").select("signal_id, inst_id, blofin_order_id, signal_status");
+    for (const s of (stale ?? []) as { signal_id: string; inst_id: string; blofin_order_id: string; signal_status: string }[]) {
+      try {
+        await call("POST", "/api/v1/trade/cancel-order", { instId: s.inst_id, orderId: s.blofin_order_id });
+        await db.from("exec_orders").update({ status: "cancelled", reason: `cancelled unfilled: ${s.signal_status}`, updated_at: new Date().toISOString() }).eq("signal_id", s.signal_id);
+        cancelled.push({ signal_id: s.signal_id, status: "cancelled" });
+      } catch (e) {
+        // already filled or already gone on BloFin: stop retrying; the BloFin sync records any position
+        await db.from("exec_orders").update({ status: "closed_out", reason: `cancel refused (${e instanceof Error ? e.message.slice(0, 120) : "error"}) — filled or already gone`, updated_at: new Date().toISOString() }).eq("signal_id", s.signal_id);
+        cancelled.push({ signal_id: s.signal_id, status: "closed_out" });
+      }
+    }
+  }
+  return { live, trade_key: tradeKeyConfigured(), risk_pct: riskPct, handled: out, cancelled };
 }
