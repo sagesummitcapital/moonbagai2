@@ -8,6 +8,49 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-11-29 (Stavros, in Cowork) — read this first; it overrides anything older below
+
+**Hourly trades for Stavros (CR-114).** Every hour at :00 Phoenix time Moonbag posts ONE desk-journal note that starts
+`FOR GROK — HOURLY SETUPS`. It is written by the database (no TradingView calls), only when something is live or setting up.
+
+Grok's hourly agent (run at :02 past every hour):
+1. `GET /desk-journal?days=1` → take the newest entry whose text starts with `FOR GROK — HOURLY SETUPS`.
+2. If it was posted in the last 10 minutes and you haven't relayed it yet, send it to Stavros in plain words, keeping every number
+   (coin, side, entry, stop, target, BloFin size, prop sizes). Lead with anything new since the last hour.
+3. No new note = nothing live or setting up. Stay quiet (don't message him "nothing").
+4. Also relay right away any `FOR GROK — BLOFIN LADDER ALERT …`, `FOR GROK — GOLD TRADE …` or `FOR GROK — PROP TRADE …` note,
+   and any `FOR GROK + STAVROS — hourly watchdog` note.
+
+The note has three sections:
+- **LIVE NOW**: trades already sent and still valid. `LIMIT` = not triggered yet; `FILLED` = price hit the entry (in the paper record).
+- **SETTING UP**: ladder levels within 3% of price, not triggered yet (nearest level per coin).
+- **A+ LIMIT SETUPS**: A+ limits from the limit desk (only from strategies that aren't losing; never one whose TP1 is already reached).
+Each line carries the BloFin size at 1% risk and the Breakout prop sizes (BRK-PRO-10K-1 any coin; BRK-PRO-25K-1 BTC only; LOCKED or
+"no risk room" when the prop plan blocks it).
+
+**Who places orders.** Stavros places every BloFin and prop order himself. BloFin auto-trading is OFF: BloFin's API keys (BloFin MCP /
+third-party types) reject orders with "brokerId is required", so the bridge only runs if `risk_config.blofin.auto_execute` is true
+(it is false). Prop orders still go through `/prop/check` first.
+
+**His limits.** BloFin: 1% risk per trade, at most **2 BloFin trades at a time** (an unfilled limit he placed counts as one), daily stop
+at −2% or two losses, one trade per coin. The Sunday system review has a `BLOFIN WEEKLY` line recommending raise to 3 / keep / cut to 1;
+ask him — Claude changes the limit only after he says yes in Cowork.
+
+**Strategies sending trades now** (all graded on moonbag.ai → Setups, "Every trade Moonbag sent you", whether he takes them or not):
+- `ladder_4h` — resting limit at the last 4H swing high (short, every coin) or swing low (long: BTC, ETH, SOL, HYPE only), with the
+  200-candle 4H trend; stop 3 ATR; target 2R; valid 5 days. Sent when price is within 1.5% of the level and he has room under the
+  2-at-a-time limit (`FOR GROK — BLOFIN LADDER ALERT`). Backtest 225 trades, 61% wins, +0.82R — optimistic (best of ~12 variants);
+  live results decide, the gate pulls it automatically if it loses.
+- `h30s3bo`, `donchian_1d`, `monday_breakout`, `my_plans` — as before (`FOR GROK — PROP TRADE` notes).
+- `gold_1d` (XAU-USDT on BloFin) — PAPER until the daily gate promotes it; then `FOR GROK — GOLD TRADE` notes.
+
+**TradingView.** MB TRADE alerts are made by the prop-alerts task every hour at :20. The TradingView daily alert quota runs out
+some days; when it does you get `FOR GROK — PROP ALERT NOT SENT` — then your relay is the only way he hears about the trade.
+
+**Robinhood / Coinbase.** The 40% active sleeve is PAPER (his choice "paper first"), reported every Sunday as `SPOT SLEEVE (PAPER)`.
+When he moves it live, YOU execute those trades under the existing rules (Robinhood: confirm with him before placing). Long-term holds
+are never traded or sold: SpaceX, Tesla, NVIDIA, and a core of BTC, ETH and HYPE.
+
 ## Current rules (Stavros, 2026-11-09) — these override anything older further down this file
 
 - **Mission:** make money on BloFin and the Breakout prop account. Only bring him what does that or protects capital. His attention is the scarcest resource.
