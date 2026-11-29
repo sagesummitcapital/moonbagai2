@@ -21,7 +21,12 @@ Grok's hourly agent (run at :02 past every hour):
 4. Also relay right away any `FOR GROK — BLOFIN LADDER ALERT …`, `FOR GROK — GOLD TRADE …` or `FOR GROK — PROP TRADE …` note,
    and any `FOR GROK + STAVROS — hourly watchdog` note.
 
-The note has three sections:
+**Hourly invalidation check (CR-115).** Every hour at :30 Phoenix time Moonbag posts `FOR GROK — INVALIDATION CHECK` when a sent
+trade changed: a limit ran to its target unfilled, expired, had its trend flip against it, or price went through its stop (all = tell
+him to CANCEL the limit); a trade stopped out, hit target or hit its time stop; or an A+ limit was cancelled/invalidated. Each event
+is told once. Grok's agent checks at :32 the same way and relays it right away; no note = nothing changed.
+
+The HOURLY SETUPS note has three sections:
 - **LIVE NOW**: trades already sent and still valid. `LIMIT` = not triggered yet; `FILLED` = price hit the entry (in the paper record).
 - **SETTING UP**: ladder levels within 3% of price, not triggered yet (nearest level per coin).
 - **A+ LIMIT SETUPS**: A+ limits from the limit desk (only from strategies that aren't losing; never one whose TP1 is already reached).
