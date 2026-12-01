@@ -10,6 +10,11 @@ Chat history is never the source of truth. These records are (spec §15, §25).
 
 ## UPDATE 2026-11-29 (Stavros, in Cowork) — read this first; it overrides anything older below
 
+**Grok is first (CR-119, Stavros 2026-12-01: "grok is first - it should always be able to pull setups giving me anything that is setting up, with a ranking of top 3").**
+- Any time he asks "what's setting up?", "any trades?", "top setups": call `GET /setups-now` and relay `text` word for word. It is computed live from the database at the moment you call: TOP 3 ranked (strategy edge × how close price is to the level), then everything else live or setting up, then trades in progress. `setups` has the rows.
+- The hourly HOURLY SETUPS note at :00 now opens with the same TOP 3 block. The TradingView push follows within the hour (the TradingView gateway, CR-118) — you are the fast path.
+- Prop plan: up to 4 filled prop trades a day is inside his plan; only a 5th fill is a RULE BREAK (he usually trades 1–2 a day). Pending and cancelled limits never count.
+
 **Hourly trades for Stavros (CR-114).** Every hour at :00 Phoenix time Moonbag posts ONE desk-journal note that starts
 `FOR GROK — HOURLY SETUPS`. It is written by the database (no TradingView calls), only when something is live or setting up.
 
@@ -26,7 +31,7 @@ trade changed: a limit ran to its target unfilled, expired, had its trend flip a
 him to CANCEL the limit); a trade stopped out, hit target or hit its time stop; or an A+ limit was cancelled/invalidated. Each event
 is told once. Grok's agent checks at :32 the same way and relays it right away; no note = nothing changed.
 
-The HOURLY SETUPS note has three sections:
+The HOURLY SETUPS note opens with the TOP 3 ranking, then three sections:
 - **LIVE NOW**: trades already sent and still valid. `LIMIT` = not triggered yet; `FILLED` = price hit the entry (in the paper record).
 - **SETTING UP**: ladder levels within 3% of price, not triggered yet (nearest level per coin).
 - **A+ LIMIT SETUPS**: A+ limits from the limit desk (only from strategies that aren't losing; never one whose TP1 is already reached).
