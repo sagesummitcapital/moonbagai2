@@ -6,7 +6,7 @@ import type { PriceMap } from "@/lib/moonbag/prices";
 import { whenShort } from "./ui";
 
 const LABEL = "text-[11px] font-medium uppercase tracking-[0.16em] text-white/45";
-const RAIL = { ok: "bg-white/20", caution: "bg-amber-300", stop: "bg-rose-400" };
+const RAIL = { ok: "bg-white/20", caution: "bg-amber-300", stop: "bg-rose-400", go: "bg-accent-green" };
 
 export function BookHero({ label, value, sub, state = "ok", children, foot }: {
   label: ReactNode; value: ReactNode; sub?: ReactNode;
