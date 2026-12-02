@@ -1,6 +1,7 @@
 import { withAgent, json, BadRequest } from "@/lib/moonbag/apiAuth";
 
 const asBad = (e: unknown) => new BadRequest(e instanceof Error ? e.message : String(e));
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { checkPropTrade, checkText, checklistText, getPlanState, PRE_TRADE_CHECKLIST } from "@/lib/moonbag/propPlan";
 
 export const dynamic = "force-dynamic";
@@ -11,18 +12,26 @@ export const dynamic = "force-dynamic";
  * GET /prop/check?account_id=…&coin=BTC&side=long&entry=…&stop=…[&qty=…][&leverage=…][&grade=A+][&target=…] → PASS or BLOCK + reasons + max size
  * STALE = the last firm balance is older than the last prop fill, or 4h+ with a trade open: post a fresh snapshot first.
  * grade below A (or missing) is a warning, not a block.
+ * CR-125 (2026-12-02): every answer opens with the CR-122 A+ prop rules, today's A+ locks and (with a trade) whether it is A+
+ *   (&strategy=<strategy_key> of the Moonbag setup; none = his own plan) and the A+ size. These override older plan text below.
  * CR-74: every answer carries his 11-item pre-trade checklist (`checklist`, and in `text`) — reminders only, never a block.
  */
 export const GET = withAgent(["claude", "grok"], async (req) => {
   const q = new URL(req.url).searchParams;
   const account = q.get("account_id")?.trim() || "BRK-PRO-10K-1";
   const coin = q.get("coin")?.trim().toUpperCase();
+  const num = (k: string) => (q.get(k) ? Number(q.get(k)) : null);
+  const aplus = await supabaseAdmin().rpc("mb_aplus_check", {
+    p_account: account, p_coin: coin ?? null, p_side: (q.get("side") ?? "").toLowerCase() || null,
+    p_entry: num("entry"), p_stop: num("stop"), p_strategy: q.get("strategy")?.trim() || null,
+  });
+  const head = aplus.error ? "" : `${(aplus.data as { text: string }).text}\n`;
   if (!coin) {
     const state = await getPlanState(account).catch((e) => { throw asBad(e); });
     const text = state.status === "OPEN"
       ? `PROP PLAN — OPEN. Risk allowed on the next trade: $${state.allowed_risk}. ${state.trades_left} trade(s) and ${state.losses_left} loss(es) left today.`
       : `PROP PLAN — ${state.status}: ${state.locks.join("; ")}.`;
-    return json({ ok: true, text: state.status === "OPEN" ? `${text}\n${checklistText()}` : text, state, checklist: PRE_TRADE_CHECKLIST });
+    return json({ ok: true, text: head + (state.status === "OPEN" ? `${text}\n${checklistText()}` : text), aplus: aplus.data ?? null, state, checklist: PRE_TRADE_CHECKLIST });
   }
   const side = (q.get("side") ?? "").toLowerCase();
   const entry = Number(q.get("entry"));
@@ -34,5 +43,5 @@ export const GET = withAgent(["claude", "grok"], async (req) => {
   const grade = q.get("grade")?.trim() || null;
   const target = q.get("target") ? Number(q.get("target")) : null;
   const check = await checkPropTrade({ account, coin, side, entry, stop, qty, leverage, grade, target }).catch((e) => { throw asBad(e); });
-  return json({ ok: true, text: checkText(check, coin, side), ...check, checklist: PRE_TRADE_CHECKLIST });
+  return json({ ok: true, text: head + checkText(check, coin, side), aplus: aplus.data ?? null, ...check, checklist: PRE_TRADE_CHECKLIST });
 });

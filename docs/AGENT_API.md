@@ -37,7 +37,7 @@ sent; the rest are still graded. Every sent trade is graded to the end. The dail
 **Grok is first (CR-119, Stavros 2026-12-01: "grok is first - it should always be able to pull setups giving me anything that is setting up, with a ranking of top 3").**
 - Any time he asks "what's setting up?", "any trades?", "top setups": call `GET /setups-now` and relay `text` word for word. It is computed live from the database at the moment you call: TOP 3 ranked (strategy edge × how close price is to the level), then everything else live or setting up, then trades in progress. `setups` has the rows.
 - The hourly HOURLY SETUPS note at :00 now opens with the same TOP 3 block. The TradingView push follows within the hour (the TradingView gateway, CR-118) — you are the fast path.
-- Prop plan: up to 4 filled prop trades a day is inside his plan; only a 5th fill is a RULE BREAK (he usually trades 1–2 a day). Pending and cancelled limits never count.
+- Prop plan: superseded by CR-122 (top section): A+ only, 1 FILLED trade per account per firm day, a loss ends the day, 2 losses end the week. Pending and cancelled limits never count.
 
 **Hourly trades for Stavros (CR-114).** Every hour at :00 Phoenix time Moonbag posts ONE desk-journal note that starts
 `FOR GROK — HOURLY SETUPS`. It is written by the database (no TradingView calls), only when something is live or setting up.
@@ -59,12 +59,12 @@ The HOURLY SETUPS note opens with the TOP 3 ranking, then three sections:
 - **LIVE NOW**: trades already sent and still valid. `LIMIT` = not triggered yet; `FILLED` = price hit the entry (in the paper record).
 - **SETTING UP**: ladder levels within 3% of price, not triggered yet (nearest level per coin).
 - **A+ LIMIT SETUPS**: A+ limits from the limit desk (only from strategies that aren't losing; never one whose TP1 is already reached).
-Each line carries the BloFin size at 1% risk and the Breakout prop sizes (BRK-PRO-10K-1 any coin; BRK-PRO-25K-1 BTC only; LOCKED or
-"no risk room" when the prop plan blocks it).
+Each line carries the BloFin size at 1% risk. Breakout sizes appear ONLY on lines marked A+ PROP (CR-122); both accounts allow any coin.
 
 **Who places orders.** Stavros places every BloFin and prop order himself. BloFin auto-trading is OFF: BloFin's API keys (BloFin MCP /
 third-party types) reject orders with "brokerId is required", so the bridge only runs if `risk_config.blofin.auto_execute` is true
-(it is false). Prop orders still go through `/prop/check` first.
+(it is false). Prop orders still go through `/prop/check` first: since CR-125 its `text` opens with the A+ rules, today's A+ locks and,
+with `&strategy=<strategy_key>`, whether the setup is A+ plus the A+ size. That first line wins over any older plan text below it.
 
 **His limits.** BloFin: 1% risk per trade, at most **2 BloFin trades at a time** (an unfilled limit he placed counts as one), daily stop
 at −2% or two losses, one trade per coin. The Sunday system review has a `BLOFIN WEEKLY` line recommending raise to 3 / keep / cut to 1;
