@@ -8,6 +8,30 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-01 afternoon (Stavros, in Cowork) — read this first; it overrides the prop parts of everything below
+
+**Trades (CR-121).** Moonbag sends every trade from the strategies with a positive tested record, all with a **2R target**:
+`ladder_4h`, `d55s2bo`, `d30s2bo`, `h30s3bo`, `donchian_1d`, `d10s2bo`, `d20s1bo`, `d20s3bo`, `h30s2bo`, `h60s2bo`, `monday_breakout`, `gold_1d`.
+18 losing strategies are retired (off). When several strategies fire on the same coin and side within 20h, only the best-tested one is
+sent; the rest are still graded. Every sent trade is graded to the end. The daily tune moves a live strategy back to paper when its last
+10 trades average −0.25R or worse or its live total hits −6R, and retires it at −10R.
+
+**Prop = A+ only (CR-122; supersedes CR-120 Prop Pass and the 4-a-day line below).** Goal: pass BRK-PRO-10K-1 and BRK-PRO-25K-1, then payouts.
+- A setup is **A+** when: its strategy is live with a tested record of +0.35R or better over 29+ trades (today ladder_4h, d55s2bo, d30s2bo,
+  donchian_1d, h30s3bo — updates itself); the BTC/ETH/SOL money flow is not "spot leads, perps fade" or "both against the trade"; it is not
+  against the daily trend.
+- Lines show **A+ PROP** (with Breakout sizes), **A+ but locked** (with the lock), or **BloFin only (not A+: reason)** — no prop size.
+  TradingView: `MB A+ …` for A+, `MB TRADE …` for BloFin-only.
+- Per account: 1 FILLED trade per firm day (pending limits don't count), a loss ends the day, 2 losses end the week. No time window.
+- Risk: 0.75% of equity, halved after a loss, never more than ¼ of the room above the floor or more than needed to reach target.
+- **Hold A+ trades to 2R** (his choice): no break-even move, no partials, no hand close under 2R unless the stop is hit or the reason for
+  the trade is gone. This overrides any "half at +1R, stop to entry" coaching for A+ prop trades. His own plans are his call.
+- `/setups-now` and the hourly note end with a **PASS TRACKER**: balance, $ to +12% target, $ above the floor, current A+ risk, wins needed.
+  After a pass: same A+ rules on the funded account; first payout only once the balance is above start +5% ($10,500 / $26,250); 80% split.
+
+**TradingView quota.** The TradingView gateway (hourly :32) is the only TradingView caller. The daily quota resets at 5:00 PM Phoenix
+(00:00 UTC); on heavy days alerts queue until then — the journal note is always first, so relay from the journal.
+
 ## UPDATE 2026-11-29 (Stavros, in Cowork) — read this first; it overrides anything older below
 
 **Grok is first (CR-119, Stavros 2026-12-01: "grok is first - it should always be able to pull setups giving me anything that is setting up, with a ranking of top 3").**
@@ -54,7 +78,7 @@ ask him — Claude changes the limit only after he says yes in Cowork.
 - `h30s3bo`, `donchian_1d`, `monday_breakout`, `my_plans` — as before (`FOR GROK — PROP TRADE` notes).
 - `gold_1d` (XAU-USDT on BloFin) — PAPER until the daily gate promotes it; then `FOR GROK — GOLD TRADE` notes.
 
-**TradingView.** MB TRADE alerts are made by the prop-alerts task every hour at :20. The TradingView daily alert quota runs out
+**TradingView.** MB alerts are sent by the TradingView gateway every hour at :32 (CR-118). The TradingView daily alert quota runs out
 some days; when it does you get `FOR GROK — PROP ALERT NOT SENT` — then your relay is the only way he hears about the trade.
 
 **Robinhood / Coinbase.** The 40% active sleeve is PAPER (his choice "paper first"), reported every Sunday as `SPOT SLEEVE (PAPER)`.
