@@ -184,3 +184,20 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Next untouched surfaces: Levels (ladder labels 9.5px, some row summaries) and Scorecard.
 - Reviewed from code only (live site asked for a sign-in in the Claude browser). npm registry unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only key-prop noise vs baseline. ~305 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
+
+## 2026-12-04 — Levels page (level map): the 3-second read
+- One answer at the top: "At a line now" is the hero number ("2 of 11"), green with a pulsing dot only when an A+ setup is live; "—" if the levels failed to load, never a false 0.
+- Beside it, one instrument row: Market gate (Confirmed / Patience / No flip line, same full sentence as before), A+ setup live, Swept and closed back, At a level, Changed since yesterday — each with its count and the coin names.
+- Every clock sits in the top panel's footer: levels time and prices time (same stamps and age colours as before), page read in Phoenix time, and an "oldest price · COIN" stamp when one coin's price is older than the first row's.
+- Each coin row carries its own price time (green/amber/red by age, the same 30-minute rule the page's price stamp already used), so a lagging feed like SOL shows on its row.
+- The 9.5px labels under the track are gone: each row names "Next below" (green) and "Next above" (rose) at readable size — line name, price, distance, plus "then …" for the line after it. Ticks stay on the track.
+- No line on one side reads in words: "No line below — price is under every line on file" (neutral, not a new warning).
+- Status pill in plain words at 11.5px ("A+ setup live", "Swept, closed back", "At a level", "Wait"). A coin at a line gets a brighter frame and its one-sentence read on the row; waiting coins keep it inside the tap.
+- Smaller: "changed" dot has its word; higher/lower timeframe bias letters show on the phone too; a chevron shows a row opens; section headings read "3 coins · 1 at a line"; the long explanation folds under "How to read this page" while "Context only — only Moonbag A/A+ setups are trades" and the BloFin price note stay visible.
+- Files: app/dashboard/levels/page.tsx
+- Placement notes: the two stamps moved from under the title into the top panel's footer; "Your market view" now sits under the top panel; the "No levels yet" message and the "N of M coins at a level or triggered" line moved into the top panel.
+- Held back (needs Stavros's OK): a per-row "lines stale / played out" or "cooling" label (no such field on the Levels rows — new rule); an amber/rose "broke below the range low" warning; sorting coins at a line to the top (changes your coin order); turning the top panel amber/red when levels or prices are old; tap-to-jump from coin names to rows.
+- Data gaps (for Claude, outside the design pass): page stamps read only the first row's computed_at / price_at — no per-coin "levels computed" time or single oldest-data value; no per-coin feed status (the SOL 429) reaches this page; no stale/cooling flag on v_levels_board though the desk uses those words daily; statusWord says "Wait — mid-range" even when price is outside every line (needs a loader state); Level.dist_pct printed as stored (mixed decimals); BiasChip unused in levels/page.tsx; Outlook.levels and his_words loaded but not shown.
+- Next untouched surfaces: Scorecard; Range board (Board.tsx) 10.5px labels and "Scout's rotation" copy.
+- Reviewed from code only (live site asked for a sign-in in the Claude browser). npm registry unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only JSX noise vs baseline. ~250 changed lines. Built on Fable.
+- Stavros's reaction: (pending)
