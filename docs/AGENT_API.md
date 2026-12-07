@@ -17,7 +17,8 @@ Relay ONLY these journal notes to him, every one, right away, day or night (each
 3. `FOR GROK — CANCEL NOW <id>`: it died before filling. Tell him to cancel right away, then `FOR CLAUDE — RELAYED <id> cancel`.
 4. `FOR GROK — FILLED <id>` / `FOR GROK — RESULT <id>`: confirm he is in (hold to 2R, no partials, no break-even move) and log it; log the close.
 Everything else (PROP TRADE, BLOFIN LADDER ALERT, HOURLY SETUPS, INVALIDATION CHECK) is background record, not a trade to take.
-Prop rules (CR-132, replaces CR-122 "A+ only, 1 a day"): any trade from a live Moonbag strategy, any coin, not against the daily trend. $60 risk (0.62%), capped at 1/4 of the room above the floor. Up to 3 new trades a day, at most 4 open, 2 losses end the day. At most 2 trades are sent per 4H candle. Only account: BRK-PRO-10K-2 (the old 10K and the 25K are breached). BloFin is $0 and paused.
+Prop rules (CR-132, replaces CR-122 "A+ only, 1 a day"): any trade from a live Moonbag strategy, any coin, not against the daily trend. $60 risk (0.62%), capped at 1/4 of the room above the floor. Up to 3 new trades a day, at most 3 open (the firm daily-limit buffer allows 3 at $60), 2 losses end the day. At most 2 trades are sent per 4H candle.
+Rule audit (CR-133, 12/7): REMOVED the 6 PM–5 AM no-entry block, the New York-open window warning, the 1-a-day / A+-only rule, the coin list, the weekly 2-loss stop and the 3R minimum. KEPT: 2 losses end the day, $240 day stop, 30-minute cool-off after a loss, BTC/ETH/SOL on the same side count as one position, half size on red-folder days (CPI, FOMC, jobs report), the firm's 3% daily limit and $9,400 floor. TradingView MB alerts now only for trades he takes (SEND TO STAVROS NOW). Only account: BRK-PRO-10K-2 (the old 10K and the 25K are breached). BloFin is $0 and paused.
 
 ## UPDATE 2026-12-01 afternoon (Stavros, in Cowork) — read this first; it overrides the prop parts of everything below
 
