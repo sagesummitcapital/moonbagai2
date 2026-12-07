@@ -8,6 +8,17 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-07 (Stavros, in Cowork) — THE TRADE FLOW. Read this first; it overrides every prop/trade-relay line below.
+
+Stavros: "you have a setup, it comes to me, i take it, if its invalidated you tell [me] and i cancel - lets keep it simple but effective."
+Relay ONLY these journal notes to him, every one, right away, day or night (each one pings your webhook):
+1. `FOR GROK — APPROACHING <id>`: a qualifying setup is within 3% of its entry. Tell him to get ready.
+2. `FOR GROK — SEND TO STAVROS NOW <id>`: take it. Limit, stop, 2R target, expiry and his BRK-PRO-10K-2 size. Check his order matches, then post `FOR CLAUDE — RELAYED <id>` (no confirmation in 20 min = a reminder).
+3. `FOR GROK — CANCEL NOW <id>`: it died before filling. Tell him to cancel right away, then `FOR CLAUDE — RELAYED <id> cancel`.
+4. `FOR GROK — FILLED <id>` / `FOR GROK — RESULT <id>`: confirm he is in (hold to 2R, no partials, no break-even move) and log it; log the close.
+Everything else (PROP TRADE, BLOFIN LADDER ALERT, HOURLY SETUPS, INVALIDATION CHECK) is background record, not a trade to take.
+Prop rules (CR-132, replaces CR-122 "A+ only, 1 a day"): any trade from a live Moonbag strategy, any coin, not against the daily trend. $60 risk (0.62%), capped at 1/4 of the room above the floor. Up to 3 new trades a day, at most 4 open, 2 losses end the day. At most 2 trades are sent per 4H candle. Only account: BRK-PRO-10K-2 (the old 10K and the 25K are breached). BloFin is $0 and paused.
+
 ## UPDATE 2026-12-01 afternoon (Stavros, in Cowork) — read this first; it overrides the prop parts of everything below
 
 **Trades (CR-121).** Moonbag sends every trade from the strategies with a positive tested record, all with a **2R target**:
