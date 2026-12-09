@@ -201,3 +201,27 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Next untouched surfaces: Scorecard; Range board (Board.tsx) 10.5px labels and "Scout's rotation" copy.
 - Reviewed from code only (live site asked for a sign-in in the Claude browser). npm registry unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only JSX noise vs baseline. ~250 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
+
+## 2026-12-07 — Scorecard: the 3-second read
+- One big number at the top: "Average per trade · last 20 trades", with a green rail above zero and a rose rail below. It uses the same top panel as Levels, Prop and Tracker. It reads "—" when there are no trades, and says "figures are blanks, not zeros" if the scorecard didn't load.
+- Four instruments beside it: Win rate (with a thin bar and a tick at the rate you need to break even), Rules kept over the last 14 days (off plan, away from a level, trades, net R, net $), Average win and Average loss (all-time figures underneath). Same numbers as before.
+- Clocks in the top panel's footer: the scorecard "as of" stamp (same green/amber/red against 1h), plus a new "page read" time in Phoenix.
+- Habits moved up to directly under the top panel. The costliest one is marked "Fix first" with a rose rail and its R cost as a figure. Each habit reads as three clean lines on a phone.
+- "Where your R comes from": Shorts, Longs, Held over 1h and Held under 1h are four hairline cells (2×2 on a phone) with average R and trade count, replacing two run-on sentences. The exits sentence stays, with its numbers picked out.
+- Blanks instead of false numbers: a day with no P&L on file shows "—" and no bar instead of "$0", and win rate shows "—" instead of "—%".
+- Phone and labels: the checklist fold and every "→" link are 40px taps. The 30-day list has Day / Result / Trades headings. The checklist title counts its own checks instead of a hard-coded "11". An off-plan lesson is tagged in amber.
+- Range board: the ticket labels (Limit / Stop / TP1 / R : R) go from 10.5px to 11px, and "Scout's rotation" now reads "current rotation".
+- Files: app/dashboard/scorecard/page.tsx, app/dashboard/_components/Board.tsx
+- Placement notes: the standalone stamp row under the page title moved into the top panel's footer (still always visible). "Kept them?" moved from the rules card into the top panel. The prop-plan rules and the 11 checks are word for word.
+- Held back (needs Stavros's OK): showing loaded-but-unshown all-time average, win rate, trade count and 2R+ wins; a "last seen" date per habit; per-day R in the 30-day list; a 30-day total; which rules each lesson broke; an amber/rose hero when average loss is bigger than 1R or off-plan is above 0 (new warning rule).
+- Data gaps (for Claude, outside the design pass):
+  - mb_scorecard doesn't say what window the shorts/longs/hold-time breakdown covers.
+  - The exits sentence comes from reviews_72h, but the copy doesn't say so; reviews_72h.n and losers_never_up_03r are unused.
+  - Scorecard.prop is loaded but unused.
+  - "Take profit at 2R; alert at +1R" and "no entries 6 PM–5 AM" are hard-coded, not read from p.rules.
+  - checklistText() in propPlan.ts hard-codes "11 checks".
+  - One as_of covers every figure.
+  - The rotation's real cadence is unknown, so the label says "current".
+- Next untouched surfaces: the rest of the Range board (Board.tsx coin cards and zone tickets), Performance, Journal.
+- Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm is unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only JSX/children noise vs baseline. ~246 changed lines. Built on Fable.
+- Stavros's reaction: (pending)

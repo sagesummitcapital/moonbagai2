@@ -18,7 +18,9 @@ export const dynamic = "force-dynamic";
  */
 export const GET = withAgent(["claude", "grok"], async (req) => {
   const q = new URL(req.url).searchParams;
-  const account = q.get("account_id")?.trim() || "BRK-PRO-10K-1";
+  // CR-137: default to the live prop account (old 10K-1 / 25K are breached)
+  const live = await supabaseAdmin().from("prop_accounts").select("account_id").is("closed_at", null).eq("firm_key", "breakout").order("opened_at", { ascending: false }).limit(1);
+  const account = q.get("account_id")?.trim() || (live.data?.[0]?.account_id as string | undefined) || "BRK-PRO-10K-2";
   const coin = q.get("coin")?.trim().toUpperCase();
   const num = (k: string) => (q.get(k) ? Number(q.get(k)) : null);
   const aplus = await supabaseAdmin().rpc("mb_aplus_check", {

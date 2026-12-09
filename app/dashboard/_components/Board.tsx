@@ -23,10 +23,10 @@ function Zone({ side, p }: { side: "long" | "short"; p: BoardPlan | null }) {
       </div>
       {live ? (
         <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5 font-mono text-[12.5px] tabular-nums sm:grid-cols-4 [&>span]:min-w-0 [&>span]:break-words">
-          <span><span className="block text-[10.5px] uppercase text-white/40">{p.order === "market" ? "Market" : "Limit"}</span><span className="text-white">{px2(p.entry)}</span></span>
-          <span><span className="block text-[10.5px] uppercase text-white/40">Stop</span><span className="text-rose-300">{px2(p.stop)}</span></span>
-          <span><span className="block text-[10.5px] uppercase text-white/40">TP1</span><span className="text-accent-green">{px2(p.tp1)}</span></span>
-          <span><span className="block text-[10.5px] uppercase text-white/40">R : R</span><span className="text-white">{p.rr == null ? "—" : `1 : ${Number(p.rr).toFixed(1)}`}</span></span>
+          <span><span className="block text-[11px] uppercase tracking-[0.12em] text-white/45">{p.order === "market" ? "Market" : "Limit"}</span><span className="text-white">{px2(p.entry)}</span></span>
+          <span><span className="block text-[11px] uppercase tracking-[0.12em] text-white/45">Stop</span><span className="text-rose-300">{px2(p.stop)}</span></span>
+          <span><span className="block text-[11px] uppercase tracking-[0.12em] text-white/45">TP1</span><span className="text-accent-green">{px2(p.tp1)}</span></span>
+          <span><span className="block text-[11px] uppercase tracking-[0.12em] text-white/45">R : R</span><span className="text-white">{p.rr == null ? "—" : `1 : ${Number(p.rr).toFixed(1)}`}</span></span>
         </div>
       ) : (
         <p className="mt-1 text-[12px] text-white/50">{p.note}</p>
@@ -102,7 +102,7 @@ export function Board({ core, movers, weekPlan, window, updatedAt }: {
 
       <div className="mt-3 space-y-2">
         {movers.length > 0 && (
-          <Expander open={moversHot} summary={<span><strong className="text-white/85">Top 5 movers</strong> <span className="text-white/45">· Scout&apos;s rotation · {movers.map((r) => r.asset).join(", ")}{moversHot ? " · one is near a zone" : ""}</span></span>}>
+          <Expander open={moversHot} summary={<span><strong className="text-white/85">Top 5 movers</strong> <span className="text-white/45">· current rotation · {movers.map((r) => r.asset).join(", ")}{moversHot ? " · one is near a zone" : ""}</span></span>}>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{movers.map((r) => <CoinCard key={r.asset} r={r} />)}</div>
           </Expander>
         )}

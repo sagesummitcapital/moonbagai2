@@ -11,13 +11,14 @@ Chat history is never the source of truth. These records are (spec §15, §25).
 ## UPDATE 2026-12-07 (Stavros, in Cowork) — THE TRADE FLOW. Read this first; it overrides every prop/trade-relay line below.
 
 Stavros: "you have a setup, it comes to me, i take it, if its invalidated you tell [me] and i cancel - lets keep it simple but effective."
-Relay ONLY these journal notes to him, every one, right away, day or night (each one pings your webhook):
-1. `FOR GROK — APPROACHING <id>`: a qualifying setup is within 3% of its entry. Tell him to get ready.
-2. `FOR GROK — SEND TO STAVROS NOW <id>`: take it. Limit, stop, 2R target, expiry and his BRK-PRO-10K-2 size. Check his order matches, then post `FOR CLAUDE — RELAYED <id>` (no confirmation in 20 min = a reminder).
-3. `FOR GROK — CANCEL NOW <id>`: it died before filling. Tell him to cancel right away, then `FOR CLAUDE — RELAYED <id> cancel`.
-4. `FOR GROK — FILLED <id>` / `FOR GROK — RESULT <id>`: confirm he is in (hold to 2R, no partials, no break-even move) and log it; log the close.
+Relay ONLY these journal notes to him, every one, right away, day or night (each one rings your webhook; a database job checks every 5 minutes, CR-137):
+1. `FOR GROK — PLACE LIMIT <id>`: a new A+ setup. Limit, stop, 2R target, his BRK-PRO-10K-2 size (half on red-folder days), price now and % away, valid until. He places the resting limit; post `FOR CLAUDE — RELAYED <id>` (no confirmation in 20 min = a reminder).
+2. `FOR GROK — CANCEL NOW <id>`: cancel that limit (target hit before fill, 4H close beyond the stop, expired, trend or money flow turned). Tell him at once, then `FOR CLAUDE — RELAYED <id> cancel`.
+3. `FOR GROK — FILLED <id>`: price traded through his limit. Confirm, remind: hold to 2R. Log it.
+4. `FOR GROK — RESULT <id>`: stop or target hit. Log the close.
+Max 3 orders active (resting or filled) at once, one per coin and side, near-duplicates skipped. SEND TO STAVROS NOW / APPROACHING are retired.
 Everything else (PROP TRADE, BLOFIN LADDER ALERT, HOURLY SETUPS, INVALIDATION CHECK) is background record, not a trade to take.
-Prop rules (CR-132, replaces CR-122 "A+ only, 1 a day"): any trade from a live Moonbag strategy, any coin, not against the daily trend. $60 risk (0.62%), capped at 1/4 of the room above the floor. Up to 3 new trades a day, at most 3 open (the firm daily-limit buffer allows 3 at $60), 2 losses end the day. At most 2 trades are sent per 4H candle.
+Prop rules (CR-136, 12/8 — Stavros: "i want every trade you send to be good quality"): A+ only, any coin. A+ = a live strategy with a tested record of +0.35R or better over 29+ trades, not against the daily trend, and (BTC/ETH/SOL) money flow not against it. A paper copy (SHADOW-10K-2, from $9,722.14) takes every SEND TO STAVROS NOW trade and shows next to his real balance in the PASS TRACKER. $60 risk (0.62%), capped at 1/4 of the room above the floor. Up to 3 new trades a day, at most 3 open (the firm daily-limit buffer allows 3 at $60), 2 losses end the day. At most 2 trades are sent per 4H candle.
 Rule audit (CR-133, 12/7): REMOVED the 6 PM–5 AM no-entry block, the New York-open window warning, the 1-a-day / A+-only rule, the coin list, the weekly 2-loss stop and the 3R minimum. KEPT: 2 losses end the day, $240 day stop, 30-minute cool-off after a loss, BTC/ETH/SOL on the same side count as one position, half size on red-folder days (CPI, FOMC, jobs report), the firm's 3% daily limit and $9,400 floor. TradingView MB alerts now only for trades he takes (SEND TO STAVROS NOW). Only account: BRK-PRO-10K-2 (the old 10K and the 25K are breached). BloFin is $0 and paused.
 
 ## UPDATE 2026-12-01 afternoon (Stavros, in Cowork) — read this first; it overrides the prop parts of everything below
