@@ -12,7 +12,7 @@ import { Badge, Card, Ticket, TicketField as Field, TicketFoot, TicketHead, Tick
 const LEGS: [key: "a" | "b" | "c" | "d", label: string][] = [
   ["a", "Sweep"],
   ["b", "Close back"],
-  ["c", "4H RSI div"],
+  ["c", "4H RSI divergence"],
   ["d", "1H trigger"],
 ];
 
@@ -88,7 +88,18 @@ function SweepTicket({ r, sizing, feed }: { r: WoodsRow; sizing: SizingContext |
             <Field k="TP1 · 70%" v={px2(lp.tp1)} sub={`${num(lp.rr1, 2)}R${lp.rr1 < 2 ? " · under 2:1 aim" : ""}`} cls="text-accent-green" />
             <Field k="TP2 · 30%" v={px2(lp.tp2)} sub={`${num(lp.rr2, 2)}R runner`} cls="text-accent-green" />
           </TicketRow>
-          {inp ? (
+          {!inp ? (
+            // No balance to size from (or the sizing didn't load): keep the form's shape with blanks and say why, so a
+            // missing Position row is never mistaken for a finished ticket.
+            <>
+              <TicketRow className="mt-3" label="Position" cols={5}>
+                {["Size", "Leverage", "Margin", "Risk", "Liq ≈"].map((k) => <Field key={k} k={k} v="—" cls="text-white/35" />)}
+              </TicketRow>
+              <div className="mt-2 text-[12px] leading-snug text-white/55">
+                {!sizing ? "Not sized — the balance didn't load with this page. Refresh to fill these in." : !sizing.equity ? <>Not sized — the BloFin balance on file is <span className="font-mono tabular-nums text-white/80">{money(sizing.equity)}</span>. Send Grok your real BloFin balance and these fill in.</> : "Not sized — this plan's entry and stop can't be sized."}
+              </div>
+            </>
+          ) : (
             <TicketRow className="mt-3" label="Position" cols={5}>
               <Field k="Size" v={`${inp.qty} ${r.coin}`} sub={`≈ ${money(inp.notional)}`} />
               <Field k="Leverage" v={`${inp.leverage}x`} sub={`max safe ${inp.ceiling}x`} />
@@ -96,7 +107,7 @@ function SweepTicket({ r, sizing, feed }: { r: WoodsRow; sizing: SizingContext |
               <Field k="Risk" v={money(inp.riskUsd)} sub={`${num(inp.riskPct, 2)}% of ${money(sizing?.equity)}`} cls="text-rose-300" />
               <Field k="Liq ≈" v={px2(inp.liq)} sub={inp.liqOk ? "beyond 1.25× stop" : "⚠ too close to stop"} cls={inp.liqOk ? "text-amber-200" : "text-rose-300"} />
             </TicketRow>
-          ) : null}
+          )}
           <div className="mt-3 text-[11.5px] leading-snug text-white/45">
             At +1R take 50% and move the stop to entry; TP1 {px2(lp.tp1)} 30% more; last 20% to TP2.{inp ? ` +1R qty ${inp.qtyHalf} · TP1 qty ${inp.qtyTp1} · TP2 qty ${inp.qtyTp2}.` : ""} Fills only if price sweeps {lp.pool_note ?? lp.pool}.
           </div>
@@ -197,6 +208,22 @@ export function WoodsMachine({ m, sizing }: { m: WM; sizing: SizingContext | nul
             <span className="font-mono text-[11.5px] tabular-nums text-white/45">scanned {scanned ? `${whenShort(scanned)} (${ago(scanned)})` : "never"} · re-checks every 15 min</span>
           </div>
           <p className="mt-1 text-[13px] leading-snug text-white/60">No limit worth placing right now — every side is blocked below. That is a normal state.</p>
+          {parked.length > 0 && (
+            // Why each side is parked, one line a side, without a tap — the same "Not now" reason, grade and score the
+            // full tickets carry (they stay in the fold below with every price).
+            <ul className="mt-3">
+              {parked.map((r) => (
+                <li key={`why-${r.coin}-${r.side}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-white/[0.06] py-2 last:pb-0">
+                  <span className="w-[104px] shrink-0 whitespace-nowrap text-[13px]">
+                    <strong className="font-semibold text-white">{r.coin}</strong>{" "}
+                    <span className={`text-[11.5px] font-semibold tracking-wide ${r.side === "long" ? "text-accent-green" : "text-rose-300"}`}>{r.side === "long" ? "▲ LONG" : "▼ SHORT"}</span>
+                  </span>
+                  <span className="fig w-[84px] shrink-0 whitespace-nowrap font-mono text-[12px] text-white/55">{r.grade ?? "—"} · {r.confidence ?? 0}<span className="text-white/35">/100</span></span>
+                  <span className="min-w-0 flex-1 basis-full text-[12.5px] leading-snug text-white/65 sm:basis-0"><span className="text-white/40">Not now:</span> {r.blocked}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       {anchor && (
@@ -238,7 +265,7 @@ export function WoodsMachine({ m, sizing }: { m: WM; sizing: SizingContext | nul
       {parked.length > 0 && (
         <details className="group mt-3">
           <summary className="inline-flex min-h-[40px] cursor-pointer list-none items-center text-[12.5px] text-white/45 hover:text-white/70 [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">▸</span><span className="hidden group-open:inline">▾</span>&nbsp;{parked.length} side{parked.length === 1 ? "" : "s"} not now (anchor, no-man&apos;s land, R:R) — tap to see
+            <span className="group-open:hidden">▸</span><span className="hidden group-open:inline">▾</span>&nbsp;{parked.length} side{parked.length === 1 ? "" : "s"} not now (anchor, no-man&apos;s land, R:R) — tap to see {quietDay ? "the full tickets" : "them"}
           </summary>
           <div className="mt-2 grid gap-3 lg:grid-cols-2">{parked.map((r) => <SweepTicket key={`${r.coin}-${r.side}`} r={r} sizing={sizing} feed={feedRow(m.feed, r.coin)} />)}</div>
         </details>

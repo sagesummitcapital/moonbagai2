@@ -128,6 +128,7 @@ export default async function LeveragePage() {
     touched: (limits?.open ?? []).filter((o) => o.status === "touched").length,
     openRisk,
     dayStop: equity * 0.02,
+    equity,
     windowOpen: win.open,
   };
 
@@ -144,15 +145,14 @@ export default async function LeveragePage() {
             <span className="font-mono text-[15px] font-semibold tabular-nums text-white">{money(equity)}</span>
             <Badge tone={stale ? "amber" : "green"} dot>{stale ? `Desk Lead late · ${lastRun ? ago(lastRun) : "never ran"}` : `desk checked ${lastRun ? ago(lastRun) : "—"}`}</Badge>
             {feed && <Badge tone={feed.tone} dot>{`data ${feed.lastBar ? whenShort(feed.lastBar) : "—"} · ${feed.label}`}</Badge>}
-            {/* per-coin clocks under the verdict: the badge above is judged by the OLDEST coin, so when one feed lags
-                (SOL, Nov 2026) these say which coin's numbers are hours old and which are still fresh */}
-            {machine && <FeedStamps feed={machine.feed} className="basis-full" />}
+            {/* the per-coin clocks sit in the status panel's footer just below (always shown): the badge above is judged by
+                the OLDEST coin, so when one feed lags (SOL, Nov 2026) they say which coin's numbers are hours old */}
           </>
         }
       />
 
       {/* ------------------------------------------------ 1. what needs you */}
-      <NeedsYou trades={openTrades} live={live} storedFor={storedFor} aplus={aplus} flags={flags} nextCheck="The Desk Lead checks again a few minutes past each hour; the Sweep machine every 15 minutes." clocks={machine ? <FeedStamps feed={machine.feed} /> : undefined} desk={deskState} />
+      <NeedsYou trades={openTrades} live={live} storedFor={storedFor} aplus={aplus} flags={flags} nextCheck="The Desk Lead checks again a few minutes past each hour; the Sweep machine every 15 minutes." clocks={<FeedStamps feed={machine?.feed} />} desk={deskState} />
 
       {/* ------------------------------------------------ 1b. the Sweep machine — main strategy, live every 15 min */}
       {machine && machine.rows.length > 0 && <div id="woods"><WoodsMachine m={machine} sizing={sizing} /></div>}
@@ -179,7 +179,14 @@ export default async function LeveragePage() {
           {goal && <GoalBar compact total={goal.total} blofin={goal.by.blofin.equity} coinbase={goal.by.coinbase.equity} robinhood={goal.by.robinhood.equity} pnlBlofin={goal.pnlBlofin} deposits={goal.by.blofin.deposits} />}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3 text-[12.5px] text-white/50">
-          <span>Risk per trade 0.5–2%: <b className="font-mono tabular-nums text-white/85">{money(equity * 0.005)}</b> · 1% <b className="font-mono tabular-nums text-white/85">{money(equity * 0.01)}</b> · 2% <b className="font-mono tabular-nums text-white/85">{money(equity * 0.02)}</b> · day stop 2% <b className="font-mono tabular-nums text-rose-300">{money(equity * 0.02)}</b>{openTrades.length ? <> · open risk <b className="font-mono tabular-nums text-white/85">{money(openRisk)}</b></> : null}</span>
+          {/* the risk dollars as instruments — the same figures as before, one per cell, in the ticket's field look */}
+          <TicketRow className="min-w-0 basis-full" label="Risk per trade 0.5–2%" cols={openTrades.length ? 5 : 4}>
+            <TicketField k="0.5% risk" v={money(equity * 0.005)} cls="text-white/85" />
+            <TicketField k="1% risk" v={money(equity * 0.01)} sub="cards size here" cls="text-white/85" />
+            <TicketField k="2% risk" v={money(equity * 0.02)} sub="most per trade" cls="text-white/85" />
+            <TicketField k="Day stop · 2%" v={money(equity * 0.02)} sub="lose this today = done" cls="text-rose-300" />
+            {openTrades.length ? <TicketField k="Open risk" v={money(openRisk)} sub={`${openTrades.length} open trade${openTrades.length === 1 ? "" : "s"}`} cls="text-white/85" /> : null}
+          </TicketRow>
           <details className="group min-w-0 basis-full">
             <summary className="inline-flex min-h-[40px] cursor-pointer list-none items-center text-[12px] text-white/45 hover:text-white/75 [&::-webkit-details-marker]:hidden"><span className="group-open:hidden">risk rules &amp; milestone ladder ▾</span><span className="hidden group-open:inline">risk rules &amp; milestone ladder ▴</span></summary>
             <div className="mt-2">

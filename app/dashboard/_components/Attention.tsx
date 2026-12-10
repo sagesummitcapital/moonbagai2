@@ -8,6 +8,7 @@ import type { LivePrice as LP } from "@/lib/moonbag/prices";
 import { fmtPct, fmtRR, tradeMetrics } from "@/lib/moonbag/desk";
 import type { APlus } from "./Board";
 import { LiveMetric, TradeRail, type Stored } from "./LivePrice";
+import { Readout } from "./Book";
 import { Action, Badge, Id, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Updated, ago, money, num, px2, whenShort } from "./ui";
 
 export type Flag = { key: string; tone: "amber" | "red" | "cyan" | "green"; title: string; detail?: string; href?: string; hrefLabel?: string };
@@ -23,6 +24,8 @@ export type DeskState = {
   yourLimits: number; touched: number;
   /** Open risk in dollars and the 2% day stop in dollars — the same two figures as the account card. */
   openRisk: number; dayStop: number;
+  /** The BloFin balance the page header prints — shown beside the day stop so its basis is never a guess. */
+  equity?: number;
   windowOpen?: boolean;
 };
 
@@ -34,17 +37,6 @@ const VERDICT = {
   gray: { dot: "bg-white/30", text: "text-white/85", bar: "bg-white/20" },
 } as const;
 
-/** One instrument on the status row: label, figure, one line under it. */
-function Gauge({ k, v, sub, cls = "text-white" }: { k: string; v: ReactNode; sub?: ReactNode; cls?: string }) {
-  return (
-    <div className="min-w-0 border-l border-white/[0.08] pl-3 first:border-l-0 first:pl-0 max-sm:[&:nth-child(odd)]:border-l-0 max-sm:[&:nth-child(odd)]:pl-0">
-      <div className="text-[10.5px] uppercase tracking-[0.14em] text-white/40">{k}</div>
-      <div className={`fig mt-1 font-mono text-[20px] font-semibold leading-none ${cls}`}>{v}</div>
-      {sub && <div className="mt-1 text-[11.5px] leading-snug text-white/45">{sub}</div>}
-    </div>
-  );
-}
-
 export function NeedsYou({ trades, live, storedFor, aplus, aplusTotal, flags, nextCheck, clocks, desk }: {
   trades: Trade[];
   live: Record<string, LP>;
@@ -55,7 +47,8 @@ export function NeedsYou({ trades, live, storedFor, aplus, aplusTotal, flags, ne
   flags: Flag[];
   /** One calm line for the quiet state, e.g. "Next hourly check at :25." */
   nextCheck?: string;
-  /** Per-coin data clocks (FeedStamps). Shown right under a red stale-data flag so "which coin is stale?" is answered on the spot. */
+  /** Per-coin data clocks (FeedStamps). With `desk` they sit in the status panel's footer, always on screen — so "which
+   *  coin is stale?" is answered above the red flag. Without it they keep their place right under a red stale-data flag. */
   clocks?: ReactNode;
   /** The desk's state for the 3-second read at the top of the card. Without it the card keeps its plain title. */
   desk?: DeskState;
@@ -101,7 +94,12 @@ export function NeedsYou({ trades, live, storedFor, aplus, aplusTotal, flags, ne
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/45">Needs you now</h2>
-              {s && <span className="font-mono text-[11.5px] tabular-nums text-white/40">{s.windowOpen ? "trading hours" : "outside trading hours"}</span>}
+              {s && (
+                <span className={`inline-flex items-center gap-1.5 font-mono text-[11.5px] tabular-nums ${s.windowOpen ? "text-white/70" : "text-white/45"}`}>
+                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.windowOpen ? "bg-accent-green" : "bg-white/30"}`} aria-hidden />
+                  {s.windowOpen ? "trading hours" : "outside trading hours"}
+                </span>
+              )}
             </div>
             <p className={`mt-1.5 flex items-center gap-2.5 text-[21px] font-semibold leading-tight tracking-tight sm:text-[24px] ${v.text}`}>
               <span className={`h-2 w-2 shrink-0 rounded-full ${v.dot}`} aria-hidden />
@@ -112,11 +110,19 @@ export function NeedsYou({ trades, live, storedFor, aplus, aplusTotal, flags, ne
         </div>
         {s ? (
           <>
-            <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-white/[0.06] pt-3.5 sm:grid-cols-4">
-              <Gauge k="In the market" v={trades.length} cls={trades.length ? "text-accent-green" : "text-white/60"} sub={trades.length ? <>open risk <span className="font-mono tabular-nums text-white/75">{money(s.openRisk)}</span></> : "no open trade"} />
-              <Gauge k="Ready to place" v={total} cls={total ? "text-accent-green" : "text-white/60"} sub={<>A+ setup{total === 1 ? "" : "s"}{s.sweepTotal ? <> · Sweep machine {s.sweepLive} of {s.sweepTotal} sides tradable</> : null}{s.scanAt ? <span className="block font-mono tabular-nums text-white/40">scan {whenShort(s.scanAt)} ({ago(s.scanAt)})</span> : null}</>} />
-              <Gauge k="Resting limits" v={s.yourLimits} cls={s.touched ? "text-amber-200" : s.yourLimits ? "text-accent-cyan" : "text-white/60"} sub={s.touched ? `${s.touched} touched — filled?` : s.yourLimits ? "yours, working on BloFin" : "none of yours"} />
-              <Gauge k="Day stop · 2%" v={money(s.dayStop)} cls="text-rose-300" sub="lose this today = done · two losses = done" />
+            {/* four instruments in hairline cells — the same cell every other page's top panel uses (2 × 2 on a phone) */}
+            <div className="mt-4 overflow-hidden rounded-lg border border-white/[0.06]">
+              <div className="-ml-px -mt-px grid grid-cols-2 sm:grid-cols-4">
+                <Readout k="In the market" v={trades.length} cls={trades.length ? "text-accent-green" : "text-white/60"} sub={trades.length ? <>open risk <span className="font-mono tabular-nums text-white/75">{money(s.openRisk)}</span></> : "no open trade"} />
+                <Readout k="Ready to place" v={total} cls={total ? "text-accent-green" : "text-white/60"} sub={<>A+ setup{total === 1 ? "" : "s"}{s.sweepTotal ? <> · Sweep machine {s.sweepLive} of {s.sweepTotal} sides tradable</> : null}</>} />
+                <Readout k="Resting limits" v={s.yourLimits} cls={s.touched ? "text-amber-200" : s.yourLimits ? "text-accent-cyan" : "text-white/60"} sub={s.touched ? `${s.touched} touched — filled?` : s.yourLimits ? "yours, working on BloFin" : "none of yours"} />
+                <Readout k="Day stop · 2%" v={money(s.dayStop)} cls="text-rose-300" sub={<>{s.equity != null ? <>2% of <span className="font-mono tabular-nums text-white/75">{money(s.equity)}</span> · </> : null}lose this today = done · two losses = done</>} />
+              </div>
+            </div>
+            {/* the panel's clocks, always on screen: each coin's newest BloFin bar and the Sweep machine's last scan */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px] tabular-nums text-white/45">
+              {clocks}
+              <span className="whitespace-nowrap">Sweep scan {s.scanAt ? <><span className="text-white/70">{whenShort(s.scanAt)}</span> ({ago(s.scanAt)})</> : "— none yet"}</span>
             </div>
           </>
         ) : (
@@ -131,7 +137,7 @@ export function NeedsYou({ trades, live, storedFor, aplus, aplusTotal, flags, ne
       ) : (
         <div className="space-y-3">
           {danger.length > 0 && <FlagList items={danger} />}
-          {danger.length > 0 && clocks && <div className="-mt-1 px-1">{clocks}</div>}
+          {danger.length > 0 && clocks && !s && <div className="-mt-1 px-1">{clocks}</div>}
           {trades.length > 0 && (
             <div className="grid gap-3 md:grid-cols-2">
               {trades.map((t) => <OpenTradeTile key={t.trade_id} t={t} live={live[t.symbol]} stored={storedFor(t.symbol)} />)}
