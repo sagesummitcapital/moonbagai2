@@ -254,16 +254,16 @@ begin
     into regimes, worst
     from (select regime_trend, count(r_net) rn, avg(r_net) rm, sum(coalesce(r_net,0)) / nullif(count(*),0) rps
             from lab_rt_signals where run_key = p_run and outcome is not null group by 1) r;
-  select regime_trend, count(r_net) rn, avg(r_net) rm, avg(r_net) / nullif(stddev_samp(r_net) / sqrt(count(r_net)), 0) rt into best
+  select regime_trend, count(r_net) rn, avg(r_net) rm, avg(r_net) / nullif(stddev_samp(r_net) / sqrt(count(r_net)::numeric), 0) rt into best
     from lab_rt_signals where run_key = p_run and r_net is not null group by 1 having count(r_net) >= 30 order by avg(r_net) desc limit 1;
-  t_req := greatest(1.65, sqrt(2 * ln(greatest(p_trials, 1))));
+  t_req := greatest(1.65, sqrt(2 * ln(greatest(p_trials, 1)::numeric)));
 
   if coalesce(a.n, 0) < 60 then reasons := reasons || format('only %s filled trades (need 60)', coalesce(a.n, 0)); end if;
   if coalesce(o.n, 0) < 30 then reasons := reasons || format('only %s out-of-sample trades (need 30)', coalesce(o.n, 0));
   elsif o.m <= 0 then reasons := reasons || format('out-of-sample average %sR', round(o.m, 3)); end if;
   if coalesce(boot5, -1) <= 0 then reasons := reasons || format('bootstrap 5th percentile %sR (needs > 0)', round(boot5, 3)); end if;
-  if a.n >= 2 and coalesce(a.m / nullif(a.sd / sqrt(a.n), 0), 0) < t_req then
-    reasons := reasons || format('t-stat %s below %s required after %s variants', round(a.m / nullif(a.sd / sqrt(a.n), 0), 2), round(t_req, 2), p_trials); end if;
+  if a.n >= 2 and coalesce(a.m / nullif(a.sd / sqrt(a.n::numeric), 0), 0) < t_req then
+    reasons := reasons || format('t-stat %s below %s required after %s variants', round(a.m / nullif(a.sd / sqrt(a.n::numeric), 0), 2), round(t_req, 2), p_trials); end if;
   if coalesce(fpos, 0) < 4 then reasons := reasons || format('positive in %s of %s time folds (need 4)', coalesce(fpos, 0), coalesce(fn, 0)); end if;
   if bl.m is not null and coalesce(a.per_setup, 0) < coalesce(bl.per_setup, 0) + 0.05 then
     reasons := reasons || format('does not beat random entries by 0.05R per setup (%s vs %s)', round(a.per_setup, 3), round(bl.per_setup, 3)); end if;
@@ -274,7 +274,7 @@ begin
                   else 'fail' end;
   v := jsonb_build_object('verdict', verdict, 'reasons', to_jsonb(reasons),
     'setups', a.setups, 'filled', a.n, 'ran_away', a.ran_away, 'expired', a.expired,
-    'avg_r', round(a.m, 3), 'r_per_setup', round(a.per_setup, 3), 'total_r', round(a.total, 1), 't_stat', round(a.m / nullif(a.sd / sqrt(nullif(a.n, 0)), 0), 2),
+    'avg_r', round(a.m, 3), 'r_per_setup', round(a.per_setup, 3), 'total_r', round(a.total, 1), 't_stat', round(a.m / nullif(a.sd / sqrt(nullif(a.n, 0)::numeric), 0), 2),
     't_required', round(t_req, 2), 'trials', p_trials, 'boot5_r', round(boot5, 3), 'avg_mfe_winners', round(a.mfe_win, 2),
     'oos', jsonb_build_object('before', p_oos_before::date, 'n', o.n, 'avg_r', round(o.m, 3), 'r_per_setup', round(o.per_setup, 3)),
     'baseline', jsonb_build_object('n', bl.n, 'avg_r', round(bl.m, 3), 'r_per_setup', round(bl.per_setup, 3)),
