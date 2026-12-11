@@ -91,14 +91,16 @@ begin
   select array_agg(x.ts order by x.ts), array_agg(x.c order by x.ts) into dts, dc from lab_bars_1d x where x.asset = p_asset;
   n := coalesce(array_length(ts, 1), 0); nd := coalesce(array_length(dts, 1), 0);
   for i in greatest(p_look, 50) + 15 .. n loop
-    select max(h[q]), min(l[q]) into hi, lo from generate_series(i - p_look, i - 1) q;
+    hi := h[i - p_look]; lo := l[i - p_look];
+    for j in i - p_look + 1 .. i - 1 loop if h[j] > hi then hi := h[j]; end if; if l[j] < lo then lo := l[j]; end if; end loop;
     continue when not (c[i] > hi or c[i] < lo);
     -- daily closes strictly before the signal bar's UTC day
     while di < nd and dts[di + 1] < date_trunc('day', ts[i]) loop di := di + 1; end loop;
     continue when di < 50;
-    select avg(dc[q]) into s20 from generate_series(di - 19, di) q;
-    select avg(dc[q]) into s50 from generate_series(di - 49, di) q;
-    select avg(h[q] - l[q]) into atr from generate_series(i - 14, i - 1) q;
+    s20 := 0; s50 := 0; atr := 0;
+    for j in di - 49 .. di loop s50 := s50 + dc[j]; if j > di - 20 then s20 := s20 + dc[j]; end if; end loop;
+    s20 := s20 / 20; s50 := s50 / 50;
+    for j in i - 14 .. i - 1 loop atr := atr + (h[j] - l[j]); end loop; atr := atr / 14;
     if c[i] > hi and s20 > s50 and i - last_l >= cool then
       last_l := i; st := c[i] - p_atr * atr; u := c[i] - st;
       if u / c[i] between 0.0025 and 0.08 then
@@ -255,7 +257,7 @@ begin
     from (select regime_trend, count(r_net) rn, avg(r_net) rm, sum(coalesce(r_net,0)) / nullif(count(*),0) rps
             from lab_rt_signals where run_key = p_run and outcome is not null group by 1) r;
   select regime_trend, count(r_net) rn, avg(r_net) rm, avg(r_net) / nullif(stddev_samp(r_net) / sqrt(count(r_net)::numeric), 0) rt into best
-    from lab_rt_signals where run_key = p_run and r_net is not null group by 1 having count(r_net) >= 30 order by avg(r_net) desc limit 1;
+    from lab_rt_signals where run_key = p_run and r_net is not null and regime_trend is not null group by 1 having count(r_net) >= 30 order by avg(r_net) desc limit 1;
   t_req := greatest(1.65, sqrt(2 * ln(greatest(p_trials, 1)::numeric)));
 
   if coalesce(a.n, 0) < 60 then reasons := reasons || format('only %s filled trades (need 60)', coalesce(a.n, 0)); end if;
