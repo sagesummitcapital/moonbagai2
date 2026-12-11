@@ -7,6 +7,8 @@ import { ChatFAQ, type QA } from "./components/ChatFAQ";
 import { AGENT_FEATURES_LIVE, FeatureTour } from "./components/FeatureTour";
 import { pubLevels, pubScorecard, type PubAsset, type PubScorecard } from "@/lib/member/pub";
 import { foundingSeatsLeft } from "@/lib/member/member";
+import { maskScorecard, type MaskedScorecard } from "@/lib/member/mask";
+import { StrategyRow } from "./components/StrategyRow";
 import { fmt, pct, rr } from "@/lib/moonbag/site";
 
 // Public landing page (launch spec §8). One job: "Get BTC levels for free".
@@ -22,7 +24,7 @@ const at = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
 
 export default async function HomePage() {
-  const [lv, sc, seats] = await Promise.all([safe(pubLevels("free")), safe(pubScorecard(90)), safe(foundingSeatsLeft())]);
+  const [lv, sc, seats] = await Promise.all([safe(pubLevels("free")), safe(pubScorecard(90).then(maskScorecard)), safe(foundingSeatsLeft())]);
   const btc = lv?.groups.Crypto.find((a) => a.asset === "BTC") ?? null;
   const markets = ["BTC", ...(lv?.locked_assets ?? []).map((a) => (a.asset === "XAU" ? "Gold" : a.asset))];
   const founding = seats != null && seats > 0;
@@ -294,7 +296,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 // The strategy lab, straight from pub_scorecard().lab: counts up front, every strategy one tap away.
-function Lab({ sc }: { sc: PubScorecard }) {
+function Lab({ sc }: { sc: MaskedScorecard }) {
   const order = ["live", "testing", "retired"];
   const rows = [...(sc.lab.by_strategy ?? [])].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.graded - a.graded);
   const count = (s: string) => rows.filter((r) => r.status === s).length;
@@ -313,19 +315,8 @@ function Lab({ sc }: { sc: PubScorecard }) {
         </div>
       </summary>
       <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] px-6 md:px-8">
-        {rows.map((r) => (
-          <div key={r.strategy} className="flex items-center justify-between gap-4 py-3">
-            <div className="min-w-0">
-              <div className="truncate text-[14.5px] text-white/85">{r.strategy}</div>
-              <div className="text-[12px] text-white/40">{r.graded} graded · {r.wins} wins{r.graded < 30 ? " · small sample" : ""}</div>
-            </div>
-            <div className="flex shrink-0 items-center gap-3">
-              <span className={`fig text-[14px] ${(r.net_r ?? 0) >= 0 ? "text-white/85" : "text-red-400/90"}`}>{rr(r.net_r)}</span>
-              <span className={`w-[68px] rounded-full py-0.5 text-center text-[11px] font-medium ${STATUS_STYLE[r.status] ?? STATUS_STYLE.retired}`}>{r.status}</span>
-            </div>
-          </div>
-        ))}
-        <p className="py-4 text-[12px] text-white/35">Hypothetical, shown for transparency. R is the setup&apos;s risk, entry to stop.</p>
+        {rows.map((r, i) => <StrategyRow key={i} r={r} />)}
+        <p className="py-4 text-[12px] text-white/35">Tap a strategy for its market, timeframe, style and full record. Exact rules stay private. Hypothetical, shown for transparency. R is the setup&apos;s risk, entry to stop.</p>
       </div>
     </details>
   );

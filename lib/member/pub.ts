@@ -90,3 +90,23 @@ export const pubLevels = (tier: Tier) => call<PubLevels>("pub_levels", { p_tier:
 export const pubSetups = (tier: Tier) => call<PubSetups>("pub_setups", { p_tier: tier });
 /** Public track record. Same for every visitor. */
 export const pubScorecard = (days = 90) => call<PubScorecard>("pub_scorecard", { p_days: days });
+
+export type TrackerTrade = {
+  id: string; stream: "signal" | "level"; symbol: string; group: Group; direction: "long" | "short"; strategy: string;
+  /** Null when `locked`: a live setup this tier doesn't see live yet. */
+  entry: number | null; stop: number | null; tp1: number | null; plan_r: number | null;
+  status: "target" | "stop" | "breakeven" | "time_exit" | "working" | "filled";
+  outcome_r: number | null; locked: boolean;
+  created_at: string; filled_at: string | null; resolved_at: string | null;
+};
+
+export type PubTracker = {
+  as_of: string; tier: Tier | "expired"; since: string;
+  /** A+ setups since `since` that became trades (or are waiting for entry), oldest first. */
+  trades: TrackerTrade[];
+  /** A+ setups that never filled (missed, expired, cancelled): not trades. */
+  not_filled: number;
+};
+
+/** Hypothetical tracker rows: every A+ setup delivered since `since` (the member's sign-up). */
+export const pubTracker = (tier: Tier | "expired", since: string) => call<PubTracker>("pub_tracker", { p_tier: tier, p_since: since });

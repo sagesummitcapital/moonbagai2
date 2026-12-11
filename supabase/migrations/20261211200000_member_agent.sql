@@ -64,7 +64,7 @@ declare v_id bigint;
 begin
   perform pg_advisory_xact_lock(hashtext('member_agent:' || p_member || ':' || p_channel));
   if (select count(*) from member_agent_usage where member_id = p_member and channel = p_channel and created_at > now() - interval '1 minute') >= p_per_min
-     or (select count(*) from member_agent_usage where member_id = p_member and channel = p_channel and created_at > now() - interval '1 day') >= p_per_day then
+     or (select count(*) from member_agent_usage where member_id = p_member and channel = p_channel and ok and created_at > now() - interval '1 day') >= p_per_day then  -- failed calls don't use up the day
     return null;
   end if;
   insert into member_agent_usage(member_id, channel) values (p_member, p_channel) returning id into v_id;
@@ -93,6 +93,8 @@ begin
       order by (x->>'created_at')::timestamptz
       limit 5
     loop
+      -- Strategy names stay private: public name only (pub_strategy_public), never the internal one.
+      s := jsonb_set(s, '{strategy}', to_jsonb(coalesce(nullif(pub_strategy_public(s->>'strategy')->>'name', ''), 'Moonbag strategy')));
       v_ts := extract(epoch from now())::bigint::text;
       v_body := jsonb_build_object('event', 'setup.live', 'sent_at', now(), 'setup', s,
         'note', 'Moonbag setup alert. Not financial advice. Read more: https://www.moonbag.ai/app/setups')::text;

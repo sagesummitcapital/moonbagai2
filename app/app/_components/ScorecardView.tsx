@@ -2,12 +2,15 @@
 // /track-record page. Losses are shown exactly like wins. Headline numbers up front, breakdowns on tap.
 import { clean, fmt, rr } from "@/lib/moonbag/site";
 import type { PubScorecard } from "@/lib/member/pub";
+import type { MaskedScorecard } from "@/lib/member/mask";
 import { Card, Disclaimer, H, More, Stamp, when } from "./ui";
+import { StrategyRow } from "@/app/components/StrategyRow";
 
 const n = (v: number | null | undefined) => (v == null ? "—" : String(v));
 const tone = (v: number | null | undefined) => ((v ?? 0) > 0 ? "text-accent-green" : (v ?? 0) < 0 ? "text-red-300" : "");
 
-export function ScorecardView({ sc, stream }: { sc: PubScorecard; stream?: "signal" | "level" }) {
+/** Always pass a maskScorecard() copy: strategies show public summary names, never internal ones. */
+export function ScorecardView({ sc, stream }: { sc: MaskedScorecard; stream?: "signal" | "level" }) {
   const streams = sc.streams.filter((s) => !stream || s.stream === stream);
   const recent = (sc.recent ?? []).filter((r) => !stream || r.stream === stream);
   return (
@@ -30,17 +33,9 @@ export function ScorecardView({ sc, stream }: { sc: PubScorecard; stream?: "sign
 
           <div className="mt-4 space-y-3 border-t border-white/[0.06] pt-3">
             <More label="By strategy">
-              <ul className="divide-y divide-white/[0.05] text-[13.5px]">
-                {(s.by_strategy ?? []).map((r) => (
-                  <li key={r.strategy} className="flex items-center justify-between gap-3 py-2">
-                    <span className="min-w-0">
-                      <span className="text-white/85">{clean(r.strategy)}</span>
-                      <span className="block text-[12px] text-white/40">{r.status} · {r.graded} graded · {r.wins} wins{r.sample_ok ? "" : " · small sample"}</span>
-                    </span>
-                    <span className={`fig shrink-0 ${tone(r.net_r)}`}>{rr(r.net_r)}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="-mt-1 divide-y divide-white/[0.05]">
+                {(s.by_strategy ?? []).map((r, i) => <StrategyRow key={i} r={r} />)}
+              </div>
             </More>
             <More label="By grade and month">
               <div className="grid gap-4 text-[13.5px] sm:grid-cols-2">
@@ -79,14 +74,9 @@ export function ScorecardView({ sc, stream }: { sc: PubScorecard; stream?: "sign
           <H>The lab</H>
           <p className="text-[13.5px] text-white/55">{clean(sc.lab.note)}</p>
           <More label={`${sc.lab.by_strategy.length} ${sc.lab.by_strategy.length === 1 ? "strategy" : "strategies"}`} className="mt-3 border-t border-white/[0.06] pt-3">
-            <ul className="divide-y divide-white/[0.05] text-[13.5px]">
-              {sc.lab.by_strategy.map((r) => (
-                <li key={r.strategy} className="flex justify-between gap-3 py-2">
-                  <span className="min-w-0"><span className="text-white/85">{clean(r.strategy)}</span><span className="block text-[12px] text-white/40">{r.status} · {r.graded} graded</span></span>
-                  <span className={`fig shrink-0 ${tone(r.net_r)}`}>{rr(r.net_r)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="-mt-1 divide-y divide-white/[0.05]">
+              {sc.lab.by_strategy.map((r, i) => <StrategyRow key={i} r={r} />)}
+            </div>
           </More>
         </Card>
       )}

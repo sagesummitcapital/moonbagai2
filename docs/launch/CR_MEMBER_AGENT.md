@@ -44,3 +44,8 @@ Edited:
 3. Test while signed in: ask a question on Today, then create a key on Account and try `curl -H "Authorization: Bearer mbk_…" https://www.moonbag.ai/api/v1/today`. Finally, add the MCP link in Grok's custom connectors.
 
 The Claude call and the MCP and API routes were typechecked, but they have not run against production yet, because there are no local env vars.
+
+## Update 2026-12-11 (after first push)
+- Failed questions no longer count against the daily limit. The per-minute cap still counts every attempt, as a spam guard. A missing `ANTHROPIC_API_KEY` uses up nothing.
+- Strategy names stay private everywhere. Ask, the API and MCP run every strategy through `lib/member/mask.ts` (`maskSetups` / `maskScorecard`), the same public names the pages show. Webhook payloads swap in `pub_strategy_public(...).name` in SQL (tested: only public names went out). The system prompt refuses to discuss internal names, parameters or rules.
+- New tool `get_tracker` (and `GET /api/v1/tracker`) returns the member's hypothetical $10k tracker since sign-up, with the strategy field removed. Expired members get it too, like the page.

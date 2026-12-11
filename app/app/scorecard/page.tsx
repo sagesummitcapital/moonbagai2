@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMember } from "@/lib/member/member";
 import { pubScorecard } from "@/lib/member/pub";
+import { maskScorecard } from "@/lib/member/mask";
 import { ScorecardView } from "../_components/ScorecardView";
 import { PageTitle } from "../_components/ui";
 
@@ -19,7 +20,7 @@ export default async function ScorecardPage({ searchParams }: { searchParams: { 
   if (!m) return null;
   const days = DAYS.includes(Number(searchParams.days)) ? Number(searchParams.days) : 90;
   const stream = searchParams.stream === "signal" || searchParams.stream === "level" ? searchParams.stream : undefined;
-  const sc = await pubScorecard(days);
+  const sc = await maskScorecard(await pubScorecard(days));
   const href = (d: number, s?: string) => `/app/scorecard?days=${d}${s ? `&stream=${s}` : ""}`;
   const pill = (on: boolean) => `rounded-full px-3 py-1 transition ${on ? "bg-white font-medium text-black" : "text-white/60 hover:text-white"}`;
 

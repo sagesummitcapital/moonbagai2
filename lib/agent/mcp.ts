@@ -50,7 +50,7 @@ export async function handleMcp(req: Request, key: string) {
         const name = String(p.name ?? "");
         const args = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? (p.arguments as Record<string, unknown>) : {};
         try {
-          const data = await runTool(a.tier, name, args);
+          const data = await runTool({ tier: a.tier, since: a.since }, name, args);
           results.push(ok(m.id, { content: [{ type: "text", text: JSON.stringify(data) }], isError: false }));
         } catch (e) {
           results.push(ok(m.id, { content: [{ type: "text", text: e instanceof Error ? e.message : "Tool failed" }], isError: true }));

@@ -2,8 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { getMember } from "@/lib/member/member";
-import { pubToday } from "@/lib/member/pub";
-import { clean, fmt, pct } from "@/lib/moonbag/site";
+import { pubToday, pubTracker } from "@/lib/member/pub";
+import { maskSetups } from "@/lib/member/mask";
+import { trackerStats } from "@/lib/member/tracker";
+import { clean, fmt, pct, usd } from "@/lib/moonbag/site";
 import { Card, Disclaimer, H, LevelPair, More, SetupCard, Stamp, Upgrade } from "./_components/ui";
 import { Expired } from "./_components/Expired";
 import { AgentSlot } from "./_components/AgentSlot";
@@ -19,7 +21,9 @@ export default async function TodayPage() {
   if (!m.onboarded_at && m.tier !== "pro") redirect("/welcome");
   if (m.tier === "expired") return <Expired />;
 
-  const t = await pubToday(m.tier);
+  const [t0, tr] = await Promise.all([pubToday(m.tier), pubTracker(m.tier, m.created_at)]);
+  const t = { ...t0, setups: await maskSetups(t0.setups) }; // public strategy names only
+  const ts = trackerStats(tr.trades, m.created_at);
   const free = t.tier === "free";
   const b = t.btc;
   const lockedSetups = t.locked.reduce((n, l) => n + l.n, 0);
@@ -64,6 +68,22 @@ export default async function TodayPage() {
           />
         )}
       </Card>
+
+      {/* Hypothetical $10k tracker, one line; the detail is on /app/tracker */}
+      <Link href="/app/tracker" className="block rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 transition-colors hover:bg-white/[0.04] md:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="text-[13px] text-white/55">Your $10k A+ tracker <span className="text-white/35">· hypothetical</span></div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="fig text-[22px] font-semibold">{usd(ts.balance)}</span>
+              <span className={`fig text-[13px] ${ts.pnl > 0 ? "text-accent-green" : ts.pnl < 0 ? "text-red-300" : "text-white/45"}`}>
+                {ts.closed.length ? `${ts.pnl > 0 ? "+" : ""}${usd(ts.pnl)} · ${ts.closed.length} closed` : "no closed trades yet"}
+              </span>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-white/40" />
+        </div>
+      </Link>
 
       {t.brief && (
         <Card>

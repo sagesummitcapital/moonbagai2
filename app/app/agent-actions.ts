@@ -16,6 +16,9 @@ export async function ask(question: string, history: Turn[]): Promise<AskReply> 
   const m = await getMember();
   if (!m) return { ok: false, error: "Sign in again to ask." };
   if (typeof question !== "string" || !Array.isArray(history)) return { ok: false, error: "Bad request." };
+  if (!question.trim()) return { ok: false, error: "Type a question first." };
+  // Not configured: say so without using up a question.
+  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: "Ask Moonbag is not switched on yet." };
   const [perMin, perDay] = ASK_LIMITS[m.tier];
   const id = await takeQuota(m.clerk_user_id, "ask", perMin, perDay);
   if (id == null) {
@@ -24,7 +27,7 @@ export async function ask(question: string, history: Turn[]): Promise<AskReply> 
       ? { ok: false, error: m.tier === "pro" ? `That's all ${perDay} questions for today. More tomorrow.` : `That's your ${perDay} free questions for today. Pro gets ${ASK_LIMITS.pro[1]} a day.`, left: 0 }
       : { ok: false, error: "Slow down a little: try again in a minute." };
   }
-  const r = await askMoonbag(m.tier, question, history.slice(-16));
+  const r = await askMoonbag({ tier: m.tier, since: m.created_at }, question, history.slice(-16));
   await logUsage(id, r.ok ? { tokensIn: r.tokensIn, tokensOut: r.tokensOut, cost: r.cost, ok: true } : { ok: false });
   const left = Math.max(0, perDay - (await usedToday(m.clerk_user_id, "ask")));
   return r.ok ? { ok: true, answer: r.answer, left } : { ok: false, error: r.error, left };

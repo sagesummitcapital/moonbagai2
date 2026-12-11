@@ -1,5 +1,6 @@
 import { getMember } from "@/lib/member/member";
 import { pubSetups } from "@/lib/member/pub";
+import { maskSetups } from "@/lib/member/mask";
 import { Card, Disclaimer, H, More, PageTitle, SetupCard, Stamp, Upgrade } from "../_components/ui";
 import { Expired } from "../_components/Expired";
 
@@ -12,7 +13,9 @@ export default async function SetupsPage() {
   if (!m) return null;
   if (m.tier === "expired") return <Expired />;
 
-  const s = await pubSetups(m.tier);
+  const s0 = await pubSetups(m.tier);
+  const [live, recent] = await Promise.all([maskSetups(s0.live), maskSetups(s0.recent)]); // public strategy names only
+  const s = { ...s0, live, recent };
   const free = s.tier === "free";
   const sizer = { accountSize: m.account_size, riskPct: Number(m.risk_pct ?? 1) };
   const locked = s.locked.reduce((n, l) => n + l.n, 0);

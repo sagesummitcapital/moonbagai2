@@ -13,18 +13,19 @@ const ROUTES: Record<string, (q: URLSearchParams) => [string, Record<string, unk
   levels: (q) => ["get_levels", { asset: q.get("asset") ?? "" }],
   setups: (q) => ["get_setups", { which: q.get("which") ?? "live", symbol: q.get("symbol") ?? "" }],
   scorecard: (q) => ["get_scorecard", { days: Number(q.get("days") ?? 90) }],
+  tracker: () => ["get_tracker", {}],
 };
 
 const out = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(req: Request, { params }: { params: { tool: string } }) {
   const route = ROUTES[params.tool];
-  if (!route) return out({ ok: false, error: "Unknown endpoint. Use /api/v1/today, /levels, /setups or /scorecard." }, 404);
+  if (!route) return out({ ok: false, error: "Unknown endpoint. Use /api/v1/today, /levels, /setups, /scorecard or /tracker." }, 404);
   const a = await authKey(bearer(req), "api");
   if (!a.ok) return out({ ok: false, error: a.error }, a.status);
   const [name, input] = route(new URL(req.url).searchParams);
   try {
-    return out({ ok: true, data: await runTool(a.tier, name, input), note: "Moonbag data. Not financial advice." });
+    return out({ ok: true, data: await runTool({ tier: a.tier, since: a.since }, name, input), note: "Moonbag data. Not financial advice." });
   } catch (e) {
     console.error("[api v1]", e instanceof Error ? e.message : e);
     return out({ ok: false, error: "Unexpected error" }, 500);

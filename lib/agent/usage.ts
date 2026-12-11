@@ -14,9 +14,9 @@ export async function logUsage(id: number, u: { tokensIn?: number; tokensOut?: n
     .eq("id", id);
 }
 
-/** Questions used in the last 24 hours (for the "n left today" line). */
+/** Questions used in the last 24 hours (for the "n left today" line). Failed calls don't count. */
 export async function usedToday(memberId: string, channel: "ask" | "api" | "mcp") {
   const r = await supabaseAdmin().from("member_agent_usage").select("id", { count: "exact", head: true })
-    .eq("member_id", memberId).eq("channel", channel).gt("created_at", new Date(Date.now() - 86_400_000).toISOString());
+    .eq("member_id", memberId).eq("channel", channel).eq("ok", true).gt("created_at", new Date(Date.now() - 86_400_000).toISOString());
   return r.count ?? 0;
 }

@@ -26,7 +26,7 @@ export function bearer(req: Request): string {
 }
 
 export type KeyAuth =
-  | { ok: true; memberId: string; tier: MemberTier }
+  | { ok: true; memberId: string; tier: MemberTier; since: string }
   | { ok: false; status: 401 | 403 | 429; error: string };
 
 /** Resolve a member key, check the plan and take one call from the rate limit. */
@@ -35,14 +35,14 @@ export async function authKey(key: string, channel: "api" | "mcp"): Promise<KeyA
   const db = supabaseAdmin();
   const k = await db.from("member_api_keys").select("id,member_id").eq("key_hash", hash(key)).is("revoked_at", null).maybeSingle();
   if (k.error || !k.data) return { ok: false, status: 401, error: "Missing or invalid Moonbag key." };
-  const m = await db.from("members").select("plan,free_until,email").eq("clerk_user_id", k.data.member_id).single();
+  const m = await db.from("members").select("plan,free_until,email,created_at").eq("clerk_user_id", k.data.member_id).single();
   if (m.error) return { ok: false, status: 401, error: "Missing or invalid Moonbag key." };
-  const row = m.data as Pick<MemberRow, "plan" | "free_until" | "email">;
+  const row = m.data as Pick<MemberRow, "plan" | "free_until" | "email" | "created_at">;
   const isOwner = Boolean(row.email) && ownerEmails().includes(String(row.email).toLowerCase());
   const tier = tierOf(row, isOwner);
   if (tier !== "pro") return { ok: false, status: 403, error: "Agent connections are part of Moonbag Pro: https://www.moonbag.ai/app/account#pro" };
   const q = await takeQuota(k.data.member_id, channel, API_LIMITS[0], API_LIMITS[1]);
   if (q == null) return { ok: false, status: 429, error: "Rate limit reached (60 a minute, 2,000 a day). Try again shortly." };
   await db.from("member_api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", k.data.id);
-  return { ok: true, memberId: k.data.member_id, tier };
+  return { ok: true, memberId: k.data.member_id, tier, since: row.created_at };
 }

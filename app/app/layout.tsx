@@ -10,7 +10,7 @@ import { markSeen } from "./feedback/actions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "moonbag.ai", robots: { index: false, follow: false } };
 
-// Member area shell. Phone first: logo and account up top, five tabs at the bottom (in the header on desktop).
+// Member area shell. Phone first: logo and account up top, six tabs at the bottom (in the header on desktop).
 // Plan checks always go through getMember().
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
   const m = await getMember();

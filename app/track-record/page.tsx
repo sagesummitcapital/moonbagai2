@@ -2,6 +2,7 @@ import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { Eyebrow, PrimaryButton } from "../components/ui";
 import { pubScorecard } from "@/lib/member/pub";
+import { maskScorecard } from "@/lib/member/mask";
 import { ScorecardView } from "../app/_components/ScorecardView";
 
 // Public track record (spec §5): the same pub_scorecard() data members see. Every graded setup, losses included.
@@ -12,7 +13,7 @@ export const metadata = {
 };
 
 export default async function TrackRecordPage() {
-  const sc = await pubScorecard(90).catch(() => null);
+  const sc = await pubScorecard(90).then(maskScorecard).catch(() => null);
   return (
     <main className="relative overflow-x-hidden">
       <Navbar />
