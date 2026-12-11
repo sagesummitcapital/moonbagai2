@@ -6,6 +6,7 @@ import { cryptoSetFrom, loadLive, storedOf } from "../_components/live";
 import { DataNotice } from "../_components/Notice";
 import { BookHero, PriceClock, Readout } from "../_components/Book";
 import { Badge, Card, Delta, Empty, Expander, Fold, Id, LongText, Mono, Note, PageHeader, Quiet, RMult, Section, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Unit, Updated, biasTone, money, num, statusTone, when, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ const signed = (x: number | null, d = 1) => (x == null ? "—" : `${x > 0 ? "+" 
 const regimeTone = (r?: string | null) => (r === "bull" ? "green" : r === "bear" ? "red" : "gray");
 
 export default async function CoinbasePage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getCoinbaseBook);
   if (!data) return <DataNotice error={error} />;
   const { risk, snapshot, equity, peak30, open, closed, universe, signals, handoffs, stats, paper } = data;

@@ -2,13 +2,15 @@ import Link from "next/link";
 import { ArrowRight, Check, Crosshair, LineChart, ScrollText } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
+import { Eyebrow, LiveDot, PrimaryButton, SecondaryButton } from "./components/ui";
+import { ChatFAQ, type QA } from "./components/ChatFAQ";
 import { pubLevels, pubScorecard, type PubAsset, type PubScorecard } from "@/lib/member/pub";
 import { foundingSeatsLeft } from "@/lib/member/member";
 import { fmt, pct, rr } from "@/lib/moonbag/site";
 
-// Public landing page (launch spec §8). Every number on it is live, read from the member-safe data layer,
-// and shown with its time. Copy rule (spec §7): the track record is shown whole, losses included, and the
-// page never leads with the signal engine's short-sample result.
+// Public landing page (launch spec §8). One job: "Get BTC levels for free".
+// Every number on it is live, read from the member-safe data layer, and shown with its time. Copy rule (spec §7):
+// the track record is shown whole, losses included, and the page never leads with a short-sample result.
 export const revalidate = 60;
 
 async function safe<T>(p: Promise<T>): Promise<T | null> {
@@ -29,93 +31,80 @@ export default async function HomePage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative px-5 pb-20 pt-32 md:pt-40">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+      <section className="px-5 pb-16 pt-28 md:pb-24 md:pt-40">
+        <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             {founding && (
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent-green/25 bg-accent-green/[0.06] px-3 py-1 text-[12px] font-medium text-accent-green">
-                <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent-green" />
-                Founding access · {seats} of 100 seats left
+              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[12.5px] text-white/70">
+                <LiveDot /> Founding access · {seats} of 100 seats left
               </div>
             )}
-            <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.045em] text-white md:text-[76px]">
-              The trading system
-              <br />
-              that <span className="text-gradient">tests itself.</span>
+            <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.045em] md:text-[72px]">
+              The trading system that never stops <span className="text-gradient">testing.</span>
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/60 md:text-[19px]">
-              Moonbag runs a lab of strategies on live markets. It keeps trying new ones, promotes what holds up,
-              retires what stops working, and grades every setup in public, losses included. You get what&apos;s live
-              today: the levels, the setups and the plan.
+              Moonbag finds strategies, tests them on live markets, promotes what works and retires what stops working.
+              You get what&apos;s live today: the levels, the setups and the plan.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/sign-up" className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-gradient px-7 py-3.5 text-[15px] font-semibold text-black shadow-[0_0_50px_-10px_rgba(62,243,162,0.7)] transition-transform hover:scale-[1.02]">
-                Get BTC levels for free
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link href="/sign-in" className="inline-flex items-center justify-center rounded-full border border-white/12 px-6 py-3.5 text-[15px] text-white/80 transition hover:bg-white/[0.05] hover:text-white">
-                Log in
-              </Link>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <PrimaryButton href="/sign-up" className="px-7 py-3.5">Get BTC levels for free</PrimaryButton>
+              <SecondaryButton href="/track-record">See the track record</SecondaryButton>
             </div>
-            <p className="mt-4 text-[13px] text-white/40">
-              No card needed.{founding ? " Founding members lock $49 a month for life." : " Pro from $49 for your first 3 months."}
-            </p>
+            <p className="mt-4 text-[13px] text-white/40">Free for 30 days. No card needed.</p>
           </div>
-
           <BtcCard btc={btc} />
         </div>
       </section>
 
-      {/* Markets marquee */}
       {markets.length > 1 && (
-        <section id="markets" className="border-y border-white/[0.06] bg-white/[0.015] py-5">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 font-mono text-[12.5px] uppercase tracking-[0.18em] text-white/40">
-            <span className="text-white/60">Covered</span>
+        <div className="border-y border-white/[0.06] py-4">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 text-[12.5px] font-medium uppercase tracking-[0.16em] text-white/35">
+            <span className="text-white/55">Covered</span>
             {markets.map((m) => <span key={m}>{m}</span>)}
           </div>
-        </section>
+        </div>
       )}
 
       {/* The engine */}
-      <section id="how-it-works" className="px-5 py-24 md:py-32">
+      <section id="how-it-works" className="scroll-mt-20 px-5 py-24 md:py-32">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow>How the engine works</Eyebrow>
+          <Eyebrow>How it works</Eyebrow>
           <h2 className="mt-3 max-w-3xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">
-            Markets change. The strategies should too.
+            Markets change. So do the strategies.
           </h2>
-          <p className="mt-4 max-w-2xl text-[16px] text-white/60">
-            Most systems find one idea and ride it until it stops working. Moonbag never stops looking.
+          <p className="mt-4 max-w-2xl text-[17px] text-white/55">
+            Most systems find one idea and ride it until it breaks. Moonbag keeps a lab running, always.
           </p>
-          <div className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.06] md:grid-cols-4">
+          <ol className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["01", "Discover", "New strategy ideas run on live market data, on paper, with no one's money on them."],
-              ["02", "Test", "Every setup is graded from entry to stop or target. The record decides, not the story."],
-              ["03", "Promote", "Strategies that hold up start sending setups to members, with entry, stop and target."],
-              ["04", "Retire", "When results fade, the strategy is switched off. Its record stays public."],
-            ].map(([n, t, d]) => (
-              <div key={n} className="bg-black/80 p-7">
-                <div className="font-mono text-[13px] text-accent-green">{n}</div>
-                <div className="mt-4 text-[22px] font-semibold tracking-tight">{t}</div>
+              ["Discover", "New strategy ideas run on live market data, on paper, with no one's money on them."],
+              ["Test", "Every setup is graded from entry to stop or target. The record decides."],
+              ["Promote", "Strategies that hold up start sending setups to members, with entry, stop and target."],
+              ["Retire", "When results fade, the strategy is switched off. Its record stays public."],
+            ].map(([t, d], i) => (
+              <li key={t} className="bg-black p-7">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-[13px] font-medium text-white/70">{i + 1}</div>
+                <div className="mt-5 text-[20px] font-semibold tracking-tight">{t}</div>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-white/55">{d}</p>
-              </div>
+              </li>
             ))}
-          </div>
-          {sc?.lab?.by_strategy && <Lab sc={sc} />}
+          </ol>
+          {sc?.lab?.by_strategy && sc.lab.by_strategy.length > 0 && <Lab sc={sc} />}
         </div>
       </section>
 
       {/* What you get */}
-      <section className="px-5 py-24 md:py-28">
+      <section className="px-5 pb-24 md:pb-32">
         <div className="mx-auto max-w-6xl">
           <Eyebrow>What you get</Eyebrow>
           <h2 className="mt-3 max-w-2xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">
-            What&apos;s live today, every morning.
+            The plan, every morning.
           </h2>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
             <Feature icon={<LineChart className="h-5 w-5" />} title="Levels"
-              text="Monthly open, weekly open, Monday range, prior day high and low. Marked every morning on every market we cover." />
+              text="Monthly and weekly opens, the Monday range, yesterday's high and low. Marked every morning." />
             <Feature icon={<Crosshair className="h-5 w-5" />} title="Setups"
-              text="Side, entry, stop, target and when it's off. Pro sizes every setup to your account and risk." />
+              text="Side, entry, stop, target and when it's off. Pro sizes each one to your account." />
             <Feature icon={<ScrollText className="h-5 w-5" />} title="Scorecard"
               text="Every setup graded from entry to stop or target. Wins and losses. Nothing deleted." />
           </div>
@@ -123,97 +112,66 @@ export default async function HomePage() {
       </section>
 
       {/* Proof */}
-      <section className="px-5 py-24 md:py-32">
-        <div className="mx-auto max-w-6xl">
-          <div className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-white/[0.01] p-7 md:p-14">
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-green/60 to-transparent" />
-            <Eyebrow>Proof</Eyebrow>
-            <h2 className="mt-3 text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">We show the losses.</h2>
-            <p className="mt-4 max-w-2xl text-[16px] text-white/60">
-              Most trading accounts post their wins. We grade every setup and publish all of it, including the losing weeks.
-            </p>
-            {sc ? <Proof sc={sc} /> : <p className="mt-8 text-white/50">The scorecard is updating. Check back in a minute.</p>}
-            <Link href="/track-record" className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-green hover:underline">
-              See the full track record <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Steps */}
-      <section className="px-5 py-20">
-        <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
-          {[
-            ["01", "Sign up free", "Under a minute. No card."],
-            ["02", "Set your account", "Size and risk per trade, so every setup is sized for you."],
-            ["03", "Get the plan", "Levels and setups every morning, graded in public after."],
-          ].map(([n, t, d]) => (
-            <div key={n} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6">
-              <div className="font-mono text-[13px] text-accent-green">{n}</div>
-              <div className="mt-3 text-[19px] font-semibold">{t}</div>
-              <p className="mt-1.5 text-[14.5px] text-white/55">{d}</p>
-            </div>
-          ))}
+      <section className="px-5 pb-24 md:pb-32">
+        <div className="mx-auto max-w-6xl rounded-[28px] border border-white/[0.08] bg-white/[0.02] p-7 md:p-14">
+          <Eyebrow>Proof</Eyebrow>
+          <h2 className="mt-3 text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">We show the losses.</h2>
+          <p className="mt-4 max-w-2xl text-[17px] text-white/55">
+            Every setup is graded and published, losing weeks included. A record you can&apos;t check isn&apos;t a record.
+          </p>
+          {sc ? <Proof sc={sc} /> : <p className="mt-8 text-white/50">The scorecard is updating. Check back in a minute.</p>}
+          <Link href="/track-record" className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium text-white hover:text-accent-green">
+            See the full track record <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="px-5 py-24 md:py-32">
-        <div className="mx-auto max-w-5xl">
+      <section id="pricing" className="scroll-mt-20 px-5 pb-24 md:pb-32">
+        <div className="mx-auto max-w-4xl">
           <div className="text-center">
             <Eyebrow>Pricing</Eyebrow>
             <h2 className="mt-3 text-[34px] font-bold tracking-[-0.035em] md:text-[52px]">Start free. Go Pro when it earns it.</h2>
           </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-2">
-            <Plan name="Free" price="$0" per="for 30 days" cta="Get BTC free" href="/sign-up" items={[
-              "BTC levels and setups, live",
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            <Plan name="Free" price="$0" per="for 30 days" cta="Get BTC levels for free" href="/sign-up" items={[
+              "Live BTC levels and setups",
               "See which markets have a setup right now",
-              "Public scorecard",
+              "The full public scorecard",
             ]} />
             <Plan highlight name="Pro" price={founding ? "$49" : "$99"} per="a month"
-              note={founding ? `Founding price, locked for life. ${seats} of 100 seats left.` : "First 3 months at $49. Or $399 a year."}
+              note={founding ? `Founding price, locked for life · ${seats} of 100 seats left` : "Your first 3 months at $49"}
               cta="Start free, upgrade inside" href="/sign-up" items={[
-                "Everything live: crypto, gold and stocks",
+                "Every market: crypto, gold and stocks",
                 "Email alerts when a setup goes live",
-                "Position sizer on every setup",
-                founding ? "Or $399 a year" : "Cancel any time",
+                "Position size on every setup",
+                "Or $399 a year. Cancel any time.",
               ]} />
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="px-5 py-20">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="text-center text-[34px] font-bold tracking-[-0.035em] md:text-[44px]">Questions</h2>
-          <div className="mt-10 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-white/[0.02]">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group px-6 py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-medium">
-                  {q}
-                  <span className="text-white/40 transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-3 text-[15px] leading-relaxed text-white/60">{a}</p>
-              </details>
-            ))}
-          </div>
+      {/* FAQ, as a conversation */}
+      <section id="faq" className="scroll-mt-20 px-5 pb-24 md:pb-32">
+        <div className="mx-auto max-w-6xl">
+          <ChatFAQ items={FAQ} footer={
+            <div>
+              <p className="text-[15px] text-white/50">Still have a question?</p>
+              <Link href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-medium text-white hover:text-accent-green">Get in touch <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+          } />
         </div>
       </section>
 
       {/* Final call */}
-      <section className="px-5 pb-28 pt-10 text-center">
-        <h2 className="text-[40px] font-bold leading-[1.05] tracking-[-0.04em] md:text-[68px]">
-          Tomorrow&apos;s levels are <span className="text-gradient">already marked.</span>
+      <section className="px-5 pb-28 pt-8 text-center">
+        <h2 className="mx-auto max-w-3xl text-[40px] font-bold leading-[1.05] tracking-[-0.04em] md:text-[64px]">
+          Tomorrow&apos;s levels are already marked.
         </h2>
         <div className="mt-10 flex justify-center">
-          <Link href="/sign-up" className="group inline-flex items-center gap-2 rounded-full bg-accent-gradient px-7 py-3.5 text-[15px] font-semibold text-black shadow-[0_0_50px_-10px_rgba(62,243,162,0.7)]">
-            Get BTC levels for free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          <PrimaryButton href="/sign-up" className="px-7 py-3.5">Get BTC levels for free</PrimaryButton>
         </div>
-        <p className="mx-auto mt-8 max-w-2xl text-[12px] leading-relaxed text-white/35">
-          Educational information, not financial advice. Setups are hypothetical until you take them. Past results do not
-          promise future ones. You make every trade decision yourself.
-        </p>
+        <p className="mt-4 text-[13px] text-white/40">Free for 30 days. No card needed.</p>
       </section>
 
       <Footer />
@@ -221,63 +179,75 @@ export default async function HomePage() {
   );
 }
 
-const FAQ: [string, string][] = [
-  ["How does a strategy go live or get retired?", "Every strategy starts in the lab on paper. Its setups are graded the same way as live ones. Strategies that hold up are promoted and start sending setups to members. When a live strategy's results fade, it is switched off. Nothing is deleted: the lab table above shows all of it."],
-  ["What markets do you cover?", "BTC, ETH, SOL and the most active coins, plus gold and major stocks and ETFs (SPY, QQQ, NVDA, TSLA and more). Stocks get levels and a market read for now. Stock setups come once a stock strategy passes testing."],
-  ["What happens after 30 days?", "You keep the public scorecard. Live levels and setups need Pro."],
-  ["Is this financial advice?", "No. It's educational information. Setups are hypothetical until you take them, past results don't promise future ones, and you make every trade decision yourself."],
-  ["Can I cancel?", "Any time, from your account. Pro stays on until the end of the period you paid for."],
-  ["Do you earn from the links?", "Some links to partners like Breakout, BloFin and TradingView may become affiliate links, which can earn us a commission at no extra cost to you. Each one is labelled."],
-  ["Why show the losses?", "Because a record you can't check isn't a record."],
+const FAQ: QA[] = [
+  { q: "How does a strategy go live, or get retired?", a: [
+    "Every strategy starts in the lab, on paper, graded exactly like the live ones.",
+    "If it holds up, it's promoted and starts sending setups to members.",
+    "When its results fade, it's switched off. Nothing is deleted: the lab list above shows all of it.",
+  ] },
+  { q: "What's free?", a: [
+    "Live BTC levels and setups for 30 days. No card needed.",
+    "The public scorecard stays open to you after that.",
+  ] },
+  { q: "What does Pro cost?", a: [
+    "Founding members pay $49 a month, locked for life, while the first 100 seats last.",
+    "After that it's $99 a month with your first 3 months at $49, or $399 a year.",
+    "Cancel any time from your account.",
+  ] },
+  { q: "Which markets do you cover?", a: [
+    "BTC, ETH, SOL and the most active coins, plus gold and major stocks and ETFs like SPY, QQQ, NVDA and TSLA.",
+    "Stocks get levels and a market read for now. Stock setups come once a stock strategy passes testing.",
+  ] },
+  { q: "Is this financial advice?", a: [
+    "No. It's educational information.",
+    "Setups are hypothetical until you take them, past results don't promise future ones, and you make every trade decision yourself.",
+  ] },
+  { q: "Do you earn from the links?", a: [
+    "Some partner links, like Breakout, BloFin and TradingView, may be affiliate links that earn us a commission at no extra cost to you.",
+    "Each one is labelled.",
+  ] },
+  { q: "Why show the losses?", a: ["Because a record you can't check isn't a record."] },
 ];
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <div className="font-mono text-[12px] uppercase tracking-[0.22em] text-accent-green">{children}</div>;
-}
 
 function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] p-7 transition hover:border-accent-green/30">
-      <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-accent-green/10 blur-3xl transition-opacity group-hover:opacity-100 md:opacity-0" />
-      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent-green/25 bg-accent-green/[0.08] text-accent-green">{icon}</div>
-      <h3 className="mt-5 text-[22px] font-semibold tracking-tight">{title}</h3>
-      <p className="mt-2 text-[15px] leading-relaxed text-white/60">{text}</p>
+    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-7">
+      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white">{icon}</div>
+      <h3 className="mt-5 text-[20px] font-semibold tracking-tight">{title}</h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-white/55">{text}</p>
     </div>
   );
 }
 
 function BtcCard({ btc }: { btc: PubAsset | null }) {
   if (!btc || btc.price == null) {
-    return (
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-7 text-white/50 backdrop-blur-xl">Live BTC card is updating.</div>
-    );
+    return <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-7 text-white/50">The live BTC card is updating.</div>;
   }
   const up = (btc.chg_24h ?? 0) >= 0;
   const above = btc.above[0];
   const below = btc.below[0];
+  const state = btc.status === "WAIT" ? "Between levels" : btc.status === "AT LEVEL" ? `At ${btc.at_level}` : "Triggered at a level";
   return (
     <div className="relative">
-      <div className="absolute -inset-6 rounded-[40px] bg-accent-green/10 blur-3xl" />
-      <div className="relative rounded-3xl border border-white/10 bg-ink-100/80 p-7 shadow-2xl backdrop-blur-xl">
+      <div aria-hidden className="absolute -inset-8 rounded-[48px] bg-accent-green/[0.07] blur-3xl" />
+      <div className="relative rounded-3xl border border-white/10 bg-ink-100/90 p-6 shadow-2xl md:p-7">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[13px] text-white/55">
-            <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent-green" /> Live · BTC
-          </div>
-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${
-            btc.status === "WAIT" ? "bg-white/[0.06] text-white/60" : "bg-accent-green/15 text-accent-green"}`}>
-            {btc.status === "WAIT" ? "WAITING FOR A LEVEL" : btc.status}
+          <div className="flex items-center gap-2 text-[13px] font-medium text-white/70"><LiveDot /> BTC · live</div>
+          <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${btc.status === "WAIT" ? "bg-white/[0.06] text-white/60" : "bg-accent-green/15 text-accent-green"}`}>
+            {state}
           </span>
         </div>
-        <div className="mt-5 flex items-baseline gap-3">
-          <div className="font-mono text-[40px] font-semibold tracking-tight">${fmt(btc.price)}</div>
-          <div className={`font-mono text-[14px] ${up ? "text-accent-green" : "text-red-400"}`}>{pct(btc.chg_24h)} 24h</div>
+        <div className="mt-6 flex flex-wrap items-baseline gap-x-3">
+          <div className="fig text-[44px] font-semibold leading-none">${fmt(btc.price)}</div>
+          <div className={`fig text-[15px] ${up ? "text-accent-green" : "text-red-400"}`}>{pct(btc.chg_24h)} 24h</div>
         </div>
-        {btc.at_level && <div className="mt-1 text-[13px] text-accent-green">At {btc.at_level}</div>}
-        <div className="mt-6 space-y-2">
-          {above && <LevelRow side="Next above" l={above.label} px={above.px} d={above.dist_pct} />}
-          {below && <LevelRow side="Next below" l={below.label} px={below.px} d={below.dist_pct} />}
+        <div className="mt-7 space-y-2">
+          {above && <LevelRow side="Next level above" l={above.label} px={above.px} d={above.dist_pct} />}
+          {below && <LevelRow side="Next level below" l={below.label} px={below.px} d={below.dist_pct} />}
         </div>
-        <div className="mt-6 text-[12px] text-white/35">Price {at(btc.price_at)} · levels marked {at(btc.levels_at)}</div>
+        <div className="mt-6 border-t border-white/[0.06] pt-4 text-[12px] text-white/35">
+          Price {at(btc.price_at)} · levels marked {at(btc.levels_at)}
+        </div>
       </div>
     </div>
   );
@@ -285,14 +255,14 @@ function BtcCard({ btc }: { btc: PubAsset | null }) {
 
 function LevelRow({ side, l, px, d }: { side: string; l: string; px: number; d: number | null }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
+    <div className="flex items-center justify-between rounded-2xl bg-white/[0.035] px-4 py-3.5">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.14em] text-white/40">{side}</div>
-        <div className="text-[14px] text-white/80">{l}</div>
+        <div className="text-[12px] text-white/40">{side}</div>
+        <div className="mt-0.5 text-[14px] text-white/85">{l}</div>
       </div>
       <div className="text-right">
-        <div className="font-mono text-[15px]">${fmt(px)}</div>
-        <div className="font-mono text-[11.5px] text-white/40">{pct(d)}</div>
+        <div className="fig text-[16px]">${fmt(px)}</div>
+        <div className="fig text-[12px] text-white/40">{pct(d)}</div>
       </div>
     </div>
   );
@@ -302,15 +272,15 @@ function Proof({ sc }: { sc: PubScorecard }) {
   return (
     <div className="mt-10 grid gap-4 md:grid-cols-2">
       {sc.streams.map((s) => (
-        <div key={s.stream} className="rounded-2xl border border-white/[0.07] bg-black/40 p-6">
+        <div key={s.stream} className="rounded-2xl border border-white/[0.07] bg-black/50 p-6">
           <div className="flex items-baseline justify-between gap-3">
             <div className="text-[15px] font-medium">{s.label}</div>
             <div className="text-[12px] text-white/40">last {sc.days} days</div>
           </div>
           <div className="mt-5 grid grid-cols-4 gap-2 text-center">
             {[["Graded", s.total.graded], ["Target", s.total.target], ["Stopped", s.total.stop], ["Net", rr(s.total.net_r)]].map(([k, v]) => (
-              <div key={String(k)} className="rounded-lg bg-white/[0.04] py-3">
-                <div className="font-mono text-[18px]">{v}</div>
+              <div key={String(k)} className="rounded-xl bg-white/[0.04] py-3">
+                <div className="fig text-[18px]">{v}</div>
                 <div className="text-[11px] text-white/45">{k}</div>
               </div>
             ))}
@@ -321,37 +291,37 @@ function Proof({ sc }: { sc: PubScorecard }) {
           </p>
         </div>
       ))}
-      <p className="text-[12px] text-white/35 md:col-span-2">Updated {at(sc.as_of)}. R = the setup&apos;s risk, entry to stop.</p>
+      <p className="text-[12px] text-white/35 md:col-span-2">Updated {at(sc.as_of)}. R is the setup&apos;s risk, entry to stop.</p>
     </div>
   );
 }
 
 const STATUS_STYLE: Record<string, string> = {
   live: "bg-accent-green/15 text-accent-green",
-  testing: "bg-amber-400/10 text-amber-300",
-  retired: "bg-white/[0.06] text-white/45",
+  testing: "bg-white/[0.08] text-white/75",
+  retired: "bg-white/[0.04] text-white/40",
 };
 
-// The strategy lab, straight from pub_scorecard().lab: every strategy, its status and its graded record.
+// The strategy lab, straight from pub_scorecard().lab: counts up front, every strategy one tap away.
 function Lab({ sc }: { sc: PubScorecard }) {
-  const rows = [...(sc.lab.by_strategy ?? [])].sort(
-    (a, b) => ["live", "testing", "retired"].indexOf(a.status) - ["live", "testing", "retired"].indexOf(b.status) || b.graded - a.graded,
-  );
+  const order = ["live", "testing", "retired"];
+  const rows = [...(sc.lab.by_strategy ?? [])].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.graded - a.graded);
   const count = (s: string) => rows.filter((r) => r.status === s).length;
   return (
-    <div className="mt-10 rounded-3xl border border-white/[0.08] bg-white/[0.02] p-6 md:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <details className="group mt-6 rounded-3xl border border-white/[0.08] bg-white/[0.02]">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-6 md:px-8 [&::-webkit-details-marker]:hidden">
         <div>
-          <div className="text-[19px] font-semibold">The lab, in public</div>
-          <p className="mt-1 text-[13.5px] text-white/50">Every strategy that ran in the last {sc.days} days, on paper. Hypothetical, shown for transparency.</p>
+          <div className="flex items-center gap-2 text-[17px] font-semibold"><LiveDot /> The lab right now</div>
+          <p className="mt-1 text-[13.5px] text-white/50">Every strategy from the last {sc.days} days, on paper. Updated {at(sc.as_of)}.</p>
         </div>
-        <div className="flex gap-2 text-[13px]">
-          {(["live", "testing", "retired"] as const).map((s) => (
+        <div className="flex items-center gap-2 text-[13px]">
+          {order.map((s) => (
             <span key={s} className={`rounded-full px-3 py-1 ${STATUS_STYLE[s]}`}>{count(s)} {s}</span>
           ))}
+          <span className="ml-1 text-white/40 transition-transform group-open:rotate-180">⌄</span>
         </div>
-      </div>
-      <div className="mt-6 divide-y divide-white/[0.06]">
+      </summary>
+      <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] px-6 md:px-8">
         {rows.map((r) => (
           <div key={r.strategy} className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
@@ -359,14 +329,14 @@ function Lab({ sc }: { sc: PubScorecard }) {
               <div className="text-[12px] text-white/40">{r.graded} graded · {r.wins} wins{r.graded < 30 ? " · small sample" : ""}</div>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <span className={`font-mono text-[14px] ${(r.net_r ?? 0) >= 0 ? "text-white/85" : "text-red-400/90"}`}>{rr(r.net_r)}</span>
+              <span className={`fig text-[14px] ${(r.net_r ?? 0) >= 0 ? "text-white/85" : "text-red-400/90"}`}>{rr(r.net_r)}</span>
               <span className={`w-[68px] rounded-full py-0.5 text-center text-[11px] font-medium ${STATUS_STYLE[r.status] ?? STATUS_STYLE.retired}`}>{r.status}</span>
             </div>
           </div>
         ))}
+        <p className="py-4 text-[12px] text-white/35">Hypothetical, shown for transparency. R is the setup&apos;s risk, entry to stop.</p>
       </div>
-      <p className="mt-4 text-[12px] text-white/35">Updated {at(sc.as_of)}. R = the setup&apos;s risk, entry to stop.</p>
-    </div>
+    </details>
   );
 }
 
@@ -374,19 +344,20 @@ function Plan({ name, price, per, note, items, cta, href, highlight = false }: {
   name: string; price: string; per: string; note?: string; items: string[]; cta: string; href: string; highlight?: boolean;
 }) {
   return (
-    <div className={`relative rounded-3xl border p-8 ${highlight ? "border-accent-green/35 bg-accent-green/[0.04] shadow-[0_0_80px_-30px_rgba(62,243,162,0.5)]" : "border-white/[0.08] bg-white/[0.02]"}`}>
+    <div className={`relative flex flex-col rounded-3xl border p-8 ${highlight ? "border-white/25 bg-white/[0.04]" : "border-white/[0.08] bg-white/[0.015]"}`}>
+      {highlight && <div aria-hidden className="absolute inset-x-8 top-0 h-px bg-accent-gradient" />}
       <div className="text-[15px] font-medium text-white/70">{name}</div>
       <div className="mt-3 flex items-baseline gap-2">
-        <span className="text-[48px] font-bold tracking-tight">{price}</span>
+        <span className="fig text-[48px] font-bold">{price}</span>
         <span className="text-white/45">{per}</span>
       </div>
-      {note && <div className="mt-1 text-[13px] text-accent-green">{note}</div>}
-      <ul className="mt-6 space-y-3">
+      <div className="mt-1 min-h-[20px] text-[13px] text-white/55">{note}</div>
+      <ul className="mt-6 flex-1 space-y-3">
         {items.map((i) => (
           <li key={i} className="flex gap-3 text-[15px] text-white/75"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-green" />{i}</li>
         ))}
       </ul>
-      <Link href={href} className={`mt-8 block rounded-full px-5 py-3 text-center text-[15px] font-semibold ${highlight ? "bg-accent-gradient text-black" : "border border-white/15 text-white hover:bg-white/[0.05]"}`}>
+      <Link href={href} className={`mt-8 block rounded-full px-5 py-3 text-center text-[15px] font-semibold transition ${highlight ? "bg-white text-black hover:bg-white/90" : "border border-white/15 text-white hover:bg-white/[0.05]"}`}>
         {cta}
       </Link>
     </div>

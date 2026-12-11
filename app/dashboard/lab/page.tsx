@@ -2,6 +2,7 @@ import { getLab } from "@/lib/moonbag/lab";
 import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Fold, PageHeader, Quiet, Table, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ const statusTone = (s: string) => (s === "adopted" ? "green" : s === "proposed" 
 const r = (v?: number | null) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}R`);
 
 export default async function LabPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getLab);
   if (!data) return <DataNotice error={error} />;
   const { ideas, changes, league } = data;

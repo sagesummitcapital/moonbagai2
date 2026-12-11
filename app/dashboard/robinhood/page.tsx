@@ -7,10 +7,12 @@ import { DataNotice } from "../_components/Notice";
 import { ThesisCard } from "../_components/ThesisCard";
 import { BookHero, PriceClock, Readout } from "../_components/Book";
 import { Badge, Card, Empty, Expander, Fold, Id, LongText, Mono, Note, PageHeader, Quiet, RMult, Section, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Tile, Unit, Updated, biasGlyph, biasTone, money, num, px, statusTone, when, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
 export default async function RobinhoodPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getRobinhoodBook);
   if (!data) return <DataNotice error={error} />;
 

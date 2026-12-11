@@ -1,12 +1,12 @@
 import { getMember } from "@/lib/member/member";
 import { pubSetups } from "@/lib/member/pub";
-import { Card, H, SetupCard, Stamp, Upgrade } from "../_components/ui";
+import { Card, Disclaimer, H, More, PageTitle, SetupCard, Stamp, Upgrade } from "../_components/ui";
 import { Expired } from "../_components/Expired";
 
 export const dynamic = "force-dynamic";
 
-// Setups: entry card per setup. Pro adds the position sizer. Free gets BTC setups only, plus a count
-// of what is live elsewhere (paywall moment 1). Venue links arrive with onboarding (phase 5).
+// Setups: live first, graded after. Pro adds the position sizer. Free gets BTC setups only, plus a count
+// of what is live elsewhere (paywall moment 1).
 export default async function SetupsPage() {
   const m = await getMember();
   if (!m) return null;
@@ -16,18 +16,21 @@ export default async function SetupsPage() {
   const free = s.tier === "free";
   const sizer = { accountSize: m.account_size, riskPct: Number(m.risk_pct ?? 1) };
   const locked = s.locked.reduce((n, l) => n + l.n, 0);
+  const firstGraded = s.recent.slice(0, 3);
+  const moreGraded = s.recent.slice(3);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <PageTitle sub={<Stamp at={s.as_of} />}>Setups</PageTitle>
       <Card>
-        <H right={<Stamp at={s.as_of} />}>Live now</H>
+        <H right={s.live.length > 0 ? <span className="text-[12px] text-white/40">{s.live.length} live</span> : undefined}>Live now</H>
         {s.live.length === 0 ? (
-          <p className="text-[14px] text-white/55">No live {free ? "BTC " : ""}setups right now.</p>
+          <p className="text-[14px] text-white/55">No live {free ? "BTC " : ""}setups right now. New ones appear when price reaches a level.</p>
         ) : (
           <div className="space-y-3">{s.live.map((x) => <SetupCard key={x.id} s={x} sizer={sizer} free={free} />)}</div>
         )}
         {free && locked > 0 && (
-          <Upgrade text={`${locked} more live ${locked === 1 ? "setup" : "setups"} on ${s.locked.map((l) => `${l.symbol}${l.n > 1 ? ` (${l.n})` : ""}`).join(", ")}.`} cta="See them with Pro" />
+          <Upgrade text={`${locked} more live ${locked === 1 ? "setup" : "setups"} on ${s.locked.map((l) => `${l.symbol}${l.n > 1 ? ` (${l.n})` : ""}`).join(", ")}.`} cta={locked === 1 ? "See it with Pro" : "See them with Pro"} />
         )}
       </Card>
 
@@ -36,11 +39,18 @@ export default async function SetupsPage() {
         {s.recent.length === 0 ? (
           <p className="text-[14px] text-white/55">Nothing graded in the last 14 days.</p>
         ) : (
-          <div className="space-y-3">{s.recent.map((x) => <SetupCard key={x.id} s={x} />)}</div>
+          <div className="space-y-3">
+            {firstGraded.map((x) => <SetupCard key={x.id} s={x} />)}
+            {moreGraded.length > 0 && (
+              <More label={`${moreGraded.length} more graded`}>
+                <div className="space-y-3">{moreGraded.map((x) => <SetupCard key={x.id} s={x} />)}</div>
+              </More>
+            )}
+          </div>
         )}
       </Card>
 
-      <p className="text-[12px] text-white/40">Educational information, not financial advice. Setups are hypothetical until you take them; past results don&apos;t promise future ones.</p>
+      <Disclaimer />
     </div>
   );
 }

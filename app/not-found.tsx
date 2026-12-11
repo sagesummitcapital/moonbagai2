@@ -4,9 +4,9 @@ import { PageShell } from "./components/PageShell";
 export default function NotFound() {
   return (
     <PageShell
-      eyebrow="404 — off-chart"
-      title="This page isn't on our scanner."
-      lead="The link you followed doesn't exist. Head back to base and try again."
+      eyebrow="404"
+      title="This page doesn't exist."
+      lead="The link may be old or mistyped."
     >
       <div className="flex flex-wrap gap-3">
         <Link

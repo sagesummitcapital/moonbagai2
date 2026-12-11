@@ -4,6 +4,7 @@ import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Empty, Expander, Fold, KV, LongText, Mono, Money, Note, PageHeader, RMult, Section, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Updated, biasGlyph, biasTone, money, whenShort, type Tone } from "../_components/ui";
 import { getPlanState, PRE_TRADE_CHECKLIST, type PlanState } from "@/lib/moonbag/propPlan";
 import { getPropData, getPropCaps, capsLine, lossesToLimit, edgeLines, GROK_PROP_PLAYBOOK, type PropCaps, type DeskEdge, type PropStatus, type PropTrade, type PropDay } from "@/lib/moonbag/prop";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -381,6 +382,7 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
 }
 
 export default async function PropPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(() => getPropData());
   const accounts = data?.accounts ?? [];
   const caps = await Promise.all(accounts.map((a) => getPropCaps(a.account_id).catch(() => null)));

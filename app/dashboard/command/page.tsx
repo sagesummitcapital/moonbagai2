@@ -12,6 +12,7 @@ import { getCommandData } from "@/lib/moonbag/command";
 import { RightNow, type Freshness } from "../_components/RightNow";
 import { ThesisCard } from "../_components/ThesisCard";
 import { Badge, Card, Chip, Chips, DocText, Empty, Fold, GoLink, LongText, Id, Mono, Quiet, Stat, TextValue, Unit, Updated, biasGlyph, biasTone, gradeTone, money, money0, num, px, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 const DESK_LEAD_H = 11;
 
 export default async function TodayPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const [state, theses, yesterday, report] = await Promise.all([
       getSystemState(),

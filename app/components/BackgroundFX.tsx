@@ -1,28 +1,12 @@
-"use client";
-
 /**
- * Global background — rendered once at the root.
- * - Aurora glow (CSS-only animation)
- * - Subtle grid
- * - Vignette
- * Everything is pointer-events:none so it never intercepts clicks.
+ * Global background, rendered once at the root. Brand kit: black first, the gradient only as an accent,
+ * so this is a single faint glow at the top of the page and nothing that moves.
  */
 export function BackgroundFX() {
   return (
-    <>
-      {/* Soft vignette */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-50 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]"
-      />
-      {/* Animated aurora glows */}
-      <div aria-hidden className="aurora" />
-      <div aria-hidden className="aurora-mid" />
-      {/* Ultra-fine grid overlay */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-40 bg-grid-fine opacity-30 mask-radial-soft"
-      />
-    </>
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-x-0 top-0 -z-50 h-[70vh] bg-[radial-gradient(60%_55%_at_50%_0%,rgba(62,243,162,0.09),rgba(54,209,220,0.03)_45%,transparent_75%)]"
+    />
   );
 }

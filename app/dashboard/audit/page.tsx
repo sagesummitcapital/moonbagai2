@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Card, Empty, Fold, Mono, PageHeader, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 const Report = ({ text }: { text: string }) => (
   <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[12.5px] leading-relaxed text-white/80">{text}</pre>
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 type Audit = { month: string; created_at: string; text: string };
 
 export default async function AuditPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const r = await supabaseAdmin().from("desk_audits").select("month, created_at, text").order("month", { ascending: false }).limit(12);
     return (r.data ?? []) as Audit[];

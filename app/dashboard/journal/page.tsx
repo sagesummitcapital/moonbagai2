@@ -2,6 +2,7 @@ import { getDeskJournal, type JournalRow } from "@/lib/moonbag/deskJournal";
 import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, PageHeader, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ function Entry({ r }: { r: JournalRow }) {
 }
 
 export default async function JournalPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(() => getDeskJournal(30));
   if (!data) return <DataNotice error={error} />;
   const { threads, tally } = data;

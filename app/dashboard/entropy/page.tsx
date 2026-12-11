@@ -2,6 +2,7 @@ import { BOOK, CYCLE_PHASES, FALSIFIERS, FIAT_YEAR, GAUGES, LAYERS, SIGNS, STATE
 import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Fold, PageHeader, Quiet, Section, Table, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ function ours(r: EntropyReading | null, key: string): { value: string; tone: str
 }
 
 export default async function EntropyPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getEntropy);
   const latest = data?.latest ?? null;
   const history = data?.history ?? [];

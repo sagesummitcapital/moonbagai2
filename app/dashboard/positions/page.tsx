@@ -6,6 +6,7 @@ import { LiveMetric, LivePrice, TradeRail } from "../_components/LivePrice";
 import { getLivePricesMixed } from "@/lib/moonbag/prices";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Fold, Id, PageHeader, Quiet, Stat, StatGrid, Table, Tile, biasGlyph, biasTone, money, num, statusTone, when, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 const VENUES: { key: string; label: string }[] = [
   { key: "robinhood", label: "Robinhood (Grok)" },
@@ -16,6 +17,7 @@ const VENUES: { key: string; label: string }[] = [
 ];
 
 export default async function PositionsPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const [open, pending] = await Promise.all([listTrades({ status: "open" }), listTrades({ status: "pending" })]);
     return [...open, ...pending];

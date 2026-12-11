@@ -33,7 +33,7 @@ export default function ContactPage() {
     <PageShell
       eyebrow="Contact"
       title="Let's talk."
-      lead="Media, partnerships, early-access questions, or just a reaction — we read everything."
+      lead="Questions, partnerships or press. We read everything."
     >
       <div className="space-y-3">
         {channels.map((c) => (
@@ -42,27 +42,27 @@ export default function ContactPage() {
             href={c.href}
             target={c.href.startsWith("http") ? "_blank" : undefined}
             rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
-            className="group flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-all hover:border-accent-green/30 hover:bg-white/[0.04]"
+            className="group flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-all hover:border-white/20 hover:bg-white/[0.04]"
           >
-            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition-colors group-hover:border-accent-green/40">
-              <c.icon className="h-[18px] w-[18px] text-accent-green" />
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition-colors group-hover:border-white/25">
+              <c.icon className="h-[18px] w-[18px] text-white/80" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-white/40">
+              <div className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/40">
                 {c.label}
               </div>
-              <div className="mt-1 truncate text-[16px] font-medium text-white transition-colors group-hover:text-accent-green">
+              <div className="mt-1 truncate text-[16px] font-medium text-white transition-colors">
                 {c.value}
               </div>
             </div>
-            <div className="text-[11px] font-mono text-white/35 transition-colors group-hover:text-accent-green/80">
+            <div className="text-[14px] text-white/35 transition-colors group-hover:text-white">
               →
             </div>
           </a>
         ))}
       </div>
 
-      <div className="mt-10 rounded-2xl border border-white/[0.06] bg-gradient-to-br from-accent-green/[0.04] to-transparent p-6">
+      <div className="mt-10 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6">
         <div className="text-[13px] font-medium text-white/80">
           Ready to try it?
         </div>

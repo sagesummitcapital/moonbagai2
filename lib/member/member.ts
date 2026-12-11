@@ -37,7 +37,10 @@ export function tierOf(row: Pick<MemberRow, "plan" | "free_until">, isOwner = fa
 export async function getMember(): Promise<Member | null> {
   const user = await currentUser();
   if (!user) return null;
-  const email = (user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? "").toLowerCase() || null;
+  // Verified addresses only (audit 2026-12-11): this email decides isOwner.
+  const verified = user.emailAddresses.filter((e) => e.verification?.status === "verified");
+  const primary = verified.find((e) => e.id === user.primaryEmailAddressId) ?? verified[0];
+  const email = (primary?.emailAddress ?? "").toLowerCase() || null;
   const db = supabaseAdmin();
 
   // First visit creates a free row; later visits leave plan and billing fields alone.

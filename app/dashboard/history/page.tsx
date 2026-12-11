@@ -3,10 +3,12 @@ import { load } from "../_components/data";
 import { ScoreBar } from "../_components/charts";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Fold, Id, LongText, Mono, PageHeader, Quiet, RMult, Stat, StatGrid, Table, biasGlyph, biasTone, money, num, statusTone, when } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 const scoreTone = (v: number | null | undefined) => (v == null ? "gray" : Number(v) >= 70 ? "green" : Number(v) >= 50 ? "cyan" : "amber");
 
 export default async function HistoryPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const [theses, evals, trades, alerts] = await Promise.all([
       listTheses({ limit: 300 }), listEvaluationDetails(300), listTrades({ limit: 300 }), listAlerts(),

@@ -5,6 +5,7 @@ import { BookHero, Readout } from "../_components/Book";
 import { Badge, Card, Empty, Expander, GoLink, PageHeader, Updated, whenShort } from "../_components/ui";
 import { clean, getScorecard, rr, usd } from "@/lib/moonbag/site";
 import { PRE_TRADE_CHECKLIST } from "@/lib/moonbag/propPlan";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ function WinMeter({ win, need }: { win: number; need: number }) {
 }
 
 export default async function ScorecardPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getScorecard);
   const n = data?.numbers ?? null;
   const p = data?.plan ?? null;

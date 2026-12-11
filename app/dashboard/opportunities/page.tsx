@@ -6,6 +6,7 @@ import { NON_TRADABLE, best, cryptoSetFrom, kindFor, loadLive, storedOf } from "
 import { DataNotice } from "../_components/Notice";
 import { Meter } from "../_components/charts";
 import { Badge, Card, Fold, Id, Mono, PageHeader, Quiet, Stat, StatGrid, Table, Updated, biasGlyph, biasTone, gradeName, gradeTone, list, num, statusTone, when } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ const ago = (iso?: string | null) => {
 };
 
 export default async function OpportunitiesPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const db = supabaseAdmin();
     const [theses, handoffs, alerts, px, plays] = await Promise.all([

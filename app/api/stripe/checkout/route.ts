@@ -44,7 +44,8 @@ export async function POST(req: Request) {
     client_reference_id: member.clerk_user_id,
     "line_items[0][price]": price,
     "line_items[0][quantity]": 1,
-    ...(coupon ? { "discounts[0][coupon]": coupon } : {}),
+    // Intro coupon for first-time subscribers only, so cancel-and-resubscribe can't reuse it (audit 2026-12-11).
+    ...(coupon && !member.stripe_subscription_id ? { "discounts[0][coupon]": coupon } : {}),
     "metadata[clerk_user_id]": member.clerk_user_id,
     "subscription_data[metadata][clerk_user_id]": member.clerk_user_id,
     "subscription_data[metadata][founding]": founding ? "true" : "false",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getMember } from "@/lib/member/member";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { Card, H, when } from "../_components/ui";
+import { Card, H, PageTitle, when } from "../_components/ui";
 import { sendFeedback } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +18,10 @@ export default async function FeedbackPage({ searchParams }: { searchParams: { s
     .eq("member_id", m.clerk_user_id).order("created_at", { ascending: false }).limit(20);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <PageTitle>Feedback</PageTitle>
       <Card>
-        <H>Send feedback</H>
+        <H>Send a note</H>
         <p className="mb-3 text-[14px] text-white/60">
           Something broken, missing or confusing? Tell us. Every note is read, and if yours gets built we&apos;ll email you when it&apos;s live.
         </p>
@@ -31,8 +32,8 @@ export default async function FeedbackPage({ searchParams }: { searchParams: { s
           <input type="hidden" name="page" value={searchParams.from ?? ""} />
           <textarea name="body" required minLength={3} maxLength={2000} rows={5}
             placeholder="What would make Moonbag better for you?"
-            className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-[15px] text-white placeholder:text-white/30" />
-          <button className="w-full rounded-full bg-accent-green px-5 py-3 font-semibold text-black sm:w-auto">Send</button>
+            className="w-full rounded-2xl border border-white/12 bg-black px-4 py-3 focus:border-white/30 focus:outline-none text-[15px] text-white placeholder:text-white/30" />
+          <button className="w-full rounded-full bg-white px-6 py-3 font-semibold text-black hover:bg-white/90 sm:w-auto">Send</button>
         </form>
       </Card>
 
@@ -55,7 +56,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: { s
           </ul>
         </Card>
       )}
-      {m.isOwner && <Link href="/app/feedback/review" className="block text-center text-[14px] text-accent-green">Review all feedback →</Link>}
+      {m.isOwner && <Link href="/app/feedback/review" className="block text-center text-[14px] text-white/60 hover:text-white">Review all feedback →</Link>}
     </div>
   );
 }

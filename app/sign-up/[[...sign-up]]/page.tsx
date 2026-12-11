@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/app/components/Logo";
 import { ClerkProvider, SignUp } from "@clerk/nextjs";
 import { clerkAppearance } from "@/app/dashboard/_components/clerkAppearance";
 import { auth } from "@clerk/nextjs/server";
@@ -13,8 +14,8 @@ export default async function SignUpPage() {
   if (ready && (await auth()).userId) redirect("/welcome");
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-16">
-      <Link href="/" className="font-semibold tracking-tight text-white/80 hover:text-white">
-        moonbag<span className="text-gradient">.ai</span>
+      <Link href="/" aria-label="moonbag.ai home" className="mb-2 transition-opacity hover:opacity-85">
+        <Logo />
       </Link>
       <p className="max-w-sm text-center text-[15px] text-white/60">Live BTC levels and setups, free for 30 days. No card needed.</p>
       {ready ? (

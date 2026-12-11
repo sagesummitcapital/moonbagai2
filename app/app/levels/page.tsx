@@ -2,13 +2,14 @@ import Link from "next/link";
 import { getMember } from "@/lib/member/member";
 import { pubLevels, type Group } from "@/lib/member/pub";
 import { clean, fmt, pct } from "@/lib/moonbag/site";
-import { Card, Stamp, Upgrade } from "../_components/ui";
+import { Card, Disclaimer, More, PageTitle, Stamp, Upgrade } from "../_components/ui";
 import { Expired } from "../_components/Expired";
 
 export const dynamic = "force-dynamic";
 const TABS: Group[] = ["Crypto", "Stocks", "Gold"];
 
-// Levels board: tabs for Crypto, Stocks, Gold. Free gets BTC only (pub_levels returns nothing else).
+// Levels board: Crypto, Stocks, Gold. Each market shows its nearest level up front and the full ladder on tap.
+// Free gets BTC only (pub_levels returns nothing else).
 export default async function LevelsPage({ searchParams }: { searchParams: { tab?: string } }) {
   const m = await getMember();
   if (!m) return null;
@@ -20,50 +21,62 @@ export default async function LevelsPage({ searchParams }: { searchParams: { tab
   const lockedHere = l.locked_assets.filter((a) => a.group === tab);
 
   return (
-    <div className="space-y-4">
-      <nav className="flex gap-2">
+    <div>
+      <PageTitle sub="Marked every morning. Exact prices to draw on any chart.">Levels</PageTitle>
+      <nav className="mb-5 inline-flex rounded-full border border-white/10 bg-white/[0.03] p-1" aria-label="Market">
         {TABS.map((g) => (
-          <Link key={g} href={`/app/levels?tab=${g}`}
-            className={`rounded-full px-4 py-1.5 text-[14px] ${g === tab ? "bg-white text-black" : "border border-white/15 text-white/70"}`}>{g}</Link>
+          <Link key={g} href={`/app/levels?tab=${g}`} aria-current={g === tab ? "page" : undefined}
+            className={`rounded-full px-4 py-1.5 text-[14px] transition ${g === tab ? "bg-white font-medium text-black" : "text-white/60 hover:text-white"}`}>{g}</Link>
         ))}
       </nav>
-      {l.notes[tab] && <p className="text-[13px] text-white/50">{clean(l.notes[tab])}</p>}
+      {l.notes[tab] && <p className="mb-4 text-[13px] text-white/50">{clean(l.notes[tab])}</p>}
 
-      {rows.map((a) => (
-        <Card key={a.asset}>
-          <div className="flex items-baseline justify-between gap-3">
-            <div className="flex items-baseline gap-3">
-              <span className="text-lg font-semibold">{a.asset}</span>
-              <span className="font-mono text-lg">{fmt(a.price)}</span>
-              <span className="text-[12px] text-white/50">{pct(a.chg_24h)}</span>
-            </div>
-            <Stamp at={a.price_at} />
-          </div>
-          <p className="mt-1 text-[13px] text-white/55">{a.status === "AT LEVEL" ? `At ${a.at_level}` : a.status === "TRIGGERED" ? `Triggered ${a.trigger?.side} at ${fmt(a.trigger?.px)}` : "Between levels"}</p>
-          <details className="mt-3" open={rows.length <= 2}>
-            <summary className="cursor-pointer text-[13px] text-white/50">All {a.ladder.length} levels</summary>
-            <ul className="mt-2 divide-y divide-white/[0.05] text-[13px]">
-              {a.ladder.map((x) => (
-                <li key={`${x.label}-${x.px}`} className={`flex justify-between py-1.5 ${a.at_level === x.label ? "text-accent-green" : ""}`}>
-                  <span className="text-white/70">{x.label}</span>
-                  <span className="font-mono">{fmt(x.px)} <span className="text-white/40">{pct(x.dist_pct)}</span></span>
-                </li>
-              ))}
-            </ul>
-          </details>
-          <p className="mt-2 text-[11px] text-white/35">Levels computed <Stamp at={a.levels_at} label="" /></p>
-        </Card>
-      ))}
+      <div className="space-y-3">
+        {rows.map((a) => {
+          const above = a.above[0];
+          const below = a.below[0];
+          return (
+            <Card key={a.asset}>
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-[18px] font-semibold">{a.asset === "XAU" ? "Gold" : a.asset}</span>
+                  <span className="fig text-[18px]">{fmt(a.price)}</span>
+                  <span className={`fig text-[12px] ${(a.chg_24h ?? 0) >= 0 ? "text-accent-green" : "text-red-400"}`}>{pct(a.chg_24h)}</span>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] ${a.status === "WAIT" ? "bg-white/[0.06] text-white/55" : "bg-accent-green/15 text-accent-green"}`}>
+                  {a.status === "AT LEVEL" ? `At ${a.at_level}` : a.status === "TRIGGERED" ? `Triggered ${a.trigger?.side ?? ""}` : "Between levels"}
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Above </span><span className="fig">{fmt(above?.px)}</span><div className="truncate text-[11.5px] text-white/40">{above?.label ?? "—"}</div></div>
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Below </span><span className="fig">{fmt(below?.px)}</span><div className="truncate text-[11.5px] text-white/40">{below?.label ?? "—"}</div></div>
+              </div>
+              <More label={`All ${a.ladder.length} levels`} open={rows.length === 1} className="mt-3">
+                <ul className="divide-y divide-white/[0.05] text-[13.5px]">
+                  {a.ladder.map((x) => (
+                    <li key={`${x.label}-${x.px}`} className={`flex justify-between py-2 ${a.at_level === x.label ? "text-accent-green" : ""}`}>
+                      <span className={a.at_level === x.label ? "" : "text-white/70"}>{x.label}</span>
+                      <span className="fig">{fmt(x.px)} <span className="text-white/35">{pct(x.dist_pct)}</span></span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2"><Stamp at={a.levels_at} label="Levels marked" /> · <Stamp at={a.price_at} label="price" /></p>
+              </More>
+            </Card>
+          );
+        })}
 
-      {rows.length === 0 && lockedHere.length === 0 && (
-        <Card><p className="text-[14px] text-white/55">{tab === "Crypto" ? "No levels yet today." : `${tab} levels are on the way.`}</p></Card>
-      )}
-      {lockedHere.length > 0 && (
-        <Card>
-          <p className="text-[14px] text-white/60">{lockedHere.map((a) => a.asset).join(", ")}</p>
-          <Upgrade text={`Live levels for every ${tab.toLowerCase()} market come with Pro.`} />
-        </Card>
-      )}
+        {rows.length === 0 && lockedHere.length === 0 && (
+          <Card><p className="text-[14px] text-white/55">{tab === "Crypto" ? "No levels yet today." : `${tab} levels are on the way.`}</p></Card>
+        )}
+        {lockedHere.length > 0 && (
+          <Card>
+            <p className="text-[14px] text-white/50">{lockedHere.map((a) => (a.asset === "XAU" ? "Gold" : a.asset)).join(" · ")}</p>
+            <Upgrade text={`Live levels for every ${tab === "Gold" ? "gold" : tab.toLowerCase()} market come with Pro.`} />
+          </Card>
+        )}
+      </div>
+      <div className="mt-4"><Disclaimer>Educational information, not financial advice.</Disclaimer></div>
     </div>
   );
 }

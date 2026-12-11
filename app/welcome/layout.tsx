@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/app/components/Logo";
 import { ClerkProvider } from "@clerk/nextjs";
 import { clerkAppearance } from "@/app/dashboard/_components/clerkAppearance";
 
@@ -11,9 +12,7 @@ export default function WelcomeLayout({ children }: { children: React.ReactNode 
     <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
       <div className="min-h-screen bg-black text-white">
         <header className="mx-auto flex max-w-lg items-center px-4 pt-5">
-          <Link href="/app" className="text-[15px] font-semibold tracking-tight">
-            moonbag<span className="text-white/40">.ai</span>
-          </Link>
+          <Link href="/app" aria-label="moonbag.ai"><Logo size="sm" /></Link>
         </header>
         <main className="mx-auto max-w-lg px-4 py-6">{children}</main>
       </div>

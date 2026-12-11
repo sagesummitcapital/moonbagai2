@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/app/components/Logo";
 import { ClerkProvider, UserButton } from "@clerk/nextjs";
 import { getOwnerAccess } from "@/lib/auth/owner";
 import { DashNav } from "./_components/DashNav";
@@ -22,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 pt-2 md:px-8">
             <div className="flex min-h-[40px] items-center justify-between gap-2">
               <Link href="/dashboard" className="inline-flex min-h-[40px] items-center text-[15px] font-semibold tracking-tight text-white">
-                moonbag<span className="text-white/40">.ai</span>
+                <Logo size="sm" />
                 <span className="ml-2 hidden font-mono text-[11px] uppercase tracking-[0.2em] text-white/40 sm:inline">desk</span>
               </Link>
               <div className="flex items-center gap-2 sm:gap-3">

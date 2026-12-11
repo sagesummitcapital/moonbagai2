@@ -5,10 +5,12 @@ import { DataNotice } from "../_components/Notice";
 import { PnlCalendar } from "../_components/PnlCalendar";
 import { getPnlDays } from "@/lib/moonbag/pnlCalendar";
 import { Badge, Card, Delta, Empty, Fold, Id, Mono, Note, PageHeader, Quiet, RMult, Stat, Table, Unit, Updated, biasGlyph, biasTone, money, num, when } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 const VENUE_LABEL: Record<string, string> = { robinhood: "Robinhood", blofin: "BloFin", coinbase: "Coinbase", other: "Other" };
 
 export default async function PerformancePage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const [closed, state] = await Promise.all([listTrades({ status: "closed" }), getSystemState()]);
     return { closed, state };

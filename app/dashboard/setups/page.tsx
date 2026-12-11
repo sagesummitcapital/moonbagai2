@@ -4,6 +4,7 @@ import { BookHero, Readout } from "../_components/Book";
 import { Badge, Card, Empty, Expander, Fold, Id, PageHeader, Quiet, Stamps, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Updated, whenShort } from "../_components/ui";
 import { clean, fmt, getSetupsPage, rr, type LedgerRow, type Setup, type StrategyRow } from "@/lib/moonbag/site";
 import { getPlans, planRecord, STATUS_WORD, type Plan } from "@/lib/moonbag/plans";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -189,6 +190,7 @@ function Strategy({ s }: { s: StrategyRow }) {
 }
 
 export default async function SetupsPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getSetupsPage);
   const plansRes = await load(() => getPlans(30));
   const plans = plansRes.data ?? [];

@@ -25,7 +25,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { st
         <div className="flex items-center justify-between">
           <div className="flex gap-1.5" aria-label={`Step ${step} of 4`}>
             {STEPS.map((s) => (
-              <span key={s} className={`h-1.5 w-8 rounded-full ${s <= step ? "bg-accent-green" : "bg-white/15"}`} />
+              <span key={s} className={`h-1 w-8 rounded-full ${s <= step ? "bg-white" : "bg-white/15"}`} />
             ))}
           </div>
           <form action={finishOnboarding}>
@@ -55,7 +55,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { st
             <li>Watch for price to reach a level, then check <b>Setups</b> for the plan.</li>
           </ol>
           <Partner link={links.tradingview} k="tradingview" placement="welcome_charts" label="Open TradingView" />
-          <Link href="/welcome?step=3" className="block w-full rounded-full bg-accent-green px-5 py-3 text-center font-semibold text-black">Next</Link>
+          <Link href="/welcome?step=3" className="block w-full rounded-full bg-accent-gradient px-5 py-3 text-center font-semibold text-black">Next</Link>
         </Step>
       )}
 
@@ -71,7 +71,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { st
                 className="mt-1 w-full rounded-xl border border-white/15 bg-black px-4 py-3 font-mono text-[16px] text-white" />
               <span className="mt-1 block text-[12px] text-white/40">1% is a common starting point.</span>
             </label>
-            <button className="w-full rounded-full bg-accent-green px-5 py-3 font-semibold text-black">Save and continue</button>
+            <button className="w-full rounded-full bg-accent-gradient px-5 py-3 font-semibold text-black">Save and continue</button>
           </form>
           <Next href="/welcome?step=4" />
         </Step>
@@ -84,7 +84,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { st
               <span className="text-[15px]">Email me when a setup goes live{pro ? "" : " (Pro)"}</span>
               <input type="checkbox" name="alert_email" defaultChecked={m.alert_email} className="h-5 w-5 accent-[#3EF3A2]" />
             </label>
-            <button className="w-full rounded-full bg-accent-green px-5 py-3 font-semibold text-black">Save and continue</button>
+            <button className="w-full rounded-full bg-accent-gradient px-5 py-3 font-semibold text-black">Save and continue</button>
           </form>
           <Next href="/welcome?step=done" />
         </Step>
@@ -98,7 +98,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { st
           {!pro && <ProOffer seats={await foundingSeatsLeft()} billing={stripeConfigured()} />}
           <form action={finishOnboarding}>
             <button className={pro
-              ? "w-full rounded-full bg-accent-green px-5 py-3 font-semibold text-black"
+              ? "w-full rounded-full bg-accent-gradient px-5 py-3 font-semibold text-black"
               : "w-full rounded-full border border-white/15 px-5 py-3 font-medium text-white/85 hover:bg-white/5"}>
               {pro ? "Open Moonbag" : "Continue free"}
             </button>
@@ -113,7 +113,7 @@ function Step({ title, sub, children }: { title: string; sub: string; children: 
   return (
     <section className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[28px] font-bold tracking-[-0.03em]">{title}</h1>
         <p className="mt-1 text-[15px] text-white/60">{sub}</p>
       </div>
       {children}
@@ -124,7 +124,7 @@ function Step({ title, sub, children }: { title: string; sub: string; children: 
 function Choice({ name, value, title, text }: { name: string; value: string; title: string; text: string }) {
   return (
     <button name={name} value={value}
-      className="block w-full rounded-xl border border-white/12 bg-white/[0.03] px-4 py-4 text-left hover:border-accent-green/50">
+      className="block w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 text-left transition hover:border-white/30 hover:bg-white/[0.05]">
       <span className="block text-[16px] font-medium">{title}</span>
       <span className="block text-[13px] text-white/55">{text}</span>
     </button>
@@ -136,7 +136,7 @@ function Partner({ link, k, placement, label }: { link?: PartnerLink; k: Partner
   if (!link) return null;
   return (
     <a href={goHref(k, placement)} target="_blank" rel={link.is_affiliate ? "noopener sponsored" : "noopener"}
-      className="-mt-1 block pl-4 text-[13px] text-accent-green hover:underline">
+      className="-mt-1 block pl-4 text-[13px] text-white/70 underline decoration-white/25 underline-offset-2 hover:text-white">
       {label ?? `Open ${link.label.split(" (")[0]}`} ↗{link.is_affiliate && <span className="ml-1 text-white/40">(affiliate link)</span>}
     </a>
   );

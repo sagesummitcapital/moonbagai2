@@ -27,23 +27,21 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/logos/moonbag-logo-black.png",
-        width: 1200,
-        height: 630,
+        width: 1092,
+        height: 1092,
         alt: "Moonbag.ai",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Moonbag.ai",
     description:
       "The trading system that tests itself. Levels, setups and a public scorecard.",
     creator: "@moonbagai",
   },
   icons: {
-    icon: [
-      { url: "/logos/moonbag-icon-dark.png", sizes: "any" },
-    ],
+    icon: [{ url: "/logos/mark.svg", type: "image/svg+xml" }, { url: "/logos/moonbag-icon-dark.png", sizes: "any" }],
     apple: "/logos/moonbag-icon-dark.png",
   },
 };
@@ -73,7 +71,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="relative min-h-screen bg-black text-white antialiased">
+      <body className="relative min-h-screen text-white antialiased">
         <BackgroundFX />
         {children}
       </body>
