@@ -16,3 +16,13 @@ export async function saveSizing(form: FormData) {
   }).eq("clerk_user_id", m.clerk_user_id);
   revalidatePath("/app", "layout");
 }
+
+export async function saveAlertPref(form: FormData) {
+  const m = await getMember();
+  if (!m) return;
+  await supabaseAdmin().from("members").update({
+    alert_email: form.get("alert_email") === "on",
+    updated_at: new Date().toISOString(),
+  }).eq("clerk_user_id", m.clerk_user_id);
+  revalidatePath("/app/account");
+}

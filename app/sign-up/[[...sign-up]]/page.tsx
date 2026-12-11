@@ -15,8 +15,7 @@ export default function SignUpPage() {
       <p className="max-w-sm text-center text-[15px] text-white/60">Live BTC levels and setups, free for 30 days. No card needed.</p>
       {ready ? (
         <ClerkProvider appearance={clerkAppearance}>
-          {/* Onboarding (/welcome) arrives in phase 5; until then new members land on Today. */}
-          <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl="/app" />
+          <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl="/welcome" />
         </ClerkProvider>
       ) : (
         <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-white/70">

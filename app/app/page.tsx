@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getMember } from "@/lib/member/member";
 import { pubToday } from "@/lib/member/pub";
 import { clean, fmt, pct } from "@/lib/moonbag/site";
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
 export default async function TodayPage() {
   const m = await getMember();
   if (!m) return null; // middleware sends signed-out visitors to /sign-in
+  // New free members finish (or skip) the one-minute setup first. Payers and owners go straight in.
+  if (!m.onboarded_at && m.tier !== "pro") redirect("/welcome");
   if (m.tier === "expired") return <Expired />;
 
   const t = await pubToday(m.tier);

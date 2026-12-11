@@ -36,5 +36,6 @@ export const config = {
     "/dashboard/:path*", "/app/:path*", "/welcome/:path*",
     "/sign-in/:path*", "/sign-up/:path*",
     "/api/stripe/checkout", "/api/stripe/portal",
+    "/go/:path*", // public partner-link redirect; Clerk runs only so the click can carry the member id
   ],
 };

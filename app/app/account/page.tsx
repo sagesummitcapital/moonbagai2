@@ -1,6 +1,7 @@
 import { getMember, foundingSeatsLeft } from "@/lib/member/member";
 import { stripeConfigured } from "@/lib/billing/stripe";
-import { saveSizing } from "../actions";
+import { saveAlertPref, saveSizing } from "../actions";
+import { ProOffer } from "../_components/ProOffer";
 
 export const dynamic = "force-dynamic";
 
@@ -63,33 +64,21 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
         </form>
       </section>
 
-      {!paying && (
-        <section className="rounded-2xl border border-accent-green/25 bg-accent-green/[0.04] p-5">
-          <h2 className="text-lg font-semibold">Go Pro</h2>
-          <p className="mt-1 text-[14px] text-white/60">
-            {seats > 0
-              ? `Founding access: ${seats} of 100 seats left at $49 a month, locked for life.`
-              : "$99 a month, with your first 3 months at $49."}
-          </p>
-          {billing ? (
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <form action="/api/stripe/checkout" method="post">
-                <input type="hidden" name="interval" value="month" />
-                <button className="w-full rounded-full bg-accent-green px-5 py-2.5 font-semibold text-black sm:w-auto">
-                  {seats > 0 ? "Monthly, $49" : "Monthly"}
-                </button>
-              </form>
-              <form action="/api/stripe/checkout" method="post">
-                <input type="hidden" name="interval" value="year" />
-                <button className="w-full rounded-full border border-white/15 px-5 py-2.5 font-medium hover:bg-white/5 sm:w-auto">Yearly, $399</button>
-              </form>
-            </div>
-          ) : (
-            <p className="mt-3 text-[13px] text-white/40">Payments open soon.</p>
-          )}
-          <p className="mt-3 text-[12px] text-white/40">Cancel any time from this page. Educational information, not financial advice.</p>
-        </section>
-      )}
+      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-white/50">Alerts</h2>
+        <p className="mt-1 text-[13px] text-white/55">
+          {m.tier === "pro" ? "An email when a setup goes live, is invalidated or resolves." : "Live setup emails are part of Pro. Free members get a weekly recap."}
+        </p>
+        <form action={saveAlertPref} className="mt-3 flex items-center justify-between gap-4">
+          <label className="flex items-center gap-3 text-[14px]">
+            <input type="checkbox" name="alert_email" defaultChecked={m.alert_email} className="h-5 w-5 accent-[#3EF3A2]" />
+            Email me when a setup goes live{m.tier === "pro" ? "" : " (Pro)"}
+          </label>
+          <button className="rounded-full border border-white/15 px-5 py-2 text-[14px] font-medium hover:bg-white/5">Save</button>
+        </form>
+      </section>
+
+      {!paying && <ProOffer seats={seats} billing={billing} />}
     </div>
   );
 }
