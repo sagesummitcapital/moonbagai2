@@ -1,10 +1,12 @@
-// Login gate for the private Moonbag app (/dashboard/*), powered by Clerk.
-// The public landing page, waitlist and the Claude/Grok API (/api/moonbag/*,
-// protected by its own API keys) are NOT affected.
+// Login gate, powered by Clerk.
+//   /dashboard/*  private owner desk (owner allowlist checked again in app/dashboard/layout.tsx)
+//   /app/*, /welcome  member area (launch phase 2): any signed-in member; plan checks live in getMember()
+// The public landing page, waitlist, the Stripe webhook and the Claude/Grok API (/api/moonbag/*,
+// protected by its own API keys) are NOT gated here.
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-const isPrivate = createRouteMatcher(["/dashboard(.*)"]);
+const isPrivate = createRouteMatcher(["/dashboard(.*)", "/app(.*)", "/welcome(.*)"]);
 
 const withClerk = clerkMiddleware(async (auth, req) => {
   if (!isPrivate(req)) return;
@@ -20,7 +22,7 @@ export default function middleware(req: NextRequest, ev: NextFetchEvent) {
   const clerkReady = Boolean(
     process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY
   );
-  // Until Clerk keys are added, keep the private area closed and point to the setup checklist.
+  // Until Clerk keys are added, keep the private areas closed and point to the setup checklist.
   if (!clerkReady) {
     if (isPrivate(req)) return NextResponse.redirect(new URL("/setup", req.url));
     return NextResponse.next();
@@ -29,5 +31,10 @@ export default function middleware(req: NextRequest, ev: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/sign-in/:path*"],
+  // Clerk must run on every route that reads the signed-in user, including the checkout and portal APIs.
+  matcher: [
+    "/dashboard/:path*", "/app/:path*", "/welcome/:path*",
+    "/sign-in/:path*", "/sign-up/:path*",
+    "/api/stripe/checkout", "/api/stripe/portal",
+  ],
 };

@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { ClerkProvider, UserButton } from "@clerk/nextjs";
+import { clerkAppearance } from "@/app/dashboard/_components/clerkAppearance";
+import { getMember } from "@/lib/member/member";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Moonbag", robots: { index: false, follow: false } };
+
+// Member area shell. Pages are filled in phase 3; plan checks always go through getMember().
+export default async function MemberLayout({ children }: { children: React.ReactNode }) {
+  const m = await getMember();
+  return (
+    <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
+      <div className="relative min-h-screen bg-black text-white">
+        <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-black/90 backdrop-blur-xl">
+          <div className="mx-auto flex min-h-[52px] max-w-3xl items-center justify-between gap-3 px-4">
+            <Link href="/app" className="text-[15px] font-semibold tracking-tight">
+              moonbag<span className="text-white/40">.ai</span>
+            </Link>
+            <UserButton />
+          </div>
+          {/* Phone first: one scrollable row of tabs under the logo. */}
+          <nav className="mx-auto flex max-w-3xl gap-5 overflow-x-auto px-4 pb-2 text-[14px] text-white/60">
+            <Link href="/app" className="shrink-0 hover:text-white">Today</Link>
+            <Link href="/app/levels" className="shrink-0 hover:text-white">Levels</Link>
+            <Link href="/app/setups" className="shrink-0 hover:text-white">Setups</Link>
+            <Link href="/app/scorecard" className="shrink-0 hover:text-white">Scorecard</Link>
+            <Link href="/app/account" className="shrink-0 hover:text-white">Account</Link>
+            {m?.isOwner && <Link href="/dashboard" className="shrink-0 hover:text-white">Desk</Link>}
+          </nav>
+          {m?.tier === "free" && (
+            <div className="border-t border-white/[0.06] bg-accent-green/[0.06] px-4 py-2 text-center text-[13px] text-white/75">
+              Free BTC access: {m.freeDaysLeft} {m.freeDaysLeft === 1 ? "day" : "days"} left.{" "}
+              <Link href="/app/account" className="font-medium text-accent-green">Go Pro for every market</Link>
+            </div>
+          )}
+        </header>
+        <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+      </div>
+    </ClerkProvider>
+  );
+}

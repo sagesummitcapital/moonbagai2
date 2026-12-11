@@ -2,7 +2,7 @@
 //
 // The member area reads ONLY these four database functions. They return market data and graded setups,
 // never trades, balances, accounts, journals, sizing or anything else from the owner desk, and they apply
-// the free/pro delay inside the database, so a free member's browser never receives live non-BTC data.
+// the free/pro split inside the database: free gets BTC only, so a free browser never receives non-BTC data.
 // Do not import lib/moonbag/* data helpers into member pages; use these.
 //
 // Tier comes from getMember() (phase 2). Never take it from the request.
@@ -21,13 +21,14 @@ export type PubAsset = {
   ladder: PubLevel[]; above: PubLevel[]; below: PubLevel[];
   at_level: string | null; status: "TRIGGERED" | "AT LEVEL" | "WAIT";
   trigger: { side: "long" | "short"; px: number } | null;
-  /** true = as it stood 24 hours ago (free tier, non-BTC). */
-  delayed: boolean;
+  delayed: boolean; // always false since the BTC-only free tier (kept for shape stability)
 };
 
 export type PubLevels = {
-  as_of: string; tier: Tier; delay_hours: number;
+  as_of: string; tier: Tier;
   groups: Record<Group, PubAsset[]>;
+  /** Free only: markets Pro covers, names only. */
+  locked_assets: { asset: string; group: Group; section: string }[];
   notes: Partial<Record<Group, string>>;
 };
 
@@ -40,24 +41,24 @@ export type PubSetup = {
   reasoning: string | null; bull_case: string | null; bear_case: string | null; invalid_if: string | null;
   status: SetupStatus; outcome_r: number | null;
   created_at: string; expires_at: string | null; filled_at: string | null; resolved_at: string | null;
-  delayed: boolean;
 };
 
 export type PubSetups = {
-  as_of: string; tier: Tier; delay_hours: number;
+  as_of: string; tier: Tier;
   live: PubSetup[]; recent: PubSetup[];
   /** Free tier only: live setups it cannot see yet, symbol and count only (paywall moment 1). */
   locked: { symbol: string; group: Group; n: number }[];
 };
 
 export type PubToday = {
-  as_of: string; tier: Tier; delay_hours: number;
+  as_of: string; tier: Tier;
   brief: { date: string; regime: string | null; bias: string | null; scenario: string | null; changes_mind: string | null; updated_at: string } | null;
   red_day: { day: string; red: boolean; events: string | null; updated_at: string } | null;
   btc: PubAsset | null;
-  assets: (Pick<PubAsset, "asset" | "group" | "section" | "price" | "price_at" | "chg_24h" | "at_level" | "status" | "delayed"> & {
+  assets: (Pick<PubAsset, "asset" | "group" | "section" | "price" | "price_at" | "chg_24h" | "at_level" | "status"> & {
     above: PubLevel | null; below: PubLevel | null;
   })[];
+  locked_assets: PubLevels["locked_assets"];
   setups: PubSetup[];
   locked: PubSetups["locked"];
   engine_7d: { sent: number; graded: number; net_r: number | null };

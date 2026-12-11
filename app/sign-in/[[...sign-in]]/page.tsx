@@ -14,7 +14,7 @@ export default function SignInPage() {
       </Link>
       {ready ? (
         <ClerkProvider appearance={clerkAppearance}>
-          <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/dashboard" />
+          <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" fallbackRedirectUrl="/app" />
         </ClerkProvider>
       ) : (
         <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-white/70">

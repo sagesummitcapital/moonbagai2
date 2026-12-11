@@ -1,0 +1,74 @@
+// Minimal Stripe client over the REST API (no SDK dependency). Server only.
+// Keys live in Vercel; see .env.example for the names. Test keys first, live keys only at launch.
+
+import crypto from "node:crypto";
+
+const API = "https://api.stripe.com/v1";
+
+export function stripeConfigured() {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+type Params = Record<string, string | number | boolean | undefined | null>;
+
+/** Stripe wants form encoding with bracketed keys, e.g. line_items[0][price]. Pass them already flattened. */
+function form(params: Params) {
+  const b = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) b.append(k, String(v));
+  return b;
+}
+
+export async function stripe<T = Record<string, unknown>>(method: "GET" | "POST", path: string, params: Params = {}, idempotencyKey?: string): Promise<T> {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("Stripe is not configured (STRIPE_SECRET_KEY missing).");
+  const qs = method === "GET" && Object.keys(params).length ? `?${form(params)}` : "";
+  const res = await fetch(`${API}${path}${qs}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    body: method === "POST" ? form(params) : undefined,
+    cache: "no-store",
+  });
+  const json = (await res.json()) as T & { error?: { message?: string } };
+  if (!res.ok) throw new Error(`Stripe ${method} ${path}: ${json.error?.message ?? res.status}`);
+  return json;
+}
+
+/**
+ * Verify a webhook's Stripe-Signature header against the raw body.
+ * https://docs.stripe.com/webhooks#verify-manually : HMAC-SHA256 of `${t}.${body}` with the endpoint secret.
+ */
+export function verifyStripeSignature(rawBody: string, header: string | null, secret: string, toleranceSec = 300): boolean {
+  if (!header || !secret) return false;
+  const parts = header.split(",").map((p) => p.trim().split("=") as [string, string]);
+  const t = parts.find(([k]) => k === "t")?.[1];
+  const sigs = parts.filter(([k]) => k === "v1").map(([, v]) => v);
+  if (!t || !sigs.length) return false;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > toleranceSec) return false;
+  const expected = crypto.createHmac("sha256", secret).update(`${t}.${rawBody}`, "utf8").digest("hex");
+  const exp = Buffer.from(expected, "hex");
+  return sigs.some((s) => {
+    const got = Buffer.from(s, "hex");
+    return got.length === exp.length && crypto.timingSafeEqual(got, exp);
+  });
+}
+
+/** Which price a new checkout uses. Founding $49 while seats remain; otherwise the wave price (+ intro coupon). */
+export function pickPrice(interval: "month" | "year", foundingLeft: number) {
+  if (interval === "year") return { price: process.env.STRIPE_PRICE_ANNUAL, founding: false, coupon: undefined };
+  if (foundingLeft > 0 && process.env.STRIPE_PRICE_FOUNDING) return { price: process.env.STRIPE_PRICE_FOUNDING, founding: true, coupon: undefined };
+  return { price: process.env.STRIPE_PRICE_MONTHLY, founding: false, coupon: process.env.STRIPE_COUPON_INTRO || undefined };
+}
+
+export type StripeSubscription = {
+  id: string; customer: string; status: string; cancel_at_period_end: boolean;
+  current_period_end?: number;
+  items: { data: { price: { id: string }; current_period_end?: number }[] };
+  metadata: Record<string, string>;
+};
+
+/** Subscription statuses that keep Pro on. past_due keeps access while Stripe retries the card. */
+export const PRO_STATUSES = new Set(["active", "trialing", "past_due"]);
