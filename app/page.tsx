@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Check, Crosshair, LineChart, ScrollText } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { Eyebrow, LiveDot, PrimaryButton, SecondaryButton } from "./components/ui";
 import { ChatFAQ, type QA } from "./components/ChatFAQ";
+import { AGENT_FEATURES_LIVE, FeatureTour } from "./components/FeatureTour";
 import { pubLevels, pubScorecard, type PubAsset, type PubScorecard } from "@/lib/member/pub";
 import { foundingSeatsLeft } from "@/lib/member/member";
 import { fmt, pct, rr } from "@/lib/moonbag/site";
@@ -93,21 +94,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* What you get */}
-      <section className="px-5 pb-24 md:pb-32">
+      {/* Everything in Moonbag */}
+      <section id="features" className="scroll-mt-20 px-5 pb-24 md:pb-32">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow>What you get</Eyebrow>
+          <Eyebrow>Everything in Moonbag</Eyebrow>
           <h2 className="mt-3 max-w-2xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">
-            The plan, every morning.
+            The plan, every morning. And the tools around it.
           </h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
-            <Feature icon={<LineChart className="h-5 w-5" />} title="Levels"
-              text="Monthly and weekly opens, the Monday range, yesterday's high and low. Marked every morning." />
-            <Feature icon={<Crosshair className="h-5 w-5" />} title="Setups"
-              text="Side, entry, stop, target and when it's off. Pro sizes each one to your account." />
-            <Feature icon={<ScrollText className="h-5 w-5" />} title="Scorecard"
-              text="Every setup graded from entry to stop or target. Wins and losses. Nothing deleted." />
-          </div>
+          <p className="mt-4 max-w-2xl text-[17px] text-white/55">Tap any feature to see what it does and what Free and Pro include.</p>
+          <div className="mt-12"><FeatureTour /></div>
         </div>
       </section>
 
@@ -137,7 +132,8 @@ export default async function HomePage() {
             <Plan name="Free" price="$0" per="for 30 days" cta="Get BTC levels for free" href="/sign-up" items={[
               "Live BTC levels and setups",
               "See which markets have a setup right now",
-              "The full public scorecard",
+              ...(AGENT_FEATURES_LIVE ? ["Ask Moonbag about BTC, 5 questions a day"] : []),
+              "Weekly recap and the full public scorecard",
             ]} />
             <Plan highlight name="Pro" price={founding ? "$49" : "$99"} per="a month"
               note={founding ? `Founding price, locked for life · ${seats} of 100 seats left` : "Your first 3 months at $49"}
@@ -145,6 +141,7 @@ export default async function HomePage() {
                 "Every market: crypto, gold and stocks",
                 "Email alerts when a setup goes live",
                 "Position size on every setup",
+                ...(AGENT_FEATURES_LIVE ? ["Ask Moonbag, 25 questions a day", "Connect Grok, Claude or ChatGPT"] : []),
                 "Or $399 a year. Cancel any time.",
               ]} />
           </div>
@@ -206,18 +203,12 @@ const FAQ: QA[] = [
     "Some partner links, like Breakout, BloFin and TradingView, may be affiliate links that earn us a commission at no extra cost to you.",
     "Each one is labelled.",
   ] },
+  ...(AGENT_FEATURES_LIVE ? [{ q: "Can I use it with Grok, Claude or ChatGPT?", a: [
+    "Yes, on Pro. You get a personal MCP link and API key, so your own agent can read your levels and setups.",
+    "Add a webhook and Moonbag pings your agent when a new setup goes live.",
+  ] }] : []),
   { q: "Why show the losses?", a: ["Because a record you can't check isn't a record."] },
 ];
-
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-7">
-      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white">{icon}</div>
-      <h3 className="mt-5 text-[20px] font-semibold tracking-tight">{title}</h3>
-      <p className="mt-2 text-[15px] leading-relaxed text-white/55">{text}</p>
-    </div>
-  );
-}
 
 function BtcCard({ btc }: { btc: PubAsset | null }) {
   if (!btc || btc.price == null) {

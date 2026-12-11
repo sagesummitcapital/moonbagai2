@@ -3,7 +3,7 @@ import { Logo } from "./Logo";
 import { DISCLAIMER } from "./ui";
 
 const COLS: [string, [string, string][]][] = [
-  ["Product", [["How it works", "/#how-it-works"], ["Track record", "/track-record"], ["Pricing", "/#pricing"], ["FAQ", "/#faq"]]],
+  ["Product", [["How it works", "/#how-it-works"], ["Features", "/#features"], ["Track record", "/track-record"], ["Pricing", "/#pricing"], ["FAQ", "/#faq"]]],
   ["Company", [["Contact", "/contact"], ["Privacy", "/privacy"], ["Terms", "/terms"]]],
   ["Follow", [["X", "https://x.com/moonbagai"], ["Email", "mailto:hello@moonbag.ai"]]],
 ];

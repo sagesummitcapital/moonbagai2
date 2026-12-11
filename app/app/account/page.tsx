@@ -4,6 +4,7 @@ import { getMember, foundingSeatsLeft } from "@/lib/member/member";
 import { stripeConfigured } from "@/lib/billing/stripe";
 import { saveAlertPref, saveSizing } from "../actions";
 import { ProOffer } from "../_components/ProOffer";
+import { ConnectCard } from "../_components/ConnectCard";
 import { Card, H, PageTitle } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -88,6 +89,8 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
           <button className={saveBtn}>Save</button>
         </form>
       </Card>
+
+      <ConnectCard />
 
       <Link href="/app/feedback" className="flex items-center justify-between rounded-3xl border border-white/[0.08] bg-white/[0.025] px-5 py-4 hover:bg-white/[0.04] md:px-6">
         <span>
