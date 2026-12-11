@@ -1,0 +1,91 @@
+// Member-safe data layer (launch spec §5). Server only.
+//
+// The member area reads ONLY these four database functions. They return market data and graded setups,
+// never trades, balances, accounts, journals, sizing or anything else from the owner desk, and they apply
+// the free/pro delay inside the database, so a free member's browser never receives live non-BTC data.
+// Do not import lib/moonbag/* data helpers into member pages; use these.
+//
+// Tier comes from getMember() (phase 2). Never take it from the request.
+
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+export type Tier = "free" | "pro";
+export type Group = "Crypto" | "Stocks" | "Gold";
+
+export type PubLevel = { label: string; px: number; dist_pct: number | null; src: "time" | "moonbag" };
+
+export type PubAsset = {
+  asset: string; group: Group; section: string; tv_symbol: string | null;
+  price: number | null; price_at: string | null; chg_24h: number | null;
+  levels_day: string; levels_at: string;
+  ladder: PubLevel[]; above: PubLevel[]; below: PubLevel[];
+  at_level: string | null; status: "TRIGGERED" | "AT LEVEL" | "WAIT";
+  trigger: { side: "long" | "short"; px: number } | null;
+  /** true = as it stood 24 hours ago (free tier, non-BTC). */
+  delayed: boolean;
+};
+
+export type PubLevels = {
+  as_of: string; tier: Tier; delay_hours: number;
+  groups: Record<Group, PubAsset[]>;
+  notes: Partial<Record<Group, string>>;
+};
+
+export type SetupStatus = "working" | "filled" | "target" | "stop" | "breakeven" | "time_exit" | "missed" | "expired" | "cancelled";
+
+export type PubSetup = {
+  id: string; stream: "signal" | "level"; symbol: string; group: Group; direction: "long" | "short";
+  grade: string; strategy: string; strategy_status: "live" | "testing" | "retired";
+  entry: number; stop: number | null; tp1: number | null; tp2: number | null; plan_r: number | null;
+  reasoning: string | null; bull_case: string | null; bear_case: string | null; invalid_if: string | null;
+  status: SetupStatus; outcome_r: number | null;
+  created_at: string; expires_at: string | null; filled_at: string | null; resolved_at: string | null;
+  delayed: boolean;
+};
+
+export type PubSetups = {
+  as_of: string; tier: Tier; delay_hours: number;
+  live: PubSetup[]; recent: PubSetup[];
+  /** Free tier only: live setups it cannot see yet, symbol and count only (paywall moment 1). */
+  locked: { symbol: string; group: Group; n: number }[];
+};
+
+export type PubToday = {
+  as_of: string; tier: Tier; delay_hours: number;
+  brief: { date: string; regime: string | null; bias: string | null; scenario: string | null; changes_mind: string | null; updated_at: string } | null;
+  red_day: { day: string; red: boolean; events: string | null; updated_at: string } | null;
+  btc: PubAsset | null;
+  assets: (Pick<PubAsset, "asset" | "group" | "section" | "price" | "price_at" | "chg_24h" | "at_level" | "status" | "delayed"> & {
+    above: PubLevel | null; below: PubLevel | null;
+  })[];
+  setups: PubSetup[];
+  locked: PubSetups["locked"];
+  engine_7d: { sent: number; graded: number; net_r: number | null };
+};
+
+type Tally = { graded: number; wins: number; net_r: number | null; avg_r?: number | null };
+
+export type PubScorecard = {
+  as_of: string; days: number; from: string; how_graded: string;
+  streams: {
+    stream: "signal" | "level"; label: string;
+    total: { setups: number; graded: number; target: number; stop: number; breakeven: number; time_exit: number; missed: number; expired: number; open: number; net_r: number | null; avg_r: number | null; win_pct: number | null };
+    by_grade: { grade: string; graded: number; target: number; stop: number; breakeven: number; net_r: number | null; avg_r: number | null }[] | null;
+    by_strategy: (Tally & { strategy: string; status: string; missed: number; sample_ok: boolean })[] | null;
+    by_month: (Tally & { month: string })[] | null;
+  }[];
+  lab: { note: string; by_strategy: (Tally & { strategy: string; status: string; setups: number })[] | null };
+  recent: Pick<PubSetup, "symbol" | "direction" | "grade" | "stream" | "strategy" | "entry" | "stop" | "tp1" | "status" | "outcome_r" | "resolved_at">[] | null;
+};
+
+async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const r = await supabaseAdmin().rpc(fn, args);
+  if (r.error) throw new Error(`${fn}: ${r.error.message}`);
+  return r.data as T;
+}
+
+export const pubToday = (tier: Tier) => call<PubToday>("pub_today", { p_tier: tier });
+export const pubLevels = (tier: Tier) => call<PubLevels>("pub_levels", { p_tier: tier });
+export const pubSetups = (tier: Tier) => call<PubSetups>("pub_setups", { p_tier: tier });
+/** Public track record. Same for every visitor. */
+export const pubScorecard = (days = 90) => call<PubScorecard>("pub_scorecard", { p_days: days });
