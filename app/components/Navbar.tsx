@@ -9,8 +9,8 @@ import { Logo } from "./Logo";
 
 const LINKS = [
   { href: "/#how-it-works", label: "How It Works" },
-  { href: "/#ratings", label: "Ratings" },
-  { href: "/#markets", label: "Markets" },
+  { href: "/track-record", label: "Track record" },
+  { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];
 
@@ -66,16 +66,16 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/dashboard"
+              href="/sign-in"
               className="hidden rounded-full px-3 py-2 text-[13px] text-white/65 transition-colors hover:text-white md:inline-flex"
             >
               Log in
             </Link>
             <Link
-              href="/#waitlist"
+              href="/sign-up"
               className="group relative hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[13px] font-medium text-white transition-all hover:border-accent-green/40 hover:bg-white/[0.07] hover:shadow-[0_0_30px_-5px_rgba(62,243,162,0.4)] md:inline-flex"
             >
-              <span className="relative z-10">Join Waitlist</span>
+              <span className="relative z-10">Sign up</span>
               <span className="relative z-10 h-1.5 w-1.5 rounded-full bg-accent-green shadow-[0_0_10px_rgba(62,243,162,0.8)]" />
             </Link>
 
@@ -128,17 +128,17 @@ export function Navbar() {
                   </motion.div>
                 ))}
                 <Link
-                  href="/dashboard"
+                  href="/sign-in"
                   className="block rounded-lg px-4 py-3 text-[15px] font-medium text-white/80 transition hover:bg-white/[0.04] hover:text-white"
                 >
                   Log in
                 </Link>
                 <div className="mt-2 border-t border-white/5 pt-2">
                   <Link
-                    href="/#waitlist"
+                    href="/sign-up"
                     className="block rounded-lg bg-accent-gradient px-4 py-3 text-center text-[14px] font-semibold text-black"
                   >
-                    Join Waitlist →
+                    Sign up free →
                   </Link>
                 </div>
               </nav>

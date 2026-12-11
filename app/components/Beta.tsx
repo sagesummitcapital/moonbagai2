@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Rocket, Zap, Gift, MessageCircle } from "lucide-react";
-import { WaitlistForm } from "./WaitlistForm";
+import { SignUpCta } from "./SignUpCta";
 
 const incentives = [
   { icon: Gift, label: "Founding user pricing" },
@@ -62,7 +62,7 @@ export function Beta() {
           </div>
 
           <div className="mt-10 flex justify-center">
-            <WaitlistForm source="beta" buttonLabel="Join the Waitlist" />
+            <SignUpCta label="Start free" />
           </div>
         </motion.div>
       </div>

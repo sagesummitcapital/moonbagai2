@@ -1,7 +1,7 @@
 // The Pro offer with the two checkout buttons. Used on Account and at the end of onboarding.
 export function ProOffer({ seats, billing, footer }: { seats: number; billing: boolean; footer?: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-accent-green/25 bg-accent-green/[0.04] p-5">
+    <section id="pro" className="scroll-mt-28 rounded-2xl border border-accent-green/25 bg-accent-green/[0.04] p-5">
       <h2 className="text-lg font-semibold">Go Pro</h2>
       <p className="mt-1 text-[14px] text-white/60">
         {seats > 0

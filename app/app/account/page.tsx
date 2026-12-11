@@ -48,6 +48,8 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
         )}
       </section>
 
+      {!paying && <ProOffer seats={seats} billing={billing} />}
+
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
         <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-white/50">Your account size</h2>
         <p className="mt-1 text-[13px] text-white/55">Used by the position sizer on every setup{m.tier === "pro" ? "" : " (Pro)"}. Stays private to you.</p>
@@ -78,7 +80,6 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
         </form>
       </section>
 
-      {!paying && <ProOffer seats={seats} billing={billing} />}
     </div>
   );
 }

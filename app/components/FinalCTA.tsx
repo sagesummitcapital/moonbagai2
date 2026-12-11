@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { WaitlistForm } from "./WaitlistForm";
+import { SignUpCta } from "./SignUpCta";
 
 export function FinalCTA() {
   return (
@@ -23,10 +23,10 @@ export function FinalCTA() {
             <span className="text-gradient">Act faster.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[16.5px] text-white/55 md:text-[18px]">
-            Join the waitlist for early access to Moonbag.ai.
+            Live BTC levels and setups, free for 30 days.
           </p>
           <div className="mt-10 flex justify-center">
-            <WaitlistForm source="final-cta" />
+            <SignUpCta />
           </div>
         </motion.div>
       </div>

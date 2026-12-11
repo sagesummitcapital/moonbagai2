@@ -17,7 +17,12 @@ export default async function MemberLayout({ children }: { children: React.React
             <Link href="/app" className="text-[15px] font-semibold tracking-tight">
               moonbag<span className="text-white/40">.ai</span>
             </Link>
-            <UserButton />
+            <div className="flex items-center gap-3">
+              {m && m.tier !== "pro" && (
+                <Link href="/app/account#pro" className="rounded-full bg-accent-green px-3.5 py-1.5 text-[13px] font-semibold text-black">Go Pro</Link>
+              )}
+              <UserButton />
+            </div>
           </div>
           {/* Phone first: one scrollable row of tabs under the logo. */}
           <nav className="mx-auto flex max-w-3xl gap-5 overflow-x-auto px-4 pb-2 text-[14px] text-white/60">
@@ -31,7 +36,7 @@ export default async function MemberLayout({ children }: { children: React.React
           {m?.tier === "free" && (
             <div className="border-t border-white/[0.06] bg-accent-green/[0.06] px-4 py-2 text-center text-[13px] text-white/75">
               Free BTC access: {m.freeDaysLeft} {m.freeDaysLeft === 1 ? "day" : "days"} left.{" "}
-              <Link href="/app/account" className="font-medium text-accent-green">Go Pro for every market</Link>
+              <Link href="/app/account#pro" className="font-medium text-accent-green">Go Pro for every market</Link>
             </div>
           )}
         </header>

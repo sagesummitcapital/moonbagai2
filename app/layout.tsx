@@ -3,9 +3,9 @@ import { BackgroundFX } from "./components/BackgroundFX";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Moonbag.ai — AI market intelligence & execution layer for traders",
+  title: "Moonbag.ai — the trading system that tests itself",
   description:
-    "Moonbag.ai scans crypto, stocks, gold, and macro markets in real time — then surfaces the highest-quality opportunities with clear ratings, risk framing, and execution-ready setups.",
+    "Moonbag runs a lab of trading strategies on live markets: it tests new ones, promotes what holds up, retires what stops working, and grades every setup in public.",
   metadataBase: new URL("https://moonbag.ai"),
   keywords: [
     "AI trading",
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Moonbag.ai" }],
   openGraph: {
-    title: "Moonbag.ai — The AI trading system that scans the market for you",
+    title: "Moonbag.ai — the trading system that tests itself",
     description:
-      "Ranked opportunities. Structured setups. Faster decisions. Join the waitlist.",
+      "Live levels and setups from a strategy lab that grades itself in public. BTC free for 30 days.",
     url: "https://moonbag.ai",
     siteName: "Moonbag.ai",
     type: "website",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Moonbag.ai",
     description:
-      "AI market intelligence & execution layer for crypto, stocks, gold, and macro.",
+      "The trading system that tests itself. Levels, setups and a public scorecard.",
     creator: "@moonbagai",
   },
   icons: {

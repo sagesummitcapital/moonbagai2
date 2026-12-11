@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, PlayCircle, Sparkles } from "lucide-react";
-import { WaitlistForm } from "./WaitlistForm";
+import { SignUpCta } from "./SignUpCta";
 import { OpportunityBoard } from "./OpportunityBoard";
 
 const VERBS = ["scans", "ranks", "explains", "alerts"];
@@ -110,7 +110,7 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.55 }}
           className="mx-auto mt-10 flex flex-col items-center gap-4"
         >
-          <WaitlistForm source="hero" />
+          <SignUpCta />
           <div className="flex items-center gap-3">
             <Link
               href="#how-it-works"

@@ -42,8 +42,8 @@ export function Footer() {
             </div>
             <ul className="space-y-2.5 text-[13.5px]">
               <FooterLink href="/#how-it-works">How It Works</FooterLink>
-              <FooterLink href="/#ratings">Ratings</FooterLink>
-              <FooterLink href="/#markets">Markets</FooterLink>
+              <FooterLink href="/track-record">Track record</FooterLink>
+              <FooterLink href="/#pricing">Pricing</FooterLink>
               <FooterLink href="/#faq">FAQ</FooterLink>
             </ul>
           </div>
@@ -54,7 +54,7 @@ export function Footer() {
               Company
             </div>
             <ul className="space-y-2.5 text-[13.5px]">
-              <FooterLink href="/#waitlist">Waitlist</FooterLink>
+              <FooterLink href="/sign-up">Sign up</FooterLink>
               <FooterLink href="/contact">Contact</FooterLink>
               <FooterLink href="/privacy">Privacy</FooterLink>
               <FooterLink href="/terms">Terms</FooterLink>
