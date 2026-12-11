@@ -64,17 +64,17 @@ export default function ContactPage() {
 
       <div className="mt-10 rounded-2xl border border-white/[0.06] bg-gradient-to-br from-accent-green/[0.04] to-transparent p-6">
         <div className="text-[13px] font-medium text-white/80">
-          Looking for early access?
+          Ready to try it?
         </div>
         <p className="mt-1 text-[14px] leading-relaxed text-white/55">
-          Join the waitlist — founding users get priority onboarding and
-          discounted beta pricing.
+          BTC levels are free for 30 days. Founding members lock in
+          the lowest Pro price.
         </p>
         <a
-          href="/#waitlist"
+          href="/sign-up"
           className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent-gradient px-4 py-2 text-[13px] font-semibold text-black transition-transform hover:scale-[1.02]"
         >
-          Join the waitlist →
+          Get BTC levels for free →
         </a>
       </div>
     </PageShell>

@@ -50,7 +50,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link href="/sign-up" className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-gradient px-7 py-3.5 text-[15px] font-semibold text-black shadow-[0_0_50px_-10px_rgba(62,243,162,0.7)] transition-transform hover:scale-[1.02]">
-                Get BTC free for 30 days
+                Get BTC levels for free
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link href="/sign-in" className="inline-flex items-center justify-center rounded-full border border-white/12 px-6 py-3.5 text-[15px] text-white/80 transition hover:bg-white/[0.05] hover:text-white">
@@ -207,7 +207,7 @@ export default async function HomePage() {
         </h2>
         <div className="mt-10 flex justify-center">
           <Link href="/sign-up" className="group inline-flex items-center gap-2 rounded-full bg-accent-gradient px-7 py-3.5 text-[15px] font-semibold text-black shadow-[0_0_50px_-10px_rgba(62,243,162,0.7)]">
-            Get BTC free for 30 days <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            Get BTC levels for free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
         <p className="mx-auto mt-8 max-w-2xl text-[12px] leading-relaxed text-white/35">

@@ -3,6 +3,10 @@
     {
       "path": "/api/moonbag/candles/sync",
       "schedule": "10 0 * * *"
+    },
+    {
+      "path": "/api/cron/feedback",
+      "schedule": "0 14 * * *"
     }
   ]
 }

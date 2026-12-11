@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 // Landing-page call to action, replacing the waitlist form now that sign-up is open.
-export function SignUpCta({ label = "Get BTC free for 30 days" }: { label?: string }) {
+export function SignUpCta({ label = "Get BTC levels for free" }: { label?: string }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex flex-col items-center gap-3 sm:flex-row">

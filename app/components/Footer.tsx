@@ -30,7 +30,7 @@ export function Footer() {
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-green" />
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">
-                Beta · launching soon
+                Live · BTC levels free
               </span>
             </div>
           </div>
