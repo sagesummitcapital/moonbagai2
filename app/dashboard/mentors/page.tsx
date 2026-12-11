@@ -2,6 +2,7 @@ import { getMentorLibrary, MENTORS, type Mentor } from "@/lib/moonbag/mentors";
 import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Fold, Note, PageHeader, Quiet, px2, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ const CAT_ORDER = ["macro", "structure", "levels", "entry", "confirmation", "inv
 const callTone = (s: string) => (s === "right" ? "green" : s === "wrong" ? "red" : s === "void" ? "gray" : "amber");
 
 export default async function MentorsPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getMentorLibrary);
   if (!data) return <DataNotice error={error} />;
   const { posts, principles, calls, record, levels, questions, profiles, tests, mbCalls, vs } = data;

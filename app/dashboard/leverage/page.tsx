@@ -17,6 +17,7 @@ import { LiveMetric, LivePrice, type Stored } from "../_components/LivePrice";
 import { best, cryptoSetFrom, loadLive, storedOf } from "../_components/live";
 import { DataNotice } from "../_components/Notice";
 import { FeedStamps } from "../_components/FeedStamps";
+import { requireOwner } from "@/lib/auth/owner";
 import {
   Badge, Card, Cell, DocText, Empty, Expander, Fold, KV, LongText, Id, Mono, Note, PageHeader, Quiet, RMult, Section, Stat, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Tile, Updated,
   ago, biasGlyph, biasTone, gradeTone, list, money, money0, num, px, px2, when, whenShort,
@@ -38,6 +39,7 @@ const signalTone = (s: string) =>
   s === "armed" ? "cyan" : s === "triggered" || s === "taken" ? "green" : s === "watching" ? "amber" : "gray";
 
 export default async function LeveragePage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getLeverageDesk);
   if (!data) return <DataNotice error={error} />;
 

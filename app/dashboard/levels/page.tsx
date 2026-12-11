@@ -4,6 +4,7 @@ import { BookHero, Readout } from "../_components/Book";
 import { Expander, PageHeader, Updated, whenShort } from "../_components/ui";
 import { fmtPx, getLevelsBoard, LEVEL_NAME, statusWord, type BoardRow, type Level } from "@/lib/moonbag/levelsBoard";
 import { biasWord, type Bias, type Outlook } from "@/lib/moonbag/outlook";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -283,6 +284,7 @@ function Row({ r }: { r: BoardRow }) {
 const names = (rs: BoardRow[]) => (rs.length ? rs.map((r) => r.asset).join(" · ") : "none right now");
 
 export default async function LevelsPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(() => getLevelsBoard());
   const readAt = new Date().toISOString();
   const rows = data ?? [];

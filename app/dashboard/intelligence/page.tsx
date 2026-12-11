@@ -4,10 +4,12 @@ import { load } from "../_components/data";
 import { Bars, LineChart, Meter, ScoreBar } from "../_components/charts";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Empty, Fold, Id, LongText, Mono, Note, PageHeader, Quiet, Stat, Table, Unit, Updated, num } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 const scoreTone = (v: number | null | undefined) => (v == null ? "gray" : v >= 70 ? "green" : v >= 50 ? "cyan" : "amber");
 
 export default async function IntelligencePage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const [state, history, evals] = await Promise.all([getSystemState(), listSystemStates(30), listEvaluationDetails(500)]);
     return { state, history, evals };

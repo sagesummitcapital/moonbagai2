@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Card, Empty, Mono, PageHeader, Table, num, whenShort } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 type G = { day: string; score: number; zone: string; components: { name: string; value: number; weight: number }[]; created_at: string };
 
 export default async function GaugePage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(async () => {
     const r = await supabaseAdmin().from("retail_gauge").select("day, score, zone, components, created_at").order("day", { ascending: false }).limit(90);
     return (r.data ?? []) as G[];

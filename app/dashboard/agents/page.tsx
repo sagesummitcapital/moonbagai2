@@ -4,6 +4,7 @@ import { load } from "../_components/data";
 import { DivergingBars, Legend } from "../_components/charts";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Empty, Fold, Id, LongText, Mono, Note, PageHeader, Quiet, Stat, StatGrid, Table, Tile, Updated, ago, num, when } from "../_components/ui";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ type Board = NonNullable<Awaited<ReturnType<typeof getAgentsBoard>>>;
 type A = Board["agents"][number];
 
 export default async function AgentsPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getAgentsBoard);
   if (!data) return <DataNotice error={error} />;
 

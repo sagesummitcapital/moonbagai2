@@ -3,6 +3,7 @@ import { load } from "../_components/data";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Empty, PageHeader, Stamps, Updated, whenShort } from "../_components/ui";
 import { clean, getSystemPage } from "@/lib/moonbag/site";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ const STEPS = [
 const short = (s: string) => clean(s).replace(/^(PROPOSED|APPROVED — TO BUILD|BUILT[^:]*):\s*/i, "");
 
 export default async function SystemPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getSystemPage);
   const agents = data?.agents ?? [];
   const proposed = data?.proposed ?? [];

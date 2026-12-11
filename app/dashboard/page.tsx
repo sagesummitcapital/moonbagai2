@@ -4,6 +4,7 @@ import { DataNotice } from "./_components/Notice";
 import { Badge, Card, Empty, PageHeader, Stamps, Updated, whenShort } from "./_components/ui";
 import { clean, fmt, getToday, pct, usd, type Setup, type TodayCoin } from "@/lib/moonbag/site";
 import { biasWord, type Bias, type Outlook } from "@/lib/moonbag/outlook";
+import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +96,7 @@ function CoinRow({ c }: { c: TodayCoin }) {
 }
 
 export default async function TodayPage() {
+  await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(getToday);
   const p = data?.plan ?? null;
   const coins = data?.coins ?? [];
