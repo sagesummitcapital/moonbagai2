@@ -124,9 +124,8 @@ export function SetupCard({ s, sizer, free }: { s: PubSetup; sizer?: Sizer; free
           )}
         </div>
       )}
-      <More label="Why, and when it's off" className="mt-4 border-t border-white/[0.06] pt-3">
+      <More label="Details" className="mt-4 border-t border-white/[0.06] pt-3">
         <div className="space-y-2 text-[13.5px] leading-relaxed text-white/70">
-          {s.reasoning && <p>{clean(s.reasoning)}</p>}
           {s.invalid_if && <p><span className="text-white/40">Off if: </span>{clean(s.invalid_if)}</p>}
           {s.bull_case && <p><span className="text-white/40">Bull case: </span>{clean(s.bull_case)}</p>}
           {s.bear_case && <p><span className="text-white/40">Bear case: </span>{clean(s.bear_case)}</p>}

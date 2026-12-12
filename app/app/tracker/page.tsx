@@ -12,8 +12,9 @@ export const dynamic = "force-dynamic";
 // A $10,000 account that took every A+ setup delivered after this member signed up, $100 risk (1R) per trade.
 // Rows come from pub_tracker(), which masks live setups the member's tier doesn't see live yet.
 const tone = (v: number | null | undefined) => ((v ?? 0) > 0 ? "text-accent-green" : (v ?? 0) < 0 ? "text-red-300" : "");
-const signedUsd = (v: number) => `${v > 0 ? "+" : ""}${usd(v)}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const signedUsd = (v: number) => (Math.abs(v) < 0.5 ? usd(0) : `${v > 0 ? "+" : ""}${usd(v)}`);
+const signedPct = (v: number) => (Math.abs(v) < 0.05 ? "0.0%" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const RESULT: Record<string, string> = { target: "Hit target", stop: "Stopped", breakeven: "Break-even", time_exit: "Timed out" };
 
 export default async function TrackerPage({ searchParams }: { searchParams: { scope?: string; preview?: string } }) {
@@ -21,7 +22,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
   if (!m) return null;
   const btcOnly = searchParams.scope === "btc";
   // Owner-only preview so the desk can see a filled-in tracker before any member has history.
-  const previewDays = m.isOwner ? Number(searchParams.preview) || 0 : 0;
+  const previewDays = m.isOwner ? Math.min(3650, Math.max(0, Math.floor(Number(searchParams.preview) || 0))) : 0;
   const since = previewDays > 0 ? new Date(Date.now() - previewDays * 86_400_000).toISOString() : m.created_at;
 
   const tr = await pubTracker(m.tier, since);
@@ -52,7 +53,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
         </div>
         <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
           <span className="fig text-[42px] font-semibold leading-none">{usd(s.balance)}</span>
-          <span className={`fig text-[15px] ${tone(s.pnl)}`}>{signedUsd(s.pnl)} · {s.returnPct > 0 ? "+" : ""}{s.returnPct.toFixed(1)}%</span>
+          <span className={`fig text-[15px] ${tone(s.pnl)}`}>{signedUsd(s.pnl)} · {signedPct(s.returnPct)}</span>
         </div>
         <p className="mt-1 text-[13px] text-white/45">Started at {usd(START)} on {day(since)}</p>
 

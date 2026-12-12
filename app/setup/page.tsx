@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Setup — Moonbag", robots: { index: false } };
@@ -7,6 +8,9 @@ export const metadata = { title: "Setup — Moonbag", robots: { index: false } }
 const has = (...names: string[]) => names.some((n) => Boolean(process.env[n]));
 
 export default function SetupPage() {
+  // Only needed before login is configured (middleware sends private routes here then). Once Clerk and the owner
+  // list are set, hide it: no reason to tell the public which settings exist (QA 2026-12-11).
+  if (has("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") && has("CLERK_SECRET_KEY") && has("MOONBAG_OWNER_EMAILS")) notFound();
   const steps = [
     {
       title: "Login (Clerk)",
