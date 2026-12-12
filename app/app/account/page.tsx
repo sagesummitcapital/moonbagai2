@@ -37,7 +37,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
       <Card>
         <div className="text-[13px] text-white/45">Your plan</div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[24px] font-semibold tracking-tight">
-          {m.isOwner && !paying ? "Owner (full access)" : paying ? "Pro" : m.tier === "free" ? "Free" : "Free trial ended"}
+          {m.isOwner && !paying ? "Admin access" : paying ? "Pro" : m.tier === "free" ? "Free" : "Free trial ended"}
           {m.founding && paying && <span className="text-[13px] font-medium text-accent-green">Founding member</span>}
         </div>
         <p className="mt-1 text-[14px] text-white/55">
@@ -47,6 +47,8 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
               : m.status === "past_due"
                 ? "Your last payment failed. Stripe will retry; update your card to keep Pro."
                 : `Renews ${day(m.current_period_end)}.`
+            : m.isOwner
+              ? "Everything is unlocked: every market, the desk and agent connections. No billing."
             : m.tier === "free"
               ? `Live BTC for ${m.freeDaysLeft} more ${m.freeDaysLeft === 1 ? "day" : "days"}.`
               : "Your 30 free days are over. The public track record stays open."}
@@ -58,7 +60,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
         )}
       </Card>
 
-      {!paying && <ProOffer seats={seats} billing={billing} />}
+      {!pro && <ProOffer seats={seats} billing={billing} />}
 
       <Card>
         <section id="sizing" className="scroll-mt-28">

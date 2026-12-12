@@ -40,7 +40,12 @@ export async function getMember(): Promise<Member | null> {
   // Verified addresses only (audit 2026-12-11): this email decides isOwner.
   const verified = user.emailAddresses.filter((e) => e.verification?.status === "verified");
   const primary = verified.find((e) => e.id === user.primaryEmailAddressId) ?? verified[0];
-  const email = (primary?.emailAddress ?? "").toLowerCase() || null;
+  // Admin access (Stavros, 2026-12-12): the owner can be signed in with a primary email that is not on
+  // MOONBAG_OWNER_EMAILS, so any verified address on the list counts, same as getOwnerAccess(). That address
+  // is the one stored on the row, so agent keys (lib/agent/keys.ts) resolve to the same tier.
+  const owners = ownerEmails();
+  const ownerHit = verified.find((e) => owners.includes(e.emailAddress.toLowerCase()));
+  const email = ((ownerHit ?? primary)?.emailAddress ?? "").toLowerCase() || null;
   const db = supabaseAdmin();
 
   // First visit creates a free row; later visits leave plan and billing fields alone.
@@ -55,7 +60,7 @@ export async function getMember(): Promise<Member | null> {
     row = { ...row, email };
   }
 
-  const isOwner = Boolean(email) && ownerEmails().includes(email as string);
+  const isOwner = Boolean(ownerHit);
   const tier = tierOf(row, isOwner);
   const freeDaysLeft = Math.max(0, Math.ceil((new Date(row.free_until).getTime() - Date.now()) / 86_400_000));
   return { ...row, tier, freeDaysLeft, isOwner };

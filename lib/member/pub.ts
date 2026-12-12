@@ -41,6 +41,9 @@ export type PubSetup = {
   reasoning: string | null; bull_case: string | null; bear_case: string | null; invalid_if: string | null;
   status: SetupStatus; outcome_r: number | null;
   created_at: string; expires_at: string | null; filled_at: string | null; resolved_at: string | null;
+  /** Public names of every live strategy calling this same trade (same market and direction), this setup's own first.
+   *  Null unless 2+ agree. It is one trade: its R counts once in every record. */
+  flagged_by?: string[] | null;
 };
 
 export type PubSetups = {

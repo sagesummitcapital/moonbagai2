@@ -27,6 +27,9 @@ export default async function MemberLayout({ children }: { children: React.React
             <Link href="/app" aria-label="moonbag.ai, Today"><Logo size="sm" /></Link>
             <TopTabs />
             <div className="flex items-center gap-3">
+              {m?.isOwner && (
+                <Link href="/app/account" className="hidden rounded-full border border-accent-green/30 bg-accent-green/[0.08] px-2.5 py-1 text-[12px] font-medium text-accent-green sm:inline">Admin access</Link>
+              )}
               {m?.isOwner && <Link href="/dashboard" className="text-[13px] text-white/50 hover:text-white">Desk</Link>}
               {m && m.tier !== "pro" && (
                 <Link href="/app/account#pro" className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-black hover:bg-white/90">Go Pro</Link>

@@ -1,7 +1,7 @@
 // Shared pieces for the member pages. Server components only; every stored string goes through clean().
 // Design rule: the one number that matters is big; everything else is one tap away in a <details>.
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Layers } from "lucide-react";
 import { clean, fmt, rr } from "@/lib/moonbag/site";
 import type { PubLevel, PubSetup } from "@/lib/member/pub";
 
@@ -89,6 +89,7 @@ export function SetupCard({ s, sizer, free }: { s: PubSetup; sizer?: Sizer; free
   const units = riskUsd && riskPerUnit ? riskUsd / riskPerUnit : null;
   const open = s.status === "working" || s.status === "filled";
   const result = s.outcome_r;
+  const agree = s.flagged_by && s.flagged_by.length >= 2 ? s.flagged_by : null; // several strategies, one trade
   return (
     <article className="rounded-2xl border border-white/[0.08] bg-black/50 p-4">
       <div className="flex items-center justify-between gap-2">
@@ -102,6 +103,15 @@ export function SetupCard({ s, sizer, free }: { s: PubSetup; sizer?: Sizer; free
           {STATUS[s.status]}
         </span>
       </div>
+      {agree && (
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2">
+          <Layers className="mt-[3px] h-3.5 w-3.5 shrink-0 text-accent-green" aria-hidden />
+          <p className="text-[12.5px] leading-snug">
+            <span className="font-semibold text-white">{agree.length} strategies agree</span>
+            <span className="text-white/50"> · {agree.map((n) => clean(n)).join(" · ")}</span>
+          </p>
+        </div>
+      )}
       <dl className="mt-4 grid grid-cols-4 gap-2">
         <Num k="Entry" v={fmt(s.entry)} />
         <Num k="Stop" v={fmt(s.stop)} />
@@ -129,6 +139,7 @@ export function SetupCard({ s, sizer, free }: { s: PubSetup; sizer?: Sizer; free
           {s.invalid_if && <p><span className="text-white/40">Off if: </span>{clean(s.invalid_if)}</p>}
           {s.bull_case && <p><span className="text-white/40">Bull case: </span>{clean(s.bull_case)}</p>}
           {s.bear_case && <p><span className="text-white/40">Bear case: </span>{clean(s.bear_case)}</p>}
+          {agree && <p className="text-[12px] text-white/40">One trade called by {agree.length} strategies. Its result counts once in the record.</p>}
           <p className="text-[12px] text-white/40">{clean(s.strategy)} · posted {when(s.created_at)} · hypothetical, not financial advice</p>
         </div>
       </More>
