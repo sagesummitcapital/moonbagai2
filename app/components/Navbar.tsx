@@ -7,8 +7,9 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 
 const LINKS = [
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#features", label: "Features" },
+  { href: "/#replay", label: "Replay" },
+  { href: "/#lab", label: "Lab" },
+  { href: "/#tour", label: "Product" },
   { href: "/track-record", label: "Track record" },
   { href: "/#pricing", label: "Pricing" },
 ];
@@ -50,7 +51,7 @@ export function Navbar() {
             Log in
           </Link>
           <Link href="/sign-up" className="hidden rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black transition hover:bg-white/90 md:inline-flex">
-            Get BTC free
+            Start free
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -74,7 +75,7 @@ export function Navbar() {
           </nav>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Link href="/sign-in" className="rounded-full border border-white/15 py-3 text-center text-[15px] font-medium">Log in</Link>
-            <Link href="/sign-up" className="rounded-full bg-white py-3 text-center text-[15px] font-semibold text-black">Get BTC free</Link>
+            <Link href="/sign-up" className="rounded-full bg-white py-3 text-center text-[15px] font-semibold text-black">Start free</Link>
           </div>
         </div>
       )}

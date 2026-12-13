@@ -41,3 +41,6 @@ export function LiveDot({ className = "" }: { className?: string }) {
 
 export const DISCLAIMER =
   "Educational information, not financial advice. Setups are hypothetical until you take them. Past results do not promise future ones. You make every trade decision yourself.";
+
+/** The scope of the free offer, shown right under every "Start free" button (website review 2026-12-13). */
+export const OFFER_LINE = "BTC levels, setups and 5 AI questions a day. No card required.";

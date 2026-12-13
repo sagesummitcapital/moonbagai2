@@ -56,7 +56,7 @@ export function ScorecardView({ sc, stream }: { sc: MaskedScorecard; stream?: "s
       ))}
 
       {recent.length > 0 && (
-        <Card>
+        <Card className="scroll-mt-24" id="recent">
           <H>Latest graded</H>
           <ul className="-my-1 divide-y divide-white/[0.05] text-[13.5px]">
             {recent.slice(0, 5).map((r, i) => <Recent key={i} r={r} />)}

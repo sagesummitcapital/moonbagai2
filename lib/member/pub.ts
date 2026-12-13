@@ -115,3 +115,20 @@ export type PubTracker = {
 
 /** Hypothetical tracker rows: every A+ setup delivered since `since` (the member's sign-up). */
 export const pubTracker = (tier: Tier | "expired", since: string) => call<PubTracker>("pub_tracker", { p_tier: tier, p_since: since });
+
+export type ReplayKind = "target" | "stop" | "unfilled";
+export type ReplaySetup = {
+  id: string; stream: "signal" | "level"; symbol: string; direction: "long" | "short"; grade: string; strategy: string;
+  entry: number; stop: number; tp1: number; plan_r: number | null;
+  status: "target" | "stop" | "missed" | "expired"; outcome_r: number | null;
+  created_at: string; expires_at: string | null; filled_at: string | null; resolved_at: string | null;
+  tf: "1h" | "4h";
+  /** Levels marked when the setup was published (nearest two above and below price). */
+  levels: { label: string; px: number }[];
+  /** [epoch seconds (bar open), open, high, low, close]. */
+  candles: [number, number, number, number, number][];
+};
+export type PubReplay = { as_of: string; default: ReplayKind | null; examples: Partial<Record<ReplayKind, ReplaySetup>> };
+
+/** Homepage replay: the latest finished crypto setup per outcome, with its candles. Strategy is the INTERNAL name: mask it. */
+export const pubReplay = () => call<PubReplay>("pub_replay", {});

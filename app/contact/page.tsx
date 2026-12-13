@@ -74,7 +74,7 @@ export default function ContactPage() {
           href="/sign-up"
           className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent-gradient px-4 py-2 text-[13px] font-semibold text-black transition-transform hover:scale-[1.02]"
         >
-          Get BTC levels for free →
+          Start free for 30 days →
         </a>
       </div>
     </PageShell>

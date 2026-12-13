@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Moonbag.ai — the trading system that tests itself",
     description:
-      "Live levels and setups from a strategy lab that grades itself in public. BTC free for 30 days.",
+      "Live levels and setups from a strategy lab that grades itself in public. Start free for 30 days.",
     url: "https://moonbag.ai",
     siteName: "Moonbag.ai",
     type: "website",

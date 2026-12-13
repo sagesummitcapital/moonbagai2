@@ -330,3 +330,28 @@ details > summary:focus-visible {
   from { opacity: 0; transform: translateY(6px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
+
+/* ========== Clerk: Google sign-in icon (website review 2026-12-13) ==========
+   Clerk loads the Google logo from img.clerk.com. When that image is blocked (content blockers, some in-app
+   browsers) the alt text "Sign in with Google" wrapped vertically inside the 16px box. Serve the logo from our own
+   origin instead (content: url() replaces the image in Chromium and Safari), keep the box fixed, hide any alt text,
+   and paint the same logo as a background for browsers that ignore content on images. */
+.cl-socialButtonsProviderIcon__google {
+  content: url("/icons/google.svg");
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  white-space: nowrap;
+  background: url("/icons/google.svg") center / contain no-repeat;
+}
+
+/* ========== Motion ========== */
+.mb-fade { transition: opacity 450ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

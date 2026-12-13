@@ -4,22 +4,28 @@ import { ClerkProvider, SignUp } from "@clerk/nextjs";
 import { clerkAppearance } from "@/app/dashboard/_components/clerkAppearance";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { OFFER_LINE } from "@/app/components/ui";
+
+// Shorter sign-up (website review 2026-12-13): Google or email + password only. First and last name are optional in
+// Clerk and pushed the email field and Continue below the fold on phones, so the row is hidden; names can be
+// collected later. To remove them at the source too: Clerk dashboard > User & authentication > turn off First and last name.
+const appearance = { ...clerkAppearance, elements: { formFieldRow__name: { display: "none" } } };
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Get free access — Moonbag", robots: { index: false } };
+export const metadata = { title: "Start free — Moonbag", robots: { index: false } };
 
 export default async function SignUpPage() {
   const ready = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
   // Already signed in: Clerk's form would render nothing, so send them straight on.
   if (ready && (await auth()).userId) redirect("/welcome");
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-16">
+    <main className="relative flex min-h-screen flex-col items-center justify-center gap-5 px-4 py-10 sm:gap-6 sm:py-16">
       <Link href="/" aria-label="moonbag.ai home" className="mb-2 transition-opacity hover:opacity-85">
         <Logo />
       </Link>
-      <p className="max-w-sm text-center text-[15px] text-white/60">Live BTC levels and setups, free for 30 days. No card needed.</p>
+      <p className="max-w-sm text-center text-[15px] text-white/65">Free for 30 days: {OFFER_LINE}</p>
       {ready ? (
-        <ClerkProvider appearance={clerkAppearance}>
+        <ClerkProvider appearance={appearance}>
           <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl="/welcome" />
         </ClerkProvider>
       ) : (

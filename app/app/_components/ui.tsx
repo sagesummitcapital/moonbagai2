@@ -14,8 +14,8 @@ export function Stamp({ at, label = "Updated" }: { at: string | null | undefined
   return <span className="text-[12px] text-white/35">{label ? `${label} ` : ""}{when(at)}</span>;
 }
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 md:p-6 ${className}`}>{children}</section>;
+export function Card({ children, className = "", id }: { children: React.ReactNode; className?: string; id?: string }) {
+  return <section id={id} className={`rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 md:p-6 ${className}`}>{children}</section>;
 }
 
 export function H({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {

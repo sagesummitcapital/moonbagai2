@@ -24,8 +24,8 @@ export default async function TrackRecordPage() {
         <div className="mt-10">{sc ? <ScorecardView sc={sc} /> : <p className="text-white/50">The scorecard is updating. Check back in a minute.</p>}</div>
         <div className="mt-14 rounded-3xl border border-white/10 bg-white/[0.03] p-8 text-center">
           <p className="text-[20px] font-semibold tracking-tight">Get the levels before the trade, not after.</p>
-          <p className="mt-2 text-[15px] text-white/55">Live BTC levels and setups, free for 30 days.</p>
-          <PrimaryButton href="/sign-up" className="mt-6">Get BTC levels for free</PrimaryButton>
+          <p className="mt-2 text-[15px] text-white/55">BTC levels, setups and 5 AI questions a day, free for 30 days. No card required.</p>
+          <PrimaryButton href="/sign-up" className="mt-6">Start free for 30 days</PrimaryButton>
         </div>
       </div>
       <Footer />
