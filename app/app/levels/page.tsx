@@ -13,7 +13,7 @@ const TABS: Group[] = ["Crypto", "Stocks", "Gold"];
 export default async function LevelsPage({ searchParams }: { searchParams: { tab?: string } }) {
   const m = await getMember();
   if (!m) return null;
-  if (m.tier === "expired") return <Expired />;
+  if (m.tier === "expired") return <Expired trial={m.free_trial} />;
 
   const tab: Group = TABS.includes(searchParams.tab as Group) ? (searchParams.tab as Group) : "Crypto";
   const l = await pubLevels(m.tier);

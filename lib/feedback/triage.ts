@@ -25,7 +25,7 @@ const SCHEMA = {
 } as const;
 
 const SYSTEM = `You triage member feedback for Moonbag.ai, a paid trading-levels and setups web app (levels, setups,
-scorecard, account and billing pages; free tier is BTC only for 30 days, Pro is $49-99/month).
+scorecard, account and billing pages; free tier is BTC only for 30 days for the first 100 sign-ups, Pro is $49/month for the first 100 paying members, then $99/month).
 Classify one note:
 - bug: something broken, wrong, missing data, a page error, a payment or login problem.
 - idea: a feature request or improvement.

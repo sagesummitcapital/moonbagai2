@@ -44,3 +44,16 @@ export const DISCLAIMER =
 
 /** The scope of the free offer, shown right under every "Start free" button (website review 2026-12-13). */
 export const OFFER_LINE = "BTC levels, setups and 5 AI questions a day. No card required.";
+
+// Pricing change (Stavros, 2026-12-13): the free 30 days are for the first 100 sign-ups only. Once those spots are
+// gone (lib/billing/offer.ts getOffer().freeOpen), every call to action switches to the paid offer on its own.
+type CtaOffer = { freeOpen: boolean; monthly: number } | null | undefined;
+const freeOn = (o: CtaOffer) => o?.freeOpen ?? true;
+
+/** Main button label: "Start free for 30 days" while free spots are left, then "Get Pro". */
+export const ctaLabel = (o: CtaOffer) => (freeOn(o) ? "Start free for 30 days" : "Get Pro");
+/** Short header / sticky button label. */
+export const ctaShort = (o: CtaOffer) => (freeOn(o) ? "Start free" : "Sign up");
+/** The line under every main button. */
+export const offerLine = (o: CtaOffer) =>
+  freeOn(o) ? OFFER_LINE : `Live levels and setups on every market, alerts and position sizing. $${o!.monthly} a month, cancel any time.`;

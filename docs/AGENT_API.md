@@ -8,11 +8,20 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-13 (later) — NEW PRICING. Overrides the "Free offer" and "Pro" lines in the website section below. No change to the trade flow.
+
+Stavros: "i only want it first 100 users to get freemium, from there I want to bump to paid only $49 until first 100 paid, then $99". CR: docs/launch/CR_PRICING_1213.md.
+- **Free:** the 30 free days (live BTC levels and setups, 5 AI questions a day, then the public scorecard) are for the **first 100 sign-ups only**, counted from real Clerk accounts (owner accounts don't count). From sign-up 101 on there is no free tier: new accounts go straight to the Pro offer. Anyone who already got the free window keeps it.
+- **Pro:** **$49/month until 100 people are paying**, counted live in Stripe (active, trialing or past-due subscriptions on the Moonbag prices). After that **$99/month** for new members. A $49 member keeps $49 for as long as they stay subscribed. There is **no "first 3 months at $49" offer any more**, and no Jan 31 deadline.
+- **Annual:** $399/year, not a founding price, and it stays $399 after monthly goes to $99 (Stavros, 12-13).
+- **The site switches by itself:** while free spots are left, buttons say "Start free for 30 days" and the Free plan shows "N of 100 spots left". When they're gone, buttons say "Get Pro" and the Free card becomes the public track record. The Pro card shows "N of 100 seats left at $49" until the seats are gone. Prices shown are read from the live Stripe prices.
+- Quote counts only from the site (`GET https://www.moonbag.ai/api/offer`: freeOpen, freeLeft, founding, foundingLeft, monthly, prices). Never estimate or round them.
+
 ## UPDATE 2026-12-13 — PUBLIC WEBSITE (moonbag.ai homepage and sign-up). No change to the trade flow or any rule below.
 
 Use this wording when Stavros, a member or a prospect asks about the site (CR: docs/launch/CR_SITE_REVIEW_1213.md):
-- **Free offer:** "Start free for 30 days: BTC levels, setups and 5 AI questions a day. No card required." After day 30 live levels and setups lock, nothing is charged, the public scorecard stays open. Never say "Get BTC free" (it sounds like a Bitcoin giveaway).
-- **Pro:** $49/month founding price while the 100 seats last, kept as long as the member stays subscribed; after that $99/month with the first 3 months at $49. Annual is $399 billed yearly ($33.25/month) and is not a founding price. The seat counter is only shown in pricing now.
+- **Free offer:** "Start free for 30 days: BTC levels, setups and 5 AI questions a day. No card required." (first 100 sign-ups only, see NEW PRICING above). After day 30 live levels and setups lock, nothing is charged, the public scorecard stays open. Never say "Get BTC free" (it sounds like a Bitcoin giveaway).
+- **Pro:** superseded by NEW PRICING above ($49 until 100 paying, then $99; no 3-month intro).
 - **Sign-up:** Google, or email and password. No name fields. The Google logo is served from moonbag.ai, so the button no longer breaks when img.clerk.com is blocked.
 - **Homepage hero = historical replay** of a real published setup (DB `pub_replay()`): the chart up to publication, the levels marked then, entry/stop/target, what cancels it, then the graded result. It opens on whichever setup finished most recently (target, stop or never filled), never a hand-picked winner. Results are labelled hypothetical, after estimated fees.
 - **"We show the losses"** sits right under the hero: both streams side by side with target, stop, breakeven and net R, never-filled and expired listed separately, R defined (1R = planned risk; risk $100, -1R = $100 loss).

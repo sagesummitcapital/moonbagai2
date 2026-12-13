@@ -1,7 +1,8 @@
 // Start a Stripe Checkout for Pro. POST from a form or fetch: interval=month|year.
 // Plan never changes here; the webhook upgrades the member once Stripe confirms payment.
 import { NextResponse } from "next/server";
-import { getMember, foundingSeatsLeft } from "@/lib/member/member";
+import { getMember } from "@/lib/member/member";
+import { getOffer } from "@/lib/billing/offer";
 import { pickPrice, stripe, stripeConfigured } from "@/lib/billing/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -24,7 +25,8 @@ export async function POST(req: Request) {
     if (f?.get("interval") === "year") interval = "year";
   }
 
-  const { price, founding, coupon } = pickPrice(interval, await foundingSeatsLeft());
+  // Fresh Stripe count, so the 100th $49 seat is decided on live numbers.
+  const { price, founding } = pickPrice(interval, (await getOffer(true)).founding);
   if (!price) return NextResponse.json({ ok: false, error: `No Stripe price set for ${interval}ly billing.` }, { status: 503 });
 
   // One Stripe customer per member, created once and remembered.
@@ -44,8 +46,6 @@ export async function POST(req: Request) {
     client_reference_id: member.clerk_user_id,
     "line_items[0][price]": price,
     "line_items[0][quantity]": 1,
-    // Intro coupon for first-time subscribers only, so cancel-and-resubscribe can't reuse it (audit 2026-12-11).
-    ...(coupon && !member.stripe_subscription_id ? { "discounts[0][coupon]": coupon } : {}),
     "metadata[clerk_user_id]": member.clerk_user_id,
     "subscription_data[metadata][clerk_user_id]": member.clerk_user_id,
     "subscription_data[metadata][founding]": founding ? "true" : "false",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Shield } from "lucide-react";
 import { PageShell } from "../components/PageShell";
+import { getOfferSafe } from "@/lib/billing/offer";
 
 export const metadata: Metadata = {
   title: "Contact — Moonbag.ai",
@@ -28,7 +29,11 @@ const channels = [
   },
 ];
 
-export default function ContactPage() {
+export const revalidate = 300;
+
+export default async function ContactPage() {
+  const offer = await getOfferSafe();
+  const freeOpen = offer?.freeOpen ?? true;
   return (
     <PageShell
       eyebrow="Contact"
@@ -67,14 +72,16 @@ export default function ContactPage() {
           Ready to try it?
         </div>
         <p className="mt-1 text-[14px] leading-relaxed text-white/55">
-          BTC levels are free for 30 days. Founding members lock in
-          the lowest Pro price.
+          {freeOpen
+            ? "BTC levels are free for 30 days for the first 100 sign-ups."
+            : `Pro is $${offer!.monthly} a month for every market.`}
+          {offer?.founding !== false && ` The first 100 paying members lock in the $${offer?.prices.founding ?? 49} founding price.`}
         </p>
         <a
           href="/sign-up"
           className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent-gradient px-4 py-2 text-[13px] font-semibold text-black transition-transform hover:scale-[1.02]"
         >
-          Start free for 30 days →
+          {freeOpen ? "Start free for 30 days" : "Get Pro"} →
         </a>
       </div>
     </PageShell>

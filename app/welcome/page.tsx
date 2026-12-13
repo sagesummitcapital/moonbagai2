@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMember, foundingSeatsLeft } from "@/lib/member/member";
+import { getMember } from "@/lib/member/member";
+import { getOffer } from "@/lib/billing/offer";
 import { stripeConfigured } from "@/lib/billing/stripe";
 import { partnerLinks, goHref, type PartnerKey, type PartnerLink } from "@/lib/member/links";
 import { ProOffer } from "@/app/app/_components/ProOffer";
@@ -92,15 +93,15 @@ export default async function WelcomePage({ searchParams }: { searchParams: { st
 
       {step === "done" && (
         <div className="space-y-5">
-          <Step title="You're set" sub={pro ? "Everything is unlocked." : m.tier === "expired" ? "Your 30 free days are over. Pro unlocks every market." : `Live BTC levels and setups are yours free for ${m.freeDaysLeft} more days.`}>
+          <Step title="You're set" sub={pro ? "Everything is unlocked." : m.tier === "expired" ? (m.free_trial ? "Your 30 free days are over. Pro unlocks every market." : "The 100 free spots are taken. Pro unlocks live levels and setups on every market.") : `Live BTC levels and setups are yours free for ${m.freeDaysLeft} more days.`}>
             <span />
           </Step>
-          {!pro && <ProOffer seats={await foundingSeatsLeft()} billing={stripeConfigured()} />}
+          {!pro && <ProOffer offer={await getOffer()} billing={stripeConfigured()} />}
           <form action={finishOnboarding}>
             <button className={pro
               ? "w-full rounded-full bg-accent-gradient px-5 py-3 font-semibold text-black"
               : "w-full rounded-full border border-white/15 px-5 py-3 font-medium text-white/85 hover:bg-white/5"}>
-              {pro ? "Open Moonbag" : "Continue free"}
+              {pro ? "Open Moonbag" : m.tier === "free" ? "Continue free" : "Continue"}
             </button>
           </form>
         </div>

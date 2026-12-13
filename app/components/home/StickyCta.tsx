@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export function StickyCta({ heroId = "hero-cta" }: { heroId?: string }) {
+export function StickyCta({ heroId = "hero-cta", freeOpen = true }: { heroId?: string; freeOpen?: boolean }) {
   const [heroGone, setHeroGone] = useState(false);
   const [blocked, setBlocked] = useState(0);
   const [typing, setTyping] = useState(false);
@@ -33,8 +33,8 @@ export function StickyCta({ heroId = "hero-cta" }: { heroId?: string }) {
     <div aria-hidden={!show}
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-black/85 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl transition-transform duration-200 md:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
       <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1 text-[12px] leading-tight text-white/60">BTC levels, setups and AI questions. No card.</div>
-        <Link href="/sign-up" tabIndex={show ? 0 : -1} className="shrink-0 rounded-full bg-accent-gradient px-5 py-2.5 text-[14px] font-semibold text-black">Start free</Link>
+        <div className="min-w-0 flex-1 text-[12px] leading-tight text-white/60">{freeOpen ? "BTC levels, setups and AI questions. No card." : "Every market, live setups and alerts."}</div>
+        <Link href="/sign-up" tabIndex={show ? 0 : -1} className="shrink-0 rounded-full bg-accent-gradient px-5 py-2.5 text-[14px] font-semibold text-black">{freeOpen ? "Start free" : "Get Pro"}</Link>
       </div>
     </div>
   );

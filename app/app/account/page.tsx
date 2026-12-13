@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { getMember, foundingSeatsLeft } from "@/lib/member/member";
+import { getMember } from "@/lib/member/member";
+import { getOffer } from "@/lib/billing/offer";
 import { stripeConfigured } from "@/lib/billing/stripe";
 import { saveAlertPref, saveSizing } from "../actions";
 import { ProOffer } from "../_components/ProOffer";
@@ -19,7 +20,7 @@ const saveBtn = "rounded-full border border-white/15 px-5 py-2.5 text-[14px] fon
 export default async function AccountPage({ searchParams }: { searchParams: { checkout?: string } }) {
   const m = await getMember();
   if (!m) return null;
-  const seats = await foundingSeatsLeft();
+  const offer = await getOffer();
   const billing = stripeConfigured();
   const paying = m.plan === "pro";
   const pro = m.tier === "pro";
@@ -37,7 +38,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
       <Card>
         <div className="text-[13px] text-white/45">Your plan</div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[24px] font-semibold tracking-tight">
-          {m.isOwner && !paying ? "Admin access" : paying ? "Pro" : m.tier === "free" ? "Free" : "Free trial ended"}
+          {m.isOwner && !paying ? "Admin access" : paying ? "Pro" : m.tier === "free" ? "Free" : m.free_trial ? "Free trial ended" : "No plan yet"}
           {m.founding && paying && <span className="text-[13px] font-medium text-accent-green">Founding member</span>}
         </div>
         <p className="mt-1 text-[14px] text-white/55">
@@ -51,7 +52,9 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
               ? "Everything is unlocked: every market, the desk and agent connections. No billing."
             : m.tier === "free"
               ? `Live BTC for ${m.freeDaysLeft} more ${m.freeDaysLeft === 1 ? "day" : "days"}.`
-              : "Your 30 free days are over. The public track record stays open."}
+              : m.free_trial
+                ? "Your 30 free days are over. The public track record stays open."
+                : "The 100 free spots were taken before you joined. Pro unlocks live levels and setups; the track record is open to everyone."}
         </p>
         {paying && m.stripe_customer_id && (
           <form action="/api/stripe/portal" method="post" className="mt-4">
@@ -60,7 +63,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
         )}
       </Card>
 
-      {!pro && <ProOffer seats={seats} billing={billing} />}
+      {!pro && <ProOffer offer={offer} billing={billing} />}
 
       <Card>
         <section id="sizing" className="scroll-mt-28">

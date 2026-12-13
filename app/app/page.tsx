@@ -19,7 +19,7 @@ export default async function TodayPage() {
   if (!m) return null; // middleware sends signed-out visitors to /sign-in
   // New free members finish (or skip) the one-minute setup first. Payers and owners go straight in.
   if (!m.onboarded_at && m.tier !== "pro") redirect("/welcome");
-  if (m.tier === "expired") return <Expired />;
+  if (m.tier === "expired") return <Expired trial={m.free_trial} />;
 
   const [t0, tr] = await Promise.all([pubToday(m.tier), pubTracker(m.tier, m.created_at)]);
   const t = { ...t0, setups: await maskSetups(t0.setups) }; // public strategy names only

@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ArrowRight, Plug } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
-import { Eyebrow, LiveDot, OFFER_LINE, PrimaryButton } from "./components/ui";
+import { Eyebrow, LiveDot, PrimaryButton, ctaLabel, offerLine } from "./components/ui";
 import { ChatFAQ, type QA } from "./components/ChatFAQ";
 import { AGENT_FEATURES_LIVE } from "./components/FeatureTour";
 import { pubLevels, pubReplay, pubScorecard, type PubAsset, type ReplayKind } from "@/lib/member/pub";
-import { foundingSeatsLeft } from "@/lib/member/member";
+import { getOfferSafe, type Offer } from "@/lib/billing/offer";
 import { maskScorecard, maskSetups, type MaskedScorecard } from "@/lib/member/mask";
 import { ASK_LIMITS } from "@/lib/agent/config";
 import { fmt, pct, rr } from "@/lib/moonbag/site";
@@ -55,11 +55,11 @@ async function loadReplay(sc: MaskedScorecard | null) {
 }
 
 export default async function HomePage() {
-  const [lv, sc, seats] = await Promise.all([safe(pubLevels("free")), safe(pubScorecard(90).then(maskScorecard)), safe(foundingSeatsLeft())]);
+  const [lv, sc, offer] = await Promise.all([safe(pubLevels("free")), safe(pubScorecard(90).then(maskScorecard)), getOfferSafe()]);
   const replay = await safe(loadReplay(sc));
   const btc = lv?.groups.Crypto.find((a) => a.asset === "BTC") ?? null;
   const markets = ["BTC", ...(lv?.locked_assets ?? []).map((a) => (a.asset === "XAU" ? "Gold" : a.asset))];
-  const founding = seats != null && seats > 0;
+  const freeOpen = offer?.freeOpen ?? true;
   const lab = sc?.lab.by_strategy ?? [];
   const count = (s: string) => lab.filter((r) => r.status === s).length;
   const askFree = ASK_LIMITS.free[1], askPro = ASK_LIMITS.pro[1];
@@ -67,7 +67,7 @@ export default async function HomePage() {
 
   return (
     <main className="relative overflow-x-hidden">
-      <Navbar />
+      <Navbar freeOpen={freeOpen} />
 
       {/* 01 Offer + historical replay */}
       <section className="px-5 pb-12 pt-24 md:pb-20 md:pt-36">
@@ -80,8 +80,8 @@ export default async function HomePage() {
               Moonbag marks the key levels and publishes the entry, stop and target for every setup. Then it grades each one in public, losses included.
             </p>
             <div id="hero-cta" className="mt-6 md:mt-8">
-              <PrimaryButton href="/sign-up" className="px-7 py-3.5">Start free for 30 days</PrimaryButton>
-              <p className="mt-3 text-[13.5px] text-white/60">{OFFER_LINE}</p>
+              <PrimaryButton href="/sign-up" className="px-7 py-3.5">{ctaLabel(offer)}</PrimaryButton>
+              <p className="mt-3 text-[13.5px] text-white/60">{offerLine(offer)}</p>
             </div>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-medium">
               <a href="#replay" className="inline-flex items-center gap-1 text-white hover:text-accent-green">Replay a setup <ArrowRight className="h-3.5 w-3.5" /></a>
@@ -175,16 +175,16 @@ export default async function HomePage() {
         <div className="mx-auto max-w-4xl">
           <div className="text-center">
             <Eyebrow>Pricing</Eyebrow>
-            <h2 className="mt-3 text-[34px] font-bold tracking-[-0.035em] md:text-[52px]">Start free. Go Pro when it earns it.</h2>
+            <h2 className="mt-3 text-[34px] font-bold tracking-[-0.035em] md:text-[52px]">{freeOpen ? "Start free. Go Pro when it earns it." : "One plan. Every market."}</h2>
           </div>
-          <div className="mt-10"><Pricing founding={founding} seats={seats} askFree={askFree} askPro={askPro} agents={AGENT_FEATURES_LIVE} /></div>
+          <div className="mt-10"><Pricing offer={offer} askFree={askFree} askPro={askPro} agents={AGENT_FEATURES_LIVE} /></div>
         </div>
       </section>
 
       {/* 07 FAQ, as a conversation */}
       <section id="faq" className="scroll-mt-20 px-5 pb-20 md:pb-28">
         <div className="mx-auto max-w-6xl">
-          <ChatFAQ items={faq(founding, askFree, askPro)} footer={
+          <ChatFAQ items={faq(offer, askFree, askPro)} footer={
             <div>
               <p className="text-[15px] text-white/50">Still have a question?</p>
               <Link href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-medium text-white hover:text-accent-green">Get in touch <ArrowRight className="h-4 w-4" /></Link>
@@ -199,26 +199,36 @@ export default async function HomePage() {
           Tomorrow&apos;s levels are already marked.
         </h2>
         <div className="mt-10 flex justify-center">
-          <PrimaryButton href="/sign-up" className="px-7 py-3.5">Start free for 30 days</PrimaryButton>
+          <PrimaryButton href="/sign-up" className="px-7 py-3.5">{ctaLabel(offer)}</PrimaryButton>
         </div>
-        <p className="mt-4 text-[13.5px] text-white/60">{OFFER_LINE}</p>
+        <p className="mt-4 text-[13.5px] text-white/60">{offerLine(offer)}</p>
       </section>
 
       <Footer />
-      <StickyCta />
+      <StickyCta freeOpen={freeOpen} />
     </main>
   );
 }
 
-function faq(founding: boolean, askFree: number, askPro: number): QA[] {
+function faq(offer: Offer | null, askFree: number, askPro: number): QA[] {
+  const freeOpen = offer?.freeOpen ?? true;
+  const founding = offer?.founding ?? true;
+  const p = offer?.prices ?? { founding: 49, standard: 99, annual: 399 };
   return [
-    { q: "What's free?", a: [
-      `Live BTC levels and setups${AGENT_FEATURES_LIVE ? `, plus ${askFree} Ask Moonbag questions a day` : ""}, for 30 days. No card required.`,
-      "After day 30 the live levels and setups lock and nothing is charged. The public scorecard stays open to you.",
-    ] },
+    freeOpen
+      ? { q: "What's free?", a: [
+        `Live BTC levels and setups${AGENT_FEATURES_LIVE ? `, plus ${askFree} Ask Moonbag questions a day` : ""}, for 30 days. No card required. This is for the first 100 people who sign up.`,
+        "After day 30 the live levels and setups lock and nothing is charged. The public scorecard stays open to you.",
+      ] }
+      : { q: "Is there a free plan?", a: [
+        "The 30 free days were for the first 100 people who signed up, and those spots are taken.",
+        "The public track record stays open to everyone, with every graded setup, losses included.",
+      ] },
     { q: "What does Pro cost?", a: [
-      founding ? "Founding members pay $49 a month while the first 100 seats last, and keep that price for as long as they stay subscribed." : "$99 a month, with your first 3 months at $49.",
-      `Or $399 billed once a year (about $33 a month).${founding ? " The founding price applies to monthly billing." : ""}`,
+      founding
+        ? `$${p.founding} a month for the first 100 paying members, and you keep that price for as long as you stay subscribed. After that, new members pay $${p.standard} a month.`
+        : `$${p.standard} a month.`,
+      `Or $${p.annual} billed once a year (about $${Math.round(p.annual / 12)} a month).`,
       "Cancel any time from your account.",
     ] },
     { q: "How are setups graded?", a: [

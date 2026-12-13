@@ -1,19 +1,39 @@
 "use client";
 
 // Free vs Pro with a monthly / annual selector and the full charge visible (website review 2026-12-13, §9).
-// Prices mirror lib/billing/stripe.ts pickPrice(): founding $49/mo while seats last, otherwise $99/mo with the
-// first 3 months at $49 (intro coupon, first subscription only); annual is always $399 and is not a founding price.
+// Prices and seats come from lib/billing/offer.ts getOffer() (pricing change, Stavros 2026-12-13):
+//   - Free 30 days for the first 100 sign-ups (Clerk count); after that the Free plan card is replaced.
+//   - Pro $49/month until 100 people are paying (Stripe count), kept while subscribed; $99/month after that.
+//   - Annual is $399 and is not a founding price.
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import type { Offer } from "@/lib/billing/offer";
 
-const ANNUAL = 399;
+const FALLBACK = { founding: 49, standard: 99, annual: 399 };
 
-export function Pricing({ founding, seats, askFree, askPro, agents }: { founding: boolean; seats: number | null; askFree: number; askPro: number; agents: boolean }) {
+export function Pricing({ offer, askFree, askPro, agents }: { offer: Offer | null; askFree: number; askPro: number; agents: boolean }) {
   const [annual, setAnnual] = useState(false);
+  const p = offer?.prices ?? FALLBACK;
+  const freeOpen = offer?.freeOpen ?? true;
+  const founding = offer?.founding ?? true;
+  const monthly = founding ? p.founding : p.standard;
   // What 12 months of monthly billing would cost a new member today.
-  const monthlyYear = founding ? 12 * 49 : 3 * 49 + 9 * 99;
-  const save = monthlyYear - ANNUAL;
+  const save = 12 * monthly - p.annual;
+  const proCta = freeOpen ? "Start free, upgrade inside" : "Get Pro";
+
+  const proItems = [
+    `Everything${freeOpen ? " in Free" : ""}, on every market: crypto, gold and stocks`,
+    "Email alerts when a setup goes live, is invalidated or resolves",
+    "Position size on every setup, from your account and risk",
+    ...(agents ? [`Ask Moonbag, ${askPro} questions a day`, "Connect Claude, ChatGPT or Grok to your Moonbag data"] : []),
+    "Cancel any time from your account",
+  ];
+  const proNote = annual
+    ? `Billed once a year, $${(p.annual / 12).toFixed(2)} a month. $${save} less than 12 monthly payments of $${monthly}.`
+    : founding
+      ? `Founding price for the first 100 paying members, kept while your subscription stays active. Then $${p.standard} a month for new members.${offer?.foundingLeft != null ? ` ${offer.foundingLeft} of 100 seats left.` : ""}`
+      : "The first 100 founding seats are taken.";
 
   return (
     <div>
@@ -27,38 +47,40 @@ export function Pricing({ founding, seats, askFree, askPro, agents }: { founding
       </div>
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
-        <Plan name="Free" price="$0" per="for 30 days" note="No card required." cta="Start free for 30 days" items={[
-          "Live BTC levels and setups",
-          ...(agents ? [`Ask Moonbag about BTC, ${askFree} questions a day`] : []),
-          "See which other markets have a setup right now",
-          "A weekly recap, and the public scorecard during and after the trial",
-        ]} />
+        {freeOpen ? (
+          <Plan name="Free" price="$0" per="for 30 days"
+            note={`No card required. For the first 100 sign-ups${offer?.freeLeft != null ? `: ${offer.freeLeft} of 100 spots left` : ""}.`}
+            cta="Start free for 30 days" items={[
+              "Live BTC levels and setups",
+              ...(agents ? [`Ask Moonbag about BTC, ${askFree} questions a day`] : []),
+              "See which other markets have a setup right now",
+              "A weekly recap, and the public scorecard during and after the trial",
+            ]} />
+        ) : (
+          <Plan name="Track record" price="$0" per="always" note="The 100 free spots are taken. The record stays public."
+            cta="See the track record" href="/track-record" items={[
+              "Every graded setup, wins and losses",
+              "Every strategy in the lab, live or retired",
+              "Updated as each setup resolves",
+            ]} />
+        )}
         <Plan highlight name="Pro"
-          price={annual ? `$${ANNUAL}` : founding ? "$49" : "$99"} per={annual ? "a year" : "a month"}
-          note={annual
-            ? `Billed once a year, $${(ANNUAL / 12).toFixed(2)} a month. $${save} less than 12 monthly payments${founding ? " of $49" : " at today's monthly price"}.`
-            : founding
-              ? `Founding price, kept while your subscription stays active.${seats != null ? ` ${seats} of 100 founding seats left.` : ""}`
-              : "Your first 3 months are $49, then $99 a month."}
-          cta="Start free, upgrade inside" items={[
-            "Everything in Free, on every market: crypto, gold and stocks",
-            "Email alerts when a setup goes live, is invalidated or resolves",
-            "Position size on every setup, from your account and risk",
-            ...(agents ? [`Ask Moonbag, ${askPro} questions a day`, "Connect Claude, ChatGPT or Grok to your Moonbag data"] : []),
-            "Cancel any time from your account",
-          ]} />
+          price={annual ? `$${p.annual}` : `$${monthly}`} per={annual ? "a year" : "a month"}
+          note={proNote} cta={proCta} items={proItems} />
       </div>
 
-      <div className="mx-auto mt-6 max-w-3xl rounded-2xl bg-white/[0.03] p-5 text-[14px] leading-relaxed text-white/70">
-        <span className="font-semibold text-white">What happens after day 30?</span> Live levels and setups lock. The public scorecard stays open.
-        Nothing is charged, because there&apos;s no card on file. Upgrade to Pro whenever you like to unlock every market.
-      </div>
+      {freeOpen && (
+        <div className="mx-auto mt-6 max-w-3xl rounded-2xl bg-white/[0.03] p-5 text-[14px] leading-relaxed text-white/70">
+          <span className="font-semibold text-white">What happens after day 30?</span> Live levels and setups lock. The public scorecard stays open.
+          Nothing is charged, because there&apos;s no card on file. Upgrade to Pro whenever you like to unlock every market.
+        </div>
+      )}
     </div>
   );
 }
 
-function Plan({ name, price, per, note, items, cta, highlight = false }: {
-  name: string; price: string; per: string; note: string; items: string[]; cta: string; highlight?: boolean;
+function Plan({ name, price, per, note, items, cta, href = "/sign-up", highlight = false }: {
+  name: string; price: string; per: string; note: string; items: string[]; cta: string; href?: string; highlight?: boolean;
 }) {
   return (
     <div className={`relative flex flex-col rounded-3xl border p-7 md:p-8 ${highlight ? "border-white/25 bg-white/[0.04]" : "border-white/[0.08] bg-white/[0.015]"}`}>
@@ -74,7 +96,7 @@ function Plan({ name, price, per, note, items, cta, highlight = false }: {
           <li key={i} className="flex gap-3 text-[15px] text-white/75"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-green" />{i}</li>
         ))}
       </ul>
-      <Link href="/sign-up" className={`mt-8 block rounded-full px-5 py-3 text-center text-[15px] font-semibold transition ${highlight ? "bg-white text-black hover:bg-white/90" : "border border-white/15 text-white hover:bg-white/[0.05]"}`}>
+      <Link href={href} className={`mt-8 block rounded-full px-5 py-3 text-center text-[15px] font-semibold transition ${highlight ? "bg-white text-black hover:bg-white/90" : "border border-white/15 text-white hover:bg-white/[0.05]"}`}>
         {cta}
       </Link>
     </div>

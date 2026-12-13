@@ -252,3 +252,19 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Next untouched surfaces: Range board coin cards and zone tickets (Board.tsx), Performance, Journal.
 - Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only key-prop/children noise vs baseline. ~95 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
+
+## 2026-12-13 (design pass) — Range board: coin cards and zone tickets read like the rest of the desk
+- Price is the one hero on each coin card: coin, daily trend and "near a zone / cooling — wait" on line 1; price as a 22px instrument number on line 2, with the 24h change labelled "24h". A missing 24h change reads grey "—" instead of green.
+- Zone tickets use the desk's ticket field: Limit (or Market) / Stop / TP1 / R : R on hairline rails with 15px mono figures, same look as the A+ card and Sweep ticket. 2×2 on a phone, 4 across on desktop. Labels stay 11px (12/07). Stop rose, TP1 green.
+- Three clear zone states: getting close = framed in the side's colour with a brighter "% away"; has a plan = plain ticket; no trade = quiet outline with its reason. "▲ LONG / ▼ SHORT" matches other tickets.
+- Range bar is a gauge instead of a gradient glow: hairline track, green end at the low (long zone), rose end at the high (short zone), one white needle for price; "LOW" / "HIGH" labelled beside their prices. Same position maths.
+- Every coin card carries its own clocks under a hairline: "card updated" (that coin's row time, new on the card) and "bar" (same value as before), brighter and larger (11.5px mono, was 11px at 35% white). The TradingView-lines note stays underneath.
+- Board header time is labelled "newest card …" beside the trading-hours badge (it was an unlabelled time inside the badge).
+- "Getting close" is a row of chips, one per coin with its side in green/rose, instead of a cyan sentence. When none is close it says "No coin is near a zone right now."
+- Top 5 movers fold drops its 22px left indent on phones only, so tickets get more room at 375px.
+- Files: app/dashboard/_components/Board.tsx
+- Held back (needs Stavros's OK): green/amber/red freshness on per-card clocks (board refreshes only in trading hours, needs a real rule); dimming "getting close" on a cooling coin (zone checks near + grade, not cooling — changes what reads as a trade); showing loaded-but-unshown stop_pct, edge, graded-plan note, atr_1h/atr_1d/ema50_1d, mover rank; a "% of range" figure by the gauge; sorting near-a-zone coins first; tap-to-jump from a chip to its card; a caution when the newest card is old during trading hours.
+- Data gaps (for Claude, outside the design pass): updatedAt is the newest updated_at across rows (no "oldest card" value); "bar" = last_bar + 1h assumes last_bar is a 1h bar open time (unstated); lev_board has no next-refresh time or per-row stale flag; BoardPlan.dist_pct / stop_pct units undocumented; "Updated every hour 5 AM–3 PM Phoenix on weekdays" and "backtested +0.13R per trade" in the reading guide are fixed text (this week's runs show daily refreshes, so "every hour" may be out of date); tradingWindow() still returns only open/closed.
+- Next untouched surfaces: Performance, Journal.
+- Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm unreachable, so the typecheck used global tsc without packages: no new real errors (only extra JSX noise in Board.tsx; same TS2741/TS2322 set as baseline). ~107 changed lines. Built on Fable.
+- Stavros's reaction: (pending)

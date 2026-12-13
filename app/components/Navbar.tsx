@@ -14,10 +14,21 @@ const LINKS = [
   { href: "/#pricing", label: "Pricing" },
 ];
 
-export function Navbar() {
+/**
+ * freeOpen: false once the 100 free spots are taken (lib/billing/offer.ts), so the button stops saying "free".
+ * Pages that already have the offer pass it; static pages leave it out and the navbar asks /api/offer.
+ */
+export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [fetched, setFetched] = useState<boolean | null>(null);
   const pathname = usePathname();
+  const freeOpen = given ?? fetched ?? true;
+
+  useEffect(() => {
+    if (given !== undefined) return;
+    fetch("/api/offer").then((r) => r.json()).then((o: { freeOpen?: boolean }) => setFetched(o.freeOpen !== false)).catch(() => {});
+  }, [given]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -51,7 +62,7 @@ export function Navbar() {
             Log in
           </Link>
           <Link href="/sign-up" className="hidden rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black transition hover:bg-white/90 md:inline-flex">
-            Start free
+            {freeOpen ? "Start free" : "Sign up"}
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -75,7 +86,7 @@ export function Navbar() {
           </nav>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Link href="/sign-in" className="rounded-full border border-white/15 py-3 text-center text-[15px] font-medium">Log in</Link>
-            <Link href="/sign-up" className="rounded-full bg-white py-3 text-center text-[15px] font-semibold text-black">Start free</Link>
+            <Link href="/sign-up" className="rounded-full bg-white py-3 text-center text-[15px] font-semibold text-black">{freeOpen ? "Start free" : "Sign up"}</Link>
           </div>
         </div>
       )}

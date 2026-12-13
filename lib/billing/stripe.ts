@@ -56,12 +56,29 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
   });
 }
 
-/** Which price a new checkout uses. Founding $49 while seats remain; otherwise the wave price (+ intro coupon). */
-export function pickPrice(interval: "month" | "year", foundingLeft: number) {
-  if (interval === "year") return { price: process.env.STRIPE_PRICE_ANNUAL, founding: false, coupon: undefined };
-  if (foundingLeft > 0 && process.env.STRIPE_PRICE_FOUNDING) return { price: process.env.STRIPE_PRICE_FOUNDING, founding: true, coupon: undefined };
-  return { price: process.env.STRIPE_PRICE_MONTHLY, founding: false, coupon: process.env.STRIPE_COUPON_INTRO || undefined };
+/**
+ * Which price a new checkout uses (Stavros, 2026-12-13): $49/month while fewer than 100 people are paying
+ * (counted in Stripe, lib/billing/offer.ts), $99/month after that. No intro coupon any more.
+ * Annual is $399 either way and is not a founding price.
+ */
+export function pickPrice(interval: "month" | "year", founding: boolean) {
+  if (interval === "year") return { price: PRICE_IDS.annual, founding: false };
+  if (founding) return { price: PRICE_IDS.founding, founding: true };
+  return { price: PRICE_IDS.standard, founding: false };
 }
+
+/**
+ * The live Stripe prices (Stavros, 2026-12-13: "just use these existing prices since they are already built in").
+ * Vercel env vars override them; the ids below are the defaults.
+ *   founding  $49/month  "moonbag early access"
+ *   standard  $99/month  "moonbag access"
+ *   annual    $399/year  "moonbag access 1yr"
+ */
+export const PRICE_IDS = {
+  founding: process.env.STRIPE_PRICE_FOUNDING || "price_1UlUWjCgR11ELg9JIGw7l8Rf",
+  standard: process.env.STRIPE_PRICE_MONTHLY || "price_1UlUkBCgR11ELg9JPGIj8OVD",
+  annual: process.env.STRIPE_PRICE_ANNUAL || "price_1UlUbgCgR11ELg9JZnx5mTXZ",
+};
 
 export type StripeSubscription = {
   id: string; customer: string; status: string; cancel_at_period_end: boolean;
