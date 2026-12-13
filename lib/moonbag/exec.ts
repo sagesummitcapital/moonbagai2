@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { addToBook, bracketProblem, limitsFrom, preTradeCheck, sizeOrder, type Book, type RiskConfig } from "./portfolio-risk";
 
 /**
  * BLOFIN EXECUTION BRIDGE (CR-101, Stavros 2026-11-26 in Cowork: "Build and go live").
@@ -11,7 +12,10 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  *  - LIVE needs BOTH: a trade-enabled key in Vercel (BLOFIN_TRADE_API_* or, as Stavros set up 11/26, the existing BLOFIN_API_* key with Trade added —
  *    never a key with withdraw permission) AND BLOFIN_LIVE=true. Anything missing → the order is recorded as PAPER, nothing is sent.
  *  - His BloFin rules are checked before every order: 1% risk (BLOFIN_RISK_PCT, capped at 2%), stop for the day after −2% or two losses,
- *    one trade per coin, combined open risk ≤ 15%, leverage capped so liquidation sits well beyond the stop.
+ *    one trade per coin, leverage capped so liquidation sits well beyond the stop.
+ *  - Portfolio limits (2026-12-13, lib/moonbag/portfolio-risk.ts): from risk_config under hard ceilings — combined open risk ≤ 6%,
+ *    ≤ 3 trades, ≤ 2 on one side (crypto moves together), halt when equity falls drawdown_stop_pct below its 30-day peak.
+ *  - v_exec_queue only lists strategies the owner approved for real money (prop_strategies.exec_approved).
  *  - Each signal is handled once (exec_orders.signal_id is the primary key).
  * CR-107 (Stavros 11/29: "make it live - use it with blofin"): the limit-ladder strategy places RESTING limits (valid 5 days);
  * the bridge cancels any that expire or run to target unfilled. A resting order keeps its coin busy and counts toward open risk.
@@ -59,11 +63,13 @@ async function instrument(instId: string): Promise<Inst | null> {
 }
 
 const decimals = (step: string) => (step.includes(".") ? step.split(".")[1].replace(/0+$/, "").length : 0);
-const floorTo = (x: number, step: number) => Math.floor(x / step + 1e-9) * step;
 const roundTo = (x: number, step: number) => Math.round(x / step) * step;
 
 type Q = { signal_id: string; strategy_key: string; coin: string; side: "long" | "short"; entry: number; stop: number; tp: number; strategy_name: string };
-type Ctx = { equity: number | null; equity_at: string | null; day_pnl: number; day_losses: number; open_coins: string[]; open_risk_usd: number; pending_live_coins: string[] };
+type Ctx = {
+  equity: number | null; equity_at: string | null; day_pnl: number; day_losses: number; open_coins: string[]; open_risk_usd: number; pending_live_coins: string[];
+  peak_equity_30d?: number | null; open_sides?: { long?: number; short?: number } | null;
+};
 
 export async function runBridge() {
   const db = supabaseAdmin();
@@ -73,15 +79,24 @@ export async function runBridge() {
   const ctxRes = await db.rpc("mb_exec_context");
   if (ctxRes.error) throw new Error(ctxRes.error.message);
   const ctx = ctxRes.data as Ctx;
-  const riskPct = Math.min(2, Math.max(0.25, Number(env("BLOFIN_RISK_PCT") || 1)));
+  const cfgRes = await db.from("risk_config").select("max_open_risk_pct, max_open_positions, daily_loss_stop_pct, losing_streak_len, drawdown_stop_pct").eq("venue", "blofin").maybeSingle();
+  const lim = limitsFrom((cfgRes.data ?? null) as RiskConfig | null, env("BLOFIN_RISK_PCT"));
+  const riskPct = lim.riskPct;
   const out: Record<string, unknown>[] = [];
-  const busy = new Set<string>([...(ctx.open_coins ?? []), ...(ctx.pending_live_coins ?? [])]);
-  let openRisk = Number(ctx.open_risk_usd ?? 0);
+  const equity = Number(ctx.equity ?? 0);
+  const book: Book = {
+    equity,
+    peakEquity: ctx.peak_equity_30d == null ? null : Number(ctx.peak_equity_30d),
+    dayPnl: Number(ctx.day_pnl ?? 0),
+    dayLosses: Number(ctx.day_losses ?? 0),
+    busyCoins: new Set<string>([...(ctx.open_coins ?? []), ...(ctx.pending_live_coins ?? [])]),
+    sides: { long: Number(ctx.open_sides?.long ?? 0), short: Number(ctx.open_sides?.short ?? 0) },
+    openRiskUsd: Number(ctx.open_risk_usd ?? 0),
+  };
 
   for (const q of (queue ?? []) as Q[]) {
     const entry = Number(q.entry), stop = Number(q.stop), tp = Number(q.tp);
     const instId = `${q.coin}-USDT`;
-    const equity = Number(ctx.equity ?? 0);
     const base = { signal_id: q.signal_id, coin: q.coin, side: q.side, inst_id: instId, entry, stop, tp, equity, risk_pct: riskPct, mode: live ? "live" : "paper" };
     // claim the signal first so it is never sent twice
     const claim = await db.from("exec_orders").insert({ ...base, status: "sending" });
@@ -96,31 +111,18 @@ export async function runBridge() {
       out.push({ signal_id: q.signal_id, ...patch });
     };
     try {
-      // his rules
-      const skip =
-        !equity ? "no BloFin balance on file" :
-        ctx.day_pnl <= -0.02 * equity ? "daily stop: down 2% today" :
-        ctx.day_losses >= 2 ? "two losses today — done for the day" :
-        busy.has(q.coin) ? `already a trade on ${q.coin}` : null;
+      // his rules + portfolio limits (lib/moonbag/portfolio-risk.ts, unit-tested)
+      const skip = bracketProblem(q.side, entry, stop, tp) ?? preTradeCheck(book, lim, q.coin, q.side);
       if (skip) { await done({ status: "skipped", reason: skip }); continue; }
-      const riskUsd = (equity * riskPct) / 100;
-      if (openRisk + riskUsd > 0.15 * equity) { await done({ status: "skipped", reason: "combined open risk would pass 15%" }); continue; }
 
       const inst = await instrument(instId);
       if (!inst) { await done({ status: "skipped", reason: `${instId} not listed on BloFin` }); continue; }
-      const cv = Number(inst.contractValue), lot = Number(inst.lotSize), min = Number(inst.minSize), tick = Number(inst.tickSize);
-      const unit = Math.abs(entry - stop);
-      const contracts = floorTo(riskUsd / unit / cv, lot);
-      if (!(contracts >= min)) {
-        await done({ status: "skipped", reason: `size ${(riskUsd / unit).toPrecision(3)} ${q.coin} at ${riskPct}% risk ($${riskUsd.toFixed(2)}) is below BloFin's minimum ${min} contracts — account too small for this stop` });
-        continue;
-      }
-      const notional = contracts * cv * entry;
-      const stopPct = unit / entry;
-      const safetyCap = Math.floor(1 / (1.25 * stopPct + 0.005));
-      const needed = Math.ceil(notional / (equity * 0.5)); // keep margin ≤ 50% of the account
-      const leverage = Math.max(1, Math.min(needed, safetyCap, Number(inst.maxLeverage) || 20, 20));
-      if (needed > leverage) { await done({ status: "skipped", reason: `needs ${needed}x but the safe cap is ${leverage}x for a ${(stopPct * 100).toFixed(2)}% stop` }); continue; }
+      const tick = Number(inst.tickSize);
+      const sz = sizeOrder(equity, riskPct, entry, stop, {
+        contractValue: Number(inst.contractValue), lotSize: Number(inst.lotSize), minSize: Number(inst.minSize), maxLeverage: Number(inst.maxLeverage),
+      });
+      if (!sz.ok) { await done({ status: "skipped", reason: `${q.coin}: ${sz.reason}` }); continue; }
+      const { riskUsd, contracts, leverage } = sz;
       const px = (x: number) => roundTo(x, tick).toFixed(decimals(inst.tickSize));
       const order = {
         instId, marginMode: "isolated", positionSide: "net", side: q.side === "long" ? "buy" : "sell", orderType: "limit",
@@ -129,12 +131,12 @@ export async function runBridge() {
         clientOrderId: q.signal_id.replace(/[^A-Za-z0-9]/g, "").slice(-32),
       };
       const sizing = { risk_usd: Number(riskUsd.toFixed(2)), contracts, leverage };
-      if (!live) { await done({ status: "paper", ...sizing, reason: "paper: live switch off", response: { order } }); busy.add(q.coin); openRisk += riskUsd; continue; }
+      if (!live) { await done({ status: "paper", ...sizing, reason: "paper: live switch off", response: { order } }); addToBook(book, q.coin, q.side, riskUsd); continue; }
       await call("POST", "/api/v1/account/set-leverage", { instId, leverage: String(leverage), marginMode: "isolated" });
       const res = (await call("POST", "/api/v1/trade/order", order)) as { orderId?: string }[] | { orderId?: string };
       const orderId = Array.isArray(res) ? res[0]?.orderId : res?.orderId;
       await done({ status: "placed", ...sizing, blofin_order_id: orderId ?? null, reason: `${q.strategy_name}`, response: { order, res } });
-      busy.add(q.coin); openRisk += riskUsd;
+      addToBook(book, q.coin, q.side, riskUsd);
     } catch (e) {
       await done({ status: "error", reason: e instanceof Error ? e.message.slice(0, 300) : "unknown error" });
     }

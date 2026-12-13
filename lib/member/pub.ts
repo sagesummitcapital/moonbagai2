@@ -109,6 +109,8 @@ export type PubTracker = {
   trades: TrackerTrade[];
   /** A+ setups that never filled (missed, expired, cancelled): not trades. */
   not_filled: number;
+  /** Those never-filled A+ setups, newest first (finished, so shown to every tier). */
+  skipped: { id: string; symbol: string; direction: "long" | "short"; status: "missed" | "expired" | "cancelled"; created_at: string; resolved_at: string | null }[];
 };
 
 /** Hypothetical tracker rows: every A+ setup delivered since `since` (the member's sign-up). */

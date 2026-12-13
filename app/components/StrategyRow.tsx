@@ -18,6 +18,7 @@ export function StrategyRow({ r }: {
   const facts: [string, string | null][] = [
     ["Market", i.market], ["Timeframe", i.timeframe], ["Style", i.style.charAt(0).toUpperCase() + i.style.slice(1)],
     ["Regime", i.regime], ["Trades", i.sides], ["Typical hold", i.hold], ["Status", r.status.charAt(0).toUpperCase() + r.status.slice(1)],
+    ["Evidence", i.validated ? "Passed the 4-year re-test and 30+ days of forward trading" : null],
     ["Record", `${r.graded} graded · ${r.wins} wins${winPct != null ? ` (${winPct}%)` : ""}`],
     ["Net R", rr(r.net_r)], ["Average R", r.avg_r != null ? rr(r.avg_r) : null],
     ["Never filled", r.missed != null ? String(r.missed) : null],
@@ -26,7 +27,10 @@ export function StrategyRow({ r }: {
     <details className="group">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
-          <span className="block truncate text-[14.5px] text-white/85">{r.strategy}</span>
+          <span className="flex items-center gap-2">
+            <span className="block truncate text-[14.5px] text-white/85">{r.strategy}</span>
+            {i.validated && <span className="shrink-0 rounded-full border border-accent-green/40 px-1.5 text-[10.5px] text-accent-green">Validated</span>}
+          </span>
           <span className="block text-[12px] text-white/40">{r.graded} graded · {r.wins} wins{r.graded < 30 ? " · small sample" : ""}</span>
         </span>
         <span className="flex shrink-0 items-center gap-3">

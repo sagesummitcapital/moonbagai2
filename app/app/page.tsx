@@ -5,7 +5,7 @@ import { getMember } from "@/lib/member/member";
 import { pubToday, pubTracker } from "@/lib/member/pub";
 import { maskSetups } from "@/lib/member/mask";
 import { trackerStats } from "@/lib/member/tracker";
-import { clean, fmt, pct, usd } from "@/lib/moonbag/site";
+import { clean, fmt, pct, rr, usd } from "@/lib/moonbag/site";
 import { Card, Disclaimer, H, LevelPair, More, SetupCard, Stamp, Upgrade } from "./_components/ui";
 import { Expired } from "./_components/Expired";
 import { AgentSlot } from "./_components/AgentSlot";
@@ -77,7 +77,7 @@ export default async function TodayPage() {
             <div className="mt-1 flex items-baseline gap-2">
               <span className="fig text-[22px] font-semibold">{usd(ts.balance)}</span>
               <span className={`fig text-[13px] ${ts.pnl > 0 ? "text-accent-green" : ts.pnl < 0 ? "text-red-300" : "text-white/45"}`}>
-                {ts.closed.length ? `${ts.pnl > 0 ? "+" : ""}${usd(ts.pnl)} · ${ts.closed.length} closed` : "no closed trades yet"}
+                {ts.closed.length ? `${rr(ts.netR)} · ${ts.pnl > 0 ? "+" : ""}${usd(ts.pnl)} · ${ts.closed.length} closed` : "0R · no A+ trade filled yet"}
               </span>
             </div>
           </div>

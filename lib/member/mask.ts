@@ -10,7 +10,7 @@ import type { PubScorecard, PubSetup } from "./pub";
 import { clean } from "@/lib/moonbag/site";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-type PublicRow = { key: string; name: string; summary: string | null; detail: string | null; family: string | null; timeframe: string | null; markets: string | null; direction: string | null; typical_hold: string | null };
+type PublicRow = { key: string; name: string; summary: string | null; detail: string | null; family: string | null; timeframe: string | null; markets: string | null; direction: string | null; typical_hold: string | null; validated?: boolean };
 
 /** Look up public-safe info for each internal name (one call per distinct name; failures fall back to derived names). */
 async function lookup(names: string[]): Promise<Map<string, PublicRow>> {
@@ -36,6 +36,8 @@ export type StrategyInfo = {
   regime: string | null;
   sides: string | null;
   hold: string | null;
+  /** Re-test pass AND a forward record (30+ days, 20+ trades, positive after costs). Shown only when true. */
+  validated: boolean;
 };
 
 type Row = { strategy: string };
@@ -60,7 +62,7 @@ const MARKET: [RegExp, string][] = [[/\bbtc|bitcoin/i, "BTC"], [/\beth|ether/i, 
 
 const pick = (name: string, table: [RegExp, string][]) => table.find(([re]) => re.test(name))?.[1] ?? null;
 
-function derive(name: string, symbols: string[], directions: string[], fallbackStyle: string): Omit<StrategyInfo, "name" | "description" | "hold"> {
+function derive(name: string, symbols: string[], directions: string[], fallbackStyle: string): Omit<StrategyInfo, "name" | "description" | "hold" | "validated"> {
   const counts = new Map<string, number>();
   symbols.forEach((s) => counts.set(s === "XAU" ? "Gold" : s, (counts.get(s) ?? 0) + 1));
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s);
@@ -105,7 +107,7 @@ export async function maskScorecard(sc: PubScorecard): Promise<MaskedScorecard> 
     used.set(name, n);
     if (n > 1) name = `${name} · ${n}`;
     const description = p ? [p.summary, p.detail].filter(Boolean).map((x) => clean(x)).join(" ") || null : null;
-    const out = { ...d, name, description, hold: p?.typical_hold ? clean(p.typical_hold) : null };
+    const out = { ...d, name, description, hold: p?.typical_hold ? clean(p.typical_hold) : null, validated: p?.validated === true };
     infos.set(row.strategy, out);
     return out;
   };

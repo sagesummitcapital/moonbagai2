@@ -15,6 +15,7 @@ const tone = (v: number | null | undefined) => ((v ?? 0) > 0 ? "text-accent-gree
 const signedUsd = (v: number) => (Math.abs(v) < 0.5 ? usd(0) : `${v > 0 ? "+" : ""}${usd(v)}`);
 const signedPct = (v: number) => (Math.abs(v) < 0.05 ? "0.0%" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const SKIP: Record<string, string> = { missed: "Target hit before entry", expired: "Expired unfilled", cancelled: "Cancelled" };
 const RESULT: Record<string, string> = { target: "Hit target", stop: "Stopped", breakeven: "Break-even", time_exit: "Timed out" };
 
 export default async function TrackerPage({ searchParams }: { searchParams: { scope?: string; preview?: string } }) {
@@ -28,6 +29,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
   const tr = await pubTracker(m.tier, since);
   const trades = tr.trades.filter((t) => !btcOnly || t.symbol === "BTC");
   const s = trackerStats(trades, since);
+  const skipped = tr.skipped.filter((k) => !btcOnly || k.symbol === "BTC");
   const lockedOpen = trades.filter((t) => t.locked).length;
   const href = (scope?: string) => `/app/tracker?${new URLSearchParams({ ...(scope ? { scope } : {}), ...(previewDays ? { preview: String(previewDays) } : {}) })}`;
   const pill = (on: boolean) => `rounded-full px-3 py-1 transition ${on ? "bg-white font-medium text-black" : "text-white/60 hover:text-white"}`;
@@ -35,7 +37,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
 
   return (
     <div className="space-y-4">
-      <PageTitle sub={<>If you had taken every A+ setup since you joined on {day(since)}, risking ${RISK} a trade. Hypothetical.</>}>
+      <PageTitle sub={<>Every A+ setup posted since you joined ({when(since)}), taken at ${RISK} risk a trade. Hypothetical.</>}>
         Profit tracker
       </PageTitle>
       {previewDays > 0 && <p className="-mt-3 text-[12px] text-white/40">Owner preview: starting {previewDays} days ago instead of your sign-up date.</p>}
@@ -53,7 +55,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
         </div>
         <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
           <span className="fig text-[42px] font-semibold leading-none">{usd(s.balance)}</span>
-          <span className={`fig text-[15px] ${tone(s.pnl)}`}>{signedUsd(s.pnl)} · {signedPct(s.returnPct)}</span>
+          <span className={`fig text-[15px] ${tone(s.netR)}`}>{sample ? rr(s.netR) : "0R"} · {signedUsd(s.pnl)} · {signedPct(s.returnPct)}</span>
         </div>
         <p className="mt-1 text-[13px] text-white/45">Started at {usd(START)} on {day(since)}</p>
 
@@ -61,9 +63,9 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
 
         <div className="mt-5 grid grid-cols-3 gap-2 text-center">
           {[
+            ["Net R", sample ? rr(s.netR) : "0R", tone(s.netR)],
             ["Closed trades", String(sample), ""],
             ["Win rate", s.winRate == null ? "—" : `${Math.round(s.winRate)}%`, ""],
-            ["Open now", String(s.open.length), ""],
           ].map(([k, v, c]) => (
             <div key={k} className="rounded-2xl bg-white/[0.04] px-2 py-4">
               <div className={`fig text-[22px] ${c}`}>{v}</div>
@@ -82,9 +84,15 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
       {sample === 0 && s.open.length === 0 && (
         <Card>
           <p className="text-[14px] leading-relaxed text-white/60">
-            Nothing to count yet. Your tracker starts on the day you joined, and A+ setups are the engine&apos;s highest grade, so
-            they don&apos;t come every day. Each one lands here the moment it fills, losses included.
+            No A+ trade has filled since you joined on {when(since)}
+            {skipped.length > 0 ? `. ${skipped.length} A+ ${skipped.length === 1 ? "setup was" : "setups were"} posted but never filled, so ${skipped.length === 1 ? "it isn't a trade" : "they aren't trades"} (listed below)` : ""}.
+            A+ is the engine&apos;s highest grade, so it doesn&apos;t come every day. Each one lands here the moment it fills, with its R, losses included.
           </p>
+          {m.isOwner && !previewDays && (
+            <Link href="/app/tracker?preview=60" className="mt-3 mr-4 inline-block text-[13px] text-white/60 underline decoration-white/25 underline-offset-2 hover:text-white">
+              Owner: preview the last 60 days
+            </Link>
+          )}
           <Link href="/app/scorecard" className="mt-3 inline-block text-[13px] text-white/60 underline decoration-white/25 underline-offset-2 hover:text-white">
             See the full track record meanwhile
           </Link>
@@ -111,13 +119,29 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
         </Card>
       )}
 
+      {skipped.length > 0 && (
+        <Card>
+          <More label={`A+ setups that never filled (${skipped.length})`}>
+            <ul className="divide-y divide-white/[0.06] text-[13.5px]">
+              {skipped.map((k) => (
+                <li key={k.id} className="flex items-center justify-between gap-3 py-2">
+                  <span><span className="font-medium text-white/85">{k.symbol}</span> <span className="text-white/50">{k.direction}</span></span>
+                  <span className="text-[12px] text-white/45">{SKIP[k.status]} · posted {when(k.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          </More>
+        </Card>
+      )}
+
       <Card>
         <More label="How this is counted">
           <ul className="list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-white/60">
             <li>Every setup graded A+ and posted on or after your sign-up date is taken, at the posted entry, with the posted stop and first target. Nothing is picked after the fact.</li>
             <li>Each trade risks a flat ${RISK} (1R) of a {usd(START)} starting balance, so a trade that makes 2R adds ${2 * RISK} and a stopped trade loses about ${RISK}. No compounding.</li>
             <li>Results are the same R grades as the track record, net of the fees the engine models. Real fills, slippage and funding can be worse.</li>
-            <li>Limit setups that never filled are not trades and don&apos;t count: {tr.not_filled} since you joined{btcOnly ? " across all markets" : ""}.</li>
+            <li>Limit setups that never filled are not trades and don&apos;t count: {skipped.length} since you joined{skipped.length ? ", listed above" : ""}.</li>
+            <li>One position per coin and side: an A+ call on a coin and side the account is already in is the same trade, so its R counts once{s.sameTrade.length ? ` (${s.sameTrade.length} so far)` : ""}.</li>
             <li>Several A+ setups often fire together in one market move, so wins and losses tend to come in clusters.</li>
           </ul>
         </More>

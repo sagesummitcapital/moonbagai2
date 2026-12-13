@@ -26,3 +26,10 @@ Ask (Stavros): "a profit tracker available for everyone that shows a 10k account
 - `tsc --noEmit` and `next build` pass. `pub_tracker` has no anon/authenticated execute.
 - Data check with a 30-day window: 14 closed A+ trades (9 targets, 5 stops) = +12.6R = +$1,259 on $10k, one open. 8 of the 9 wins closed in one move on Dec 4. No BTC A+ setups in that window.
 - Not viewed in a browser (needs a real sign-in on prod).
+
+## Update 2026-12-12: verified end to end, R shown
+- Checked against the live data after the strategy grouping changes. pub_setup_rows is unchanged; A+ = grade 'A+' in both streams.
+- Since-inception check (pub_tracker('pro', 2026-10-01)): 21 closed A+ trades, +12.31R, 1 open. Matches the raw prop_signals / limit_orders rows. No two A+ trades on the same coin and side ever overlapped, so nothing was double counted.
+- Stavros' account (members.created_at 2026-12-11 15:49 UTC): 0 A+ trades filled since then, so $10,000 / 0R is correct. One A+ was posted (ETH short level limit, 12/12 04:02) and missed: target hit before entry. No live strategy has fired since 12/11 15:00.
+- Changes: headline and Today card show net R; "Net R" stat tile; exact sign-up time in the subtitle; A+ setups that never filled are now listed (pub_tracker returns `skipped`); empty state explains why it's empty; owner link to a 60-day preview; one position per coin and side in lib/member/tracker.ts so a later A+ call on a coin/side already open counts once.
+- Migration `20261212150000_member_tracker_skipped.sql` **already applied**. Files: app/app/tracker/page.tsx, app/app/page.tsx, lib/member/pub.ts, lib/member/tracker.ts. tsc + next build pass.
