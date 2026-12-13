@@ -8,6 +8,27 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-13 — PUBLIC WEBSITE (moonbag.ai homepage and sign-up). No change to the trade flow or any rule below.
+
+Use this wording when Stavros, a member or a prospect asks about the site (CR: docs/launch/CR_SITE_REVIEW_1213.md):
+- **Free offer:** "Start free for 30 days: BTC levels, setups and 5 AI questions a day. No card required." After day 30 live levels and setups lock, nothing is charged, the public scorecard stays open. Never say "Get BTC free" (it sounds like a Bitcoin giveaway).
+- **Pro:** $49/month founding price while the 100 seats last, kept as long as the member stays subscribed; after that $99/month with the first 3 months at $49. Annual is $399 billed yearly ($33.25/month) and is not a founding price. The seat counter is only shown in pricing now.
+- **Sign-up:** Google, or email and password. No name fields. The Google logo is served from moonbag.ai, so the button no longer breaks when img.clerk.com is blocked.
+- **Homepage hero = historical replay** of a real published setup (DB `pub_replay()`): the chart up to publication, the levels marked then, entry/stop/target, what cancels it, then the graded result. It opens on whichever setup finished most recently (target, stop or never filled), never a hand-picked winner. Results are labelled hypothetical, after estimated fees.
+- **"We show the losses"** sits right under the hero: both streams side by side with target, stop, breakeven and net R, never-filled and expired listed separately, R defined (1R = planned risk; risk $100, -1R = $100 loss).
+- **Product tour:** one setup shown as Levels / Setup / Ask / Lab / Scorecard. The Ask tab is a labelled *sample* conversation built from the setup's published numbers (not a live model answer). A Pro card shows asking Claude, ChatGPT or Grok through the member MCP link.
+- **Strategy map:** every lab strategy (today 3 live, 3 testing, 7 retired) on the logo's circle pattern, selectable, with its 90-day record. Public names only, never internal keys or rules.
+
+## UPDATE 2026-12-13 — how strategies go live, the Validated label, risk caps, the experiment ledger (CR: docs/launch/CR_REVIEW_1213.md)
+
+Stavros: "i dont want to have to manually approve - use best judgement". The trade flow below (12-07) is unchanged. What changed:
+1. **Going live is automatic, but only on forward evidence.** A paper strategy moves to live by itself (daily tune, `mb_ps_tune`) only when ALL of these hold (`promotion_rules`): 4-year re-test pass, 30+ days since its first forward signal, 20+ completed forward trades, +0.05R or better average after costs, forward drawdown ≤ 10R. Zero forward trades can never pass. Demotion stays automatic (live → paper on a clearly negative forward record or −20R total). No one approves anything; never tell Stavros a strategy "needs his OK" to go live.
+2. **Two separate words.** `status` = what it does today (live = its trades are sent; paper = graded, not sent; off = retired). `validation` = how much evidence it has: research / backtest_pass / validated / failed. "Live" no longer implies "validated". Today: the two 4H breakouts are live + backtest_pass (about 11 days forward; earliest they can be validated is early January); every other live strategy is live + research.
+3. **Public wording.** A green "Validated" pill shows on the scorecard only for validated strategies. The two 4H breakouts now read "Re-tested on four years of data" (not "Validated"). Never call a strategy validated or proven unless `validation = 'validated'`; never use "unproven" either (Stavros's rule). Strategy names and rules stay private as before.
+4. **Real money (BloFin bridge).** Only strategies that are live AND validated (`exec_approved`, kept automatically) can reach `v_exec_queue`. The master switch is still `risk_config.auto_execute` for BloFin (currently OFF), and Stavros still places his own orders. Bridge limits now have hard caps a config typo can't raise: ≤ 2% per trade (default 1%), ≤ 6% combined open risk, ≤ 3 trades, ≤ 2 on one side (crypto moves together), stop at −2% or 2 losses a day, halt when equity is `drawdown_stop_pct` below its 30-day peak, and every order's stop/target must be on the right side with the target ≥ 1R. Prop (Breakout) rules are unchanged.
+5. **Experiment ledger (lab).** Every re-test is permanent: a run key can't be reused (use `<key>:v2`, or `tmp:` for scratch), signals and trials can't be deleted or have their rules edited, every gate verdict is appended to `lab_rt_verdicts`, the variant count is the family's real number of trials, the out-of-sample cutoff is fixed per family (`lab_oos_registry`), and a missing random baseline FAILS the gate. If you log research, expect "already exists" errors on reused keys; that is intended.
+6. **Database load (Supabase Disk IO warning, 12-13).** The 5-minute candle sync and the hourly liquidity map now write only new or changed rows (about 70× and 30× less writing); same data, same schedule. Cron history keeps 7 days. Nothing to relay unless Stavros asks.
+
 ## UPDATE 2026-12-07 (Stavros, in Cowork) — THE TRADE FLOW. Read this first; it overrides every prop/trade-relay line below.
 
 Stavros: "you have a setup, it comes to me, i take it, if its invalidated you tell [me] and i cancel - lets keep it simple but effective."

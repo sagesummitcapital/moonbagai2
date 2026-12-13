@@ -226,6 +226,17 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm is unreachable, so the typecheck used global tsc 7 without packages: no new real errors, only JSX/children noise vs baseline. ~246 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
 
+## 2026-12-13 — Public homepage + sign-up, rebuilt from the external website review
+- Hero keeps "The trading system that never stops testing." with a shorter line, one "Start free for 30 days" button, the offer scope under it ("BTC levels, setups and 5 AI questions a day. No card required."), and text links for "Replay a setup" and the track record. Founding-seat badge removed from the hero.
+- Main visual is now a historical setup replay instead of the big BTC quote card (BTC price kept as a small live line above it). Six steps over ~15s: chart to publication, levels, plan, what cancels it, outcome, scorecard link. Pause / Replay / Show outcome, outcome picker (hit target / hit stop / never filled), defaults to the most recently finished. Paused off-screen; reduced motion shows the finished view with step dots.
+- Page order: hero, lab strip (counts + timestamp), "We show the losses" (every outcome counted, R defined, Hypothetical pills), one-setup tour (Levels / Setup / Ask / Lab / Scorecard, chart stays put, Ask highlights the line it talks about), agent card (Pro), strategy map (logo geometry, live centre, retired outside), pricing with monthly/annual switch and "what happens after day 30", FAQ, final call. The ten feature cards are gone from the homepage.
+- Phone (390×844): chart visible on the first screen; compact bottom "Start free" bar after the hero button scrolls away, hidden near replay controls, pricing, the final call and while typing.
+- Sign-up: name fields hidden; Google logo served locally with a fallback.
+- Charts are plain SVG drawn at real pixel width. Candles neutral; colour only for the plan (mint target, coral stop, white entry) and cyan levels. Kept Inter (brand rule) rather than the review's Geist suggestion.
+- Files: app/page.tsx, app/components/home/*, app/components/Navbar.tsx, app/components/ui.tsx, app/sign-up/[[...sign-up]]/page.tsx, app/globals.css, public/icons/google.svg, supabase/migrations/20261213160000_pub_replay.sql (applied).
+- Not done: funnel analytics, headline test, cumulative R chart with drawdowns, 3D map.
+- Stavros's reaction: (pending)
+
 ## 2026-12-10 — Leverage desk: the stand-down desk (one status panel with its clocks; a quiet day that explains itself)
 - Status numbers under "Needs you now" (In the market, Ready to place, Resting limits, Day stop) sit in the same hairline cells as Command, Prop, Tracker and Scorecard — 2×2 on a phone.
 - Data clocks always in the status panel: each coin's newest BloFin bar (green/rose) and the Sweep machine's last scan sit right under those numbers, on quiet days as well as stale ones. They moved down from the page header, so the verdict sits higher on a phone. No feed reads "no feed" in grey instead of vanishing.
