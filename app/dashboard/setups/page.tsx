@@ -19,6 +19,15 @@ const STAGE: Record<string, { label: string; tone: string }> = {
   standby: { label: "Standby — waits for its market", tone: "cyan" }, retired: { label: "Off", tone: "gray" },
 };
 
+/** % of entry, no sign (profit / drawdown columns). */
+const pct = (v: number | null | undefined) => (v == null ? "—" : `${Number(v).toFixed(2)}%`);
+/** Signed % (where the trade stands now, or closed). */
+function Pct({ v }: { v: number | null | undefined }) {
+  if (v == null) return <span className="text-white/30">—</span>;
+  const n = Number(v);
+  return <span className={n > 0 ? "text-accent-green" : n < 0 ? "text-rose-300" : "text-white/60"}>{n > 0 ? "+" : ""}{n.toFixed(2)}%</span>;
+}
+
 const OUTCOME: Record<LedgerRow["status"], { label: string; tone: string }> = {
   pending: { label: "waiting for fill", tone: "gray" }, filled: { label: "in the trade", tone: "cyan" }, won: { label: "target hit", tone: "green" },
   lost: { label: "stopped", tone: "red" }, timeout: { label: "timed out", tone: "amber" }, expired: { label: "never filled", tone: "gray" }, ran_away: { label: "ran without filling", tone: "gray" },
@@ -304,16 +313,17 @@ export default async function SetupsPage() {
                   <div className="fig mt-1 font-mono text-[12px] text-white/70">
                     <span className="text-white/40">entry</span> {fmt(l.entry)} <span className="text-white/40">· stop</span> {fmt(l.stop)} <span className="text-white/40">· target</span> {fmt(l.tp)}
                   </div>
+                  {l.mfe_pct != null && <div className="fig mt-0.5 font-mono text-[12px] tabular-nums text-white/70"><span className="text-white/40">{l.status === "filled" ? "now" : "closed"}</span> <Pct v={l.pnl_pct} /> <span className="text-white/40">· profit</span> <span className="text-accent-green">{pct(l.mfe_pct)}</span> <span className="text-white/40">· drawdown</span> <span className="text-rose-300">{pct(l.mae_pct)}</span></div>}
                   <div className="mt-0.5 font-mono text-[11.5px] tabular-nums text-white/45">sent {whenShort(l.signal_at)} · you: {l.taken_trade_id ? <span className="text-white/75">took it</span> : "—"}</div>
                 </li>
               ))}
             </ul>
             <div className="-mx-1 hidden overflow-x-auto px-1 sm:block">
-              <table className="w-full min-w-[640px] text-[12.5px]">
+              <table className="w-full min-w-[820px] text-[12.5px]">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-[0.1em] text-white/40">
                     <th className="pb-2 pr-3 font-medium">Sent</th><th className="pb-2 pr-3 font-medium">Trade</th><th className="pb-2 pr-3 text-right font-medium">Entry / stop / target</th>
-                    <th className="pb-2 pr-3 font-medium">Outcome</th><th className="pb-2 pr-3 text-right font-medium">R</th><th className="pb-2 font-medium">You</th>
+                    <th className="pb-2 pr-3 font-medium">Outcome</th><th className="pb-2 pr-3 text-right font-medium" title="Now (open) or at close, % of entry price">Now %</th><th className="pb-2 pr-3 text-right font-medium" title="Best move in its favour since the fill">Profit %</th><th className="pb-2 pr-3 text-right font-medium" title="Worst move against it since the fill, capped at the stop">Drawdown %</th><th className="pb-2 pr-3 text-right font-medium">R</th><th className="pb-2 font-medium">You</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -323,6 +333,9 @@ export default async function SetupsPage() {
                       <td className="py-1.5 pr-3 text-white">{l.coin} <span className={l.side === "long" ? "text-accent-green" : "text-rose-300"}>{l.side}</span></td>
                       <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-white/70">{fmt(l.entry)} / {fmt(l.stop)} / {fmt(l.tp)}</td>
                       <td className="py-1.5 pr-3"><Badge tone={OUTCOME[l.status].tone}>{OUTCOME[l.status].label}</Badge></td>
+                      <td className="py-1.5 pr-3 text-right font-mono tabular-nums"><Pct v={l.pnl_pct} /></td>
+                      <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-accent-green">{pct(l.mfe_pct)}</td>
+                      <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-rose-300">{pct(l.mae_pct)}</td>
                       <td className={`py-1.5 pr-3 text-right font-mono tabular-nums ${l.r_net == null ? "text-white/30" : Number(l.r_net) > 0 ? "text-accent-green" : "text-rose-300"}`}>{l.r_net == null ? "—" : rr(l.r_net)}</td>
                       <td className="py-1.5 text-white/60">{l.taken_trade_id ? "took it" : "—"}</td>
                     </tr>

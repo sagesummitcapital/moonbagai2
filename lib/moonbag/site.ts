@@ -64,6 +64,8 @@ export type StrategyRow = {
 export type LedgerRow = {
   signal_id: string; coin: string; side: "long" | "short"; strategy: string; pushed: boolean; signal_at: string; entry: number; stop: number; tp: number;
   status: "pending" | "filled" | "won" | "lost" | "timeout" | "expired" | "ran_away"; r_net: number | null; mfe_r: number | null; exit_at: string | null; taken_trade_id: string | null;
+  /** % of entry price: where it stands now (open) or closed; best move for it; worst move against it (capped at the stop). */
+  pnl_pct?: number | null; mfe_pct?: number | null; mae_pct?: number | null;
 };
 
 export type SetupsPage = {

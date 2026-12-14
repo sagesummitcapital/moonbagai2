@@ -8,6 +8,14 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-14 (late) — % PROFIT AND % DRAWDOWN ON EVERY TRADE (Stavros: "i think we should track %profit and %drawdown")
+
+Every Moonbag trade (prop_signals) now carries three numbers, each as % of the entry price, next to R:
+- `pnl_pct`: where it stands now (open, vs the latest 15-minute price) or where it closed. Signed.
+- `mfe_pct` (**profit %**): the best move in its favour since the fill.
+- `mae_pct` (**drawdown %**): the worst move against it since the fill, capped at the stop (a stopped trade shows the full stop distance).
+They update every 15 minutes while a trade is open and were backfilled for all 842 past fills. Shown on the Setups page ("Every trade Moonbag sent you": Now % / Profit % / Drawdown % / R). In the watch list (`mb_ps_watchlist`) every open trade has `pnl_pct`, `profit_pct`, `drawdown_pct`. When you report a trade to Stavros, use "Profit x% · Drawdown y%" (his other tool's format) alongside R.
+
 ## UPDATE 2026-12-14 (afternoon) — STANDBY IS NOW A STANDING RULE (Stavros: "if a strategy works only in certain market conditions, lets put on standby until those conditions return")
 
 - **Demotions and retirements:** when the desk would demote a live strategy or retire a testing one, it goes to **STANDBY** instead if the 4-year record shows it still works in some market condition. A daily sweep at 5:20 PM Phoenix also moves any testing or retired strategy that qualifies onto standby. You get a "PROP ENGINE: … → STANDBY" note.
