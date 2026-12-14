@@ -11,6 +11,7 @@ import { cryptoSetFrom, loadLive } from "../_components/live";
 import { DivergingBars } from "../_components/charts";
 import { Badge, Card, Empty, Expander, Fold, Id, Mono, Note, PageHeader, Quiet, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, ago, biasGlyph, biasTone, money, num, px2, when, whenShort } from "../_components/ui";
 import { requireOwner } from "@/lib/auth/owner";
+import { MyTradeFlow, type MyFlow } from "./MyTradeFlow";
 
 export const dynamic = "force-dynamic";
 
@@ -76,13 +77,15 @@ export default async function TrackerPage({ searchParams }: { searchParams?: { m
   const { data, error } = await load(async () => {
     const db = supabaseAdmin();
     const wk = phoenixMonday();
-    const [trades, open, signals, cards, live, reviews] = await Promise.all([
+    const [trades, open, signals, cards, live, reviews, flow] = await Promise.all([
       listTrades({ status: "closed", limit: 1000 }),
       listTrades({ status: "open", limit: 200 }),
       db.from("lev_signals").select("*").not("outcome", "is", null).order("resolved_at", { ascending: false }).limit(500),
       db.from("lev_scorecard").select("week_start, metrics, targets, met, score, score_of, focus, focus_kpi, last_change_verdict").order("week_start", { ascending: false }).limit(8),
       db.rpc("lev_weekly_scorecard", { p_week_start: wk }),
       db.from("trade_review_72h").select("trade_id, symbol, direction, opened_at, r_realized, mfe_r, capture_pct, best_play, what_price_did, improve, verdict").order("opened_at", { ascending: false }).limit(20),
+      // Stavros 2026-12-14: his own trades, Setup → Active / Invalidated → Closed
+      db.rpc("mb_my_trade_flow", { p_days: 30 }),
     ]);
     if (signals.error) throw new Error(signals.error.message);
     return {
@@ -91,6 +94,7 @@ export default async function TrackerPage({ searchParams }: { searchParams?: { m
       cards: (cards.data ?? []) as ScoreRow[],
       thisWeek: (live.data ?? null) as Metrics | null,
       reviews: (reviews.data ?? []) as Review72[],
+      flow: (flow.data ?? null) as MyFlow | null,
       wk,
     };
   });
@@ -412,6 +416,8 @@ export default async function TrackerPage({ searchParams }: { searchParams?: { m
         sub="Your daily income — every closed BloFin trade, straight from the database. Coinbase and Robinhood are on the Long-term tab."
         right={tabs}
       />
+
+      <MyTradeFlow flow={data.flow} />
 
       {/* ---- 1. income at a glance: today is the one hero number; week / month / all time are instruments beside it */}
       <section aria-label="Leverage income" className={PANEL}>

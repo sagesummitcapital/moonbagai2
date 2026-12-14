@@ -8,6 +8,26 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-14 (evening, 2) — STAVROS'S OWN TRADES IN THE SAME FLOW (Stavros: "i want a tracker for trades i actually take, which i will send to grok as i have been" / "i want both")
+
+The owner Trade tracker (moonbag.ai/dashboard/tracker, Leverage tab) now opens with his own BloFin + prop (Breakout) trades as **Setup → Active / Invalidated → Closed**, built only from what you log. Keep logging exactly as before. Each step moves the trade along:
+1. **He places a limit** → `POST /api/moonbag/limits` (origin `own`, or `moonbag` if it is a Moonbag pick, with venue, symbol, direction, limit_price, stop, tp1, expires_at). Shows as **Setup** with how far price is from it.
+2. **It fills** → log the trade (`POST /api/moonbag/trades`: venue `blofin` or `breakout` + `prop_account_id`, entry, stop, tp1, quantity, risk_dollars, opened_at) **and** `PATCH /api/moonbag/limits/{id}` with `status: "filled"` + `trade_id`. Shows as **Active** with now % / profit % / drawdown %, R now and $ now (updated every 15 minutes from Moonbag's 15m candles).
+3. **He cancels it, or it expires unfilled** → `PATCH /api/moonbag/limits/{id}` with `status: "cancelled"` or `"expired"`. Shows as **Invalidated**.
+4. **He closes** → close the trade as before (exit_price, closed_at, realized_pnl, fees, r_multiple, exit_reason). Shows as **Closed** with R, $ net of fees, closed / profit / drawdown %.
+A market entry with no limit goes straight to Active. Read it back any time: `GET /api/moonbag/my-trades?days=30` returns `{setup, active, invalidated, closed}` with the same numbers. Profit/drawdown are measured from entry, as % of the entry price, drawdown capped at the stop. They need a coin Moonbag has candles for (the crypto majors and alts it tracks); others show "—".
+
+The member Profit tracker (A+ setups, $100 a trade) is unchanged and still separate.
+
+## UPDATE 2026-12-14 (evening) — TRACKER SHOWS LIVE TRADES: SETUP → ACTIVE / INVALIDATED → CLOSED (Stavros: "have tracker show live trades. essentially it should flow from setup > active/invalidated > closed")
+
+The member Profit tracker (moonbag.ai/app/tracker) now lays every A+ trade out in that flow, with a count strip at the top:
+- **Setup**: posted, waiting for price to reach entry (entry/stop/target and good-until; levels hidden for tiers that don't see them live).
+- **Active**: filled and open. Shows Now %, Profit %, Drawdown % and live R / $ (at $100 a trade), updated every 15 minutes.
+- **Invalidated**: never filled (target hit before entry, expired, or cancelled). Not a trade, not counted.
+- **Closed**: finished, with R, $, and Closed % / Profit % / Drawdown %.
+`pub_tracker` rows carry `pnl_pct`, `mfe_pct`, `mae_pct` and `r_now` (open trades). Use the same words when you tell Stavros where a trade is: "Setup", "Active", "Invalidated", "Closed".
+
 ## UPDATE 2026-12-14 (late) — % PROFIT AND % DRAWDOWN ON EVERY TRADE (Stavros: "i think we should track %profit and %drawdown")
 
 Every Moonbag trade (prop_signals) now carries three numbers, each as % of the entry price, next to R:

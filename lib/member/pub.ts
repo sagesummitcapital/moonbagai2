@@ -100,7 +100,11 @@ export type TrackerTrade = {
   entry: number | null; stop: number | null; tp1: number | null; plan_r: number | null;
   status: "target" | "stop" | "breakeven" | "time_exit" | "working" | "filled";
   outcome_r: number | null; locked: boolean;
-  created_at: string; filled_at: string | null; resolved_at: string | null;
+  created_at: string; expires_at?: string | null; filled_at: string | null; resolved_at: string | null;
+  /** % of entry from the fill: now (open) or at close, signed; best move for it (profit); worst against it (drawdown, capped at the stop). */
+  pnl_pct?: number | null; mfe_pct?: number | null; mae_pct?: number | null;
+  /** Open trades only, when levels are visible: R where it stands now. */
+  r_now?: number | null;
 };
 
 export type PubTracker = {

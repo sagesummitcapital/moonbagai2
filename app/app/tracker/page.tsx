@@ -99,29 +99,27 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
         </Card>
       )}
 
-      {(s.open.length > 0 || s.waiting.length > 0) && (
-        <Card>
-          <H right={<span className="text-[12px] text-white/40">${RISK} at risk each</span>}>Open trades</H>
-          <ul className="divide-y divide-white/[0.06]">{s.open.map((t) => <Row key={t.id} t={t} />)}</ul>
-          {s.waiting.length > 0 && (
-            <p className="mt-3 text-[13px] text-white/45">
-              {s.waiting.length} more A+ {s.waiting.length === 1 ? "setup is" : "setups are"} waiting for price to reach entry. Not counted until filled.
-            </p>
-          )}
-          {lockedOpen > 0 && m.tier !== "pro" && <Upgrade text="See entries, stops and targets on every open trade as they happen." />}
-        </Card>
-      )}
+      {/* Stavros 2026-12-14: every trade flows Setup → Active or Invalidated → Closed */}
+      <Flow counts={[s.waiting.length, s.open.length, skipped.length, sample]} />
 
-      {sample > 0 && (
-        <Card>
-          <H right={<span className="text-[12px] text-white/40">newest first</span>}>Closed trades</H>
-          <ul className="divide-y divide-white/[0.06]">{[...s.closed].reverse().map((t) => <Row key={t.id} t={t} />)}</ul>
-        </Card>
-      )}
+      <Card>
+        <H right={<span className="text-[12px] text-white/40">waiting for price to reach entry</span>}><StageDot c="bg-white/40" />Setup</H>
+        {s.waiting.length === 0 ? <p className="text-[13px] text-white/45">No A+ setup is waiting for entry right now.</p> : (
+          <ul className="divide-y divide-white/[0.06]">{[...s.waiting].reverse().map((t) => <Row key={t.id} t={t} />)}</ul>
+        )}
+      </Card>
+
+      <Card>
+        <H right={<span className="text-[12px] text-white/40">${RISK} at risk each · updates every 15 min</span>}><StageDot c="bg-accent-green" />Active</H>
+        {s.open.length === 0 ? <p className="text-[13px] text-white/45">No trade is open right now.</p> : (
+          <ul className="divide-y divide-white/[0.06]">{s.open.map((t) => <Row key={t.id} t={t} />)}</ul>
+        )}
+        {lockedOpen > 0 && m.tier !== "pro" && <Upgrade text="See entries, stops and targets on every open trade as they happen." />}
+      </Card>
 
       {skipped.length > 0 && (
         <Card>
-          <More label={`A+ setups that never filled (${skipped.length})`}>
+          <More label={<><StageDot c="bg-amber-300" />Invalidated: never filled ({skipped.length})</>}>
             <ul className="divide-y divide-white/[0.06] text-[13.5px]">
               {skipped.map((k) => (
                 <li key={k.id} className="flex items-center justify-between gap-3 py-2">
@@ -134,13 +132,21 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
         </Card>
       )}
 
+      {sample > 0 && (
+        <Card>
+          <H right={<span className="text-[12px] text-white/40">newest first</span>}><StageDot c="bg-white/70" />Closed</H>
+          <ul className="divide-y divide-white/[0.06]">{[...s.closed].reverse().map((t) => <Row key={t.id} t={t} />)}</ul>
+        </Card>
+      )}
+
       <Card>
         <More label="How this is counted">
           <ul className="list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-white/60">
             <li>Every setup graded A+ and posted on or after your sign-up date is taken, at the posted entry, with the posted stop and first target. Nothing is picked after the fact.</li>
             <li>Each trade risks a flat ${RISK} (1R) of a {usd(START)} starting balance, so a trade that makes 2R adds ${2 * RISK} and a stopped trade loses about ${RISK}. No compounding.</li>
             <li>Results are the same R grades as the track record, net of the fees the engine models. Real fills, slippage and funding can be worse.</li>
-            <li>Limit setups that never filled are not trades and don&apos;t count: {skipped.length} since you joined{skipped.length ? ", listed above" : ""}.</li>
+            <li>Limit setups that never filled are not trades and don&apos;t count: {skipped.length} since you joined{skipped.length ? ", listed under Invalidated" : ""}.</li>
+            <li>Profit % is the best move in the trade's favour since it filled, Drawdown % the worst move against it (capped at the stop), Now % where it stands, all as % of the entry price. Open trades update every 15 minutes.</li>
             <li>One position per coin and side: an A+ call on a coin and side the account is already in is the same trade, so its R counts once{s.sameTrade.length ? ` (${s.sameTrade.length} so far)` : ""}.</li>
             <li>Several A+ setups often fire together in one market move, so wins and losses tend to come in clusters.</li>
           </ul>
@@ -156,8 +162,35 @@ export default async function TrackerPage({ searchParams }: { searchParams: { sc
   );
 }
 
+const pc = (v: number | null | undefined) => (v == null ? "—" : `${Number(v).toFixed(2)}%`);
+const spc = (v: number | null | undefined) => (v == null ? "—" : `${Number(v) > 0 ? "+" : ""}${Number(v).toFixed(2)}%`);
+
+function StageDot({ c }: { c: string }) {
+  return <span className={`mr-2 inline-block h-2 w-2 rounded-full align-middle ${c}`} />;
+}
+
+/** Setup → Active / Invalidated → Closed, with how many are in each stage. */
+function Flow({ counts }: { counts: number[] }) {
+  const [setup, active, invalid, closed] = counts;
+  const box = (label: string, n: number, c: string) => (
+    <div className="min-w-0 flex-1 rounded-2xl bg-white/[0.04] px-2 py-3 text-center">
+      <div className="fig text-[20px]">{n}</div>
+      <div className="mt-0.5 truncate text-[12px] text-white/55"><StageDot c={c} />{label}</div>
+    </div>
+  );
+  const arrow = <span aria-hidden className="shrink-0 px-1 text-white/30">→</span>;
+  return (
+    <div className="flex items-center">
+      {box("Setup", setup, "bg-white/40")}{arrow}
+      <div className="flex min-w-0 flex-[2] flex-col gap-1.5">{box("Active", active, "bg-accent-green")}{box("Invalidated", invalid, "bg-amber-300")}</div>{arrow}
+      {box("Closed", closed, "bg-white/70")}
+    </div>
+  );
+}
+
 function Row({ t }: { t: TrackerTrade }) {
   const closed = t.outcome_r != null;
+  const waiting = t.status === "working";
   return (
     <li className="flex items-center justify-between gap-3 py-3">
       <div className="min-w-0">
@@ -167,17 +200,33 @@ function Row({ t }: { t: TrackerTrade }) {
         </div>
         <div className="mt-0.5 truncate text-[12px] text-white/45">
           {t.locked
-            ? `In a trade since ${when(t.filled_at)} · details with Pro`
+            ? (waiting ? `Posted ${when(t.created_at)} · details with Pro` : `In a trade since ${when(t.filled_at)} · details with Pro`)
+            : waiting
+              ? `Posted ${when(t.created_at)} · entry ${fmt(t.entry)} · stop ${fmt(t.stop)} · target ${fmt(t.tp1)}${t.expires_at ? ` · good until ${when(t.expires_at)}` : ""}`
             : closed
               ? `${RESULT[t.status] ?? t.status} · ${when(t.resolved_at)} · entry ${fmt(t.entry)}`
               : `Entered ${when(t.filled_at)} · entry ${fmt(t.entry)} · stop ${fmt(t.stop)} · target ${fmt(t.tp1)}`}
         </div>
+        {!waiting && t.mfe_pct != null && (
+          <div className="fig mt-0.5 text-[12px] text-white/55">
+            {closed ? "Closed" : "Now"} <span className={tone(t.pnl_pct)}>{spc(t.pnl_pct)}</span>
+            <span className="text-white/35"> · Profit </span><span className="text-accent-green">{pc(t.mfe_pct)}</span>
+            <span className="text-white/35"> · Drawdown </span><span className="text-red-300">{pc(t.mae_pct)}</span>
+          </div>
+        )}
       </div>
       <div className="shrink-0 text-right">
         {closed ? (
           <>
             <div className={`fig ${tone(t.outcome_r)}`}>{signedUsd((t.outcome_r as number) * RISK)}</div>
             <div className="fig text-[11.5px] text-white/40">{rr(t.outcome_r)}</div>
+          </>
+        ) : waiting ? (
+          <div className="text-[12px] text-white/45">Waiting</div>
+        ) : t.r_now != null ? (
+          <>
+            <div className={`fig ${tone(t.r_now)}`}>{signedUsd(t.r_now * RISK)}</div>
+            <div className="fig text-[11.5px] text-white/40"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-accent-green align-middle" />{rr(t.r_now)} now</div>
           </>
         ) : (
           <div className="text-[12px] text-white/55"><span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent-green align-middle" />Open</div>
