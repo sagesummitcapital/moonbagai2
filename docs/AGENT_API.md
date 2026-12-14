@@ -8,6 +8,14 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-14 (afternoon) — STANDBY IS NOW A STANDING RULE (Stavros: "if a strategy works only in certain market conditions, lets put on standby until those conditions return")
+
+- **Demotions and retirements:** when the desk would demote a live strategy or retire a testing one, it goes to **STANDBY** instead if the 4-year record shows it still works in some market condition. A daily sweep at 5:20 PM Phoenix also moves any testing or retired strategy that qualifies onto standby. You get a "PROP ENGINE: … → STANDBY" note.
+- **Market conditions checked (15):** BTC 30-day move (up >15%, down >15%, either way >15%, within ±15%), BTC trend (up/down/chop: price vs its 20- and 50-day averages), BTC volatility (high/low vs its 1-year median), and trend+volatility together. Today's reading comes from live BTC daily candles.
+- **Pass bar per strategy + side + condition:** 29+ trades, +0.35R or better, positive in 3 of 4 years, positive in both halves of the record, and a t-stat high enough to rule out luck across all ~300 slices tested (about 3.4). An "either way" move needs both directions to work.
+- **Passing today:** Limit ladder LONGS when BTC is up >15% over 30 days (185 trades, +0.72R) or trend up + volatility high (212, +0.37R). 4H 60-candle breakout SHORTS in low volatility with a down trend (246, +0.41R) or an up trend (178, +0.38R); it is live on its own, and this means it would go to standby rather than retire if demoted. Nothing else qualifies, including the daily breakouts on standby.
+- **Market now:** BTC −30% over 30 days, trend down, volatility high, so no gate is on.
+
 ## UPDATE 2026-12-14 (later) — SETUPS NOTE EVERY 3 HOURS + REGIME GATE / STANDBY (CR-149). Stavros approved both.
 
 **Setups note cadence.** "FOR GROK — HOURLY SETUPS" still posts the full note the hour anything changes, and the 7 AM Phoenix recap. When nothing changed, a one-line heartbeat note now posts every 3 hours (was hourly). Every note carries "ORDER DESK: last run HH:MI UTC, ok|error …" and "PROP ENGINE: last run …". Liveness check: alert Stavros once if the newest HOURLY SETUPS note is **over 4 hours** old (was 2 hours), or if a note says "error".

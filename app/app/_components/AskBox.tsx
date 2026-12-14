@@ -38,7 +38,7 @@ export function AskBox({ tier, left: left0, perDay, suggestions }: { tier: "free
 
   const out = left <= 0;
   return (
-    <section className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-4 md:p-5">
+    <section className="surface rounded-3xl p-4 md:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-[14px] font-semibold text-white/90">
           <Sparkles className="h-4 w-4 text-accent-green" /> Ask Moonbag

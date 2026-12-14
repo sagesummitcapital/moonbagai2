@@ -15,6 +15,7 @@ import { SetupTour } from "./components/home/SetupTour";
 import { StrategyMap } from "./components/home/StrategyMap";
 import { Pricing } from "./components/home/Pricing";
 import { StickyCta } from "./components/home/StickyCta";
+import { Item, Motion, Reveal, Stagger } from "./components/motion";
 import { timeUTC, type ReplayExample } from "./components/home/replay-data";
 
 // Public landing page, rebuilt after the external website review (2026-12-13).
@@ -66,31 +67,40 @@ export default async function HomePage() {
   const example = replay ? replay.examples[replay.initial]! : null;
 
   return (
+    <Motion>
     <main className="relative overflow-x-hidden">
       <Navbar freeOpen={freeOpen} />
 
       {/* 01 Offer + historical replay */}
       <section className="px-5 pb-12 pt-24 md:pb-20 md:pt-36">
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
-          <div>
-            <h1 className="text-[36px] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[48px] md:text-[64px]">
-              The trading system that never stops <span className="text-gradient">testing.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/65 md:mt-6 md:text-[18px]">
-              Moonbag marks the key levels and publishes the entry, stop and target for every setup. Then it grades each one in public, losses included.
-            </p>
-            <div id="hero-cta" className="mt-6 md:mt-8">
-              <PrimaryButton href="/sign-up" className="px-7 py-3.5">{ctaLabel(offer)}</PrimaryButton>
-              <p className="mt-3 text-[13.5px] text-white/60">{offerLine(offer)}</p>
+          <div className="mb-stagger">
+            <div>
+              <h1 className="text-[36px] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[48px] md:text-[64px]">
+                The trading system that never stops <span className="text-gradient">testing.</span>
+              </h1>
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-medium">
-              <a href="#replay" className="inline-flex items-center gap-1 text-white hover:text-accent-green">Replay a setup <ArrowRight className="h-3.5 w-3.5" /></a>
-              <Link href="/track-record" className="inline-flex items-center gap-1 text-white/70 hover:text-white">See the track record <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <div>
+              <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/65 md:mt-6 md:text-[18px]">
+                Moonbag marks the key levels and publishes the entry, stop and target for every setup. Then it grades each one in public, losses included.
+              </p>
+            </div>
+            <div>
+              <div id="hero-cta" className="mt-6 md:mt-8">
+                <PrimaryButton href="/sign-up" className="px-7 py-3.5 shadow-[0_10px_30px_-10px_rgba(62,243,162,0.55)]">{ctaLabel(offer)}</PrimaryButton>
+                <p className="mt-3 text-[13.5px] text-white/60">{offerLine(offer)}</p>
+              </div>
+            </div>
+            <div>
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-medium">
+                <a href="#replay" className="group inline-flex items-center gap-1 text-white hover:text-accent-green">Replay a setup <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" /></a>
+                <Link href="/track-record" className="group inline-flex items-center gap-1 text-white/70 hover:text-white">See the track record <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" /></Link>
+              </div>
             </div>
           </div>
-          <div>
-            {btc?.price != null && <BtcChip btc={btc} />}
-            {replay ? <Replay examples={replay.examples} initial={replay.initial} /> : <BtcCard btc={btc} />}
+          <div className="mb-stagger">
+            {btc?.price != null && <div><BtcChip btc={btc} /></div>}
+            <div style={{ animationDelay: "220ms" }}>{replay ? <Replay examples={replay.examples} initial={replay.initial} /> : <BtcCard btc={btc} />}</div>
           </div>
         </div>
       </section>
@@ -113,11 +123,13 @@ export default async function HomePage() {
       {/* 03 Public results */}
       <section id="record" className="scroll-mt-20 px-5 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow>Public track record</Eyebrow>
-          <h2 className="mt-3 text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">We show the losses.</h2>
-          <p className="mt-4 max-w-2xl text-[17px] text-white/60">
-            Every setup is graded and published, losing weeks included. A record you can&apos;t check isn&apos;t a record.
-          </p>
+          <Reveal>
+            <Eyebrow>Public track record</Eyebrow>
+            <h2 className="mt-3 text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">We show the losses.</h2>
+            <p className="mt-4 max-w-2xl text-[17px] text-white/60">
+              Every setup is graded and published, losing weeks included. A record you can&apos;t check isn&apos;t a record.
+            </p>
+          </Reveal>
           {sc ? <Proof sc={sc} /> : <p className="mt-8 text-white/50">The scorecard is updating. Check back in a minute.</p>}
           <Link href="/track-record" className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium text-white hover:text-accent-green">
             Every graded setup, month by month <ArrowRight className="h-4 w-4" />
@@ -129,12 +141,14 @@ export default async function HomePage() {
       {example && (
         <section id="tour" className="scroll-mt-20 px-5 pb-20 md:pb-28">
           <div className="mx-auto max-w-6xl">
-            <Eyebrow>What you get</Eyebrow>
-            <h2 className="mt-3 max-w-3xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">One setup, start to finish.</h2>
-            <p className="mt-4 max-w-2xl text-[17px] text-white/60">
-              The levels, the plan, the answer and the record all point at the same event. Here it is for the {example.symbol} {example.direction} from the replay.
-            </p>
-            <div className="mt-10"><SetupTour s={example} askFree={askFree} askPro={askPro} /></div>
+            <Reveal>
+              <Eyebrow>What you get</Eyebrow>
+              <h2 className="mt-3 max-w-3xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">One setup, start to finish.</h2>
+              <p className="mt-4 max-w-2xl text-[17px] text-white/60">
+                The levels, the plan, the answer and the record all point at the same event. Here it is for the {example.symbol} {example.direction} from the replay.
+              </p>
+            </Reveal>
+            <Reveal className="mt-10" delay={0.08}><SetupTour s={example} askFree={askFree} askPro={askPro} /></Reveal>
             {AGENT_FEATURES_LIVE && <AgentDemo s={example} />}
           </div>
         </section>
@@ -143,22 +157,24 @@ export default async function HomePage() {
       {/* 05 Strategy map */}
       <section id="lab" className="scroll-mt-20 px-5 pb-20 md:pb-28">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow>The lab</Eyebrow>
-          <h2 className="mt-3 max-w-3xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">Markets change. So do the strategies.</h2>
-          <p className="mt-4 max-w-2xl text-[17px] text-white/60">
-            Moonbag finds strategies, tests them on live markets, promotes what works and retires what stops working. Every one stays on the map, retired ones included.
-          </p>
-          <ol className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 text-[14px] md:grid-cols-4">
+          <Reveal>
+            <Eyebrow>The lab</Eyebrow>
+            <h2 className="mt-3 max-w-3xl text-[34px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[52px]">Markets change. So do the strategies.</h2>
+            <p className="mt-4 max-w-2xl text-[17px] text-white/60">
+              Moonbag finds strategies, tests them on live markets, promotes what works and retires what stops working. Every one stays on the map, retired ones included.
+            </p>
+          </Reveal>
+          <Stagger as="ol" className="mt-8 grid grid-cols-2 gap-3 text-[14px] md:grid-cols-4">
             {[
               ["Discover", "New ideas run on paper, with no one's money on them."],
               ["Test", "Every setup is graded from entry to stop or target."],
               ["Promote", "What holds up starts sending setups to members."],
               ["Retire", "What fades is switched off. Its record stays public."],
             ].map(([t, d], i) => (
-              <li key={t}><span className="fig text-white/40">0{i + 1}</span> <span className="font-semibold">{t}</span><p className="mt-1 leading-relaxed text-white/55">{d}</p></li>
+              <Item as="li" key={t} className="surface rounded-2xl p-4"><span className="chip fig">0{i + 1}</span> <span className="ml-1 font-semibold">{t}</span><p className="mt-2 leading-relaxed text-white/55">{d}</p></Item>
             ))}
-          </ol>
-          {lab.length > 0 && sc && <div className="mt-12"><StrategyMap rows={lab} updated={at(sc.as_of)} /></div>}
+          </Stagger>
+          {lab.length > 0 && sc && <Reveal className="mt-12"><StrategyMap rows={lab} updated={at(sc.as_of)} /></Reveal>}
         </div>
       </section>
 
@@ -174,10 +190,10 @@ export default async function HomePage() {
       {/* 06 Pricing */}
       <section id="pricing" className="scroll-mt-20 px-5 py-20 md:py-28">
         <div className="mx-auto max-w-4xl">
-          <div className="text-center">
+          <Reveal className="text-center">
             <Eyebrow>Pricing</Eyebrow>
             <h2 className="mt-3 text-[34px] font-bold tracking-[-0.035em] md:text-[52px]">{freeOpen ? "Start free. Go Pro when it earns it." : "One plan. Every market."}</h2>
-          </div>
+          </Reveal>
           <div className="mt-10"><Pricing offer={offer} askFree={askFree} askPro={askPro} agents={AGENT_FEATURES_LIVE} /></div>
         </div>
       </section>
@@ -185,29 +201,32 @@ export default async function HomePage() {
       {/* 07 FAQ, as a conversation */}
       <section id="faq" className="scroll-mt-20 px-5 pb-20 md:pb-28">
         <div className="mx-auto max-w-6xl">
-          <ChatFAQ items={faq(offer, askFree, askPro)} footer={
+          <Reveal><ChatFAQ items={faq(offer, askFree, askPro)} footer={
             <div>
               <p className="text-[15px] text-white/50">Still have a question?</p>
               <Link href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-medium text-white hover:text-accent-green">Get in touch <ArrowRight className="h-4 w-4" /></Link>
             </div>
-          } />
+          } /></Reveal>
         </div>
       </section>
 
       {/* 08 Final call */}
       <section data-hide-sticky className="px-5 pb-28 pt-8 text-center">
-        <h2 className="mx-auto max-w-3xl text-[38px] font-bold leading-[1.05] tracking-[-0.04em] md:text-[64px]">
-          Tomorrow&apos;s levels are already marked.
-        </h2>
-        <div className="mt-10 flex justify-center">
-          <PrimaryButton href="/sign-up" className="px-7 py-3.5">{ctaLabel(offer)}</PrimaryButton>
-        </div>
-        <p className="mt-4 text-[13.5px] text-white/60">{offerLine(offer)}</p>
+        <Reveal>
+          <h2 className="mx-auto max-w-3xl text-[38px] font-bold leading-[1.05] tracking-[-0.04em] md:text-[64px]">
+            Tomorrow&apos;s levels are already marked.
+          </h2>
+          <div className="mt-10 flex justify-center">
+            <PrimaryButton href="/sign-up" className="px-7 py-3.5 shadow-[0_10px_30px_-10px_rgba(62,243,162,0.55)]">{ctaLabel(offer)}</PrimaryButton>
+          </div>
+          <p className="mt-4 text-[13.5px] text-white/60">{offerLine(offer)}</p>
+        </Reveal>
       </section>
 
       <Footer />
       <StickyCta freeOpen={freeOpen} />
     </main>
+    </Motion>
   );
 }
 
@@ -279,7 +298,7 @@ function BtcChip({ btc }: { btc: PubAsset }) {
 function BtcCard({ btc }: { btc: PubAsset | null }) {
   if (!btc || btc.price == null) return <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-7 text-white/50">The live BTC card is updating.</div>;
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#0C1010] p-6">
+    <div className="surface rounded-3xl p-6">
       <div className="text-[13px] text-white/60">BTC levels, marked {at(btc.levels_at)}</div>
       <ul className="mt-4 divide-y divide-white/[0.06]">
         {[...btc.above.slice(0, 2).reverse(), ...btc.below.slice(0, 2)].map((l) => (
@@ -293,7 +312,7 @@ function BtcCard({ btc }: { btc: PubAsset | null }) {
 /** Both setup streams with every outcome counted, the R definition beside the first number, and clear labels. */
 function Proof({ sc }: { sc: MaskedScorecard }) {
   return (
-    <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr_0.8fr]">
+    <Stagger className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr_0.8fr]" gap={0.09}>
       {sc.streams.map((s) => {
         const t = s.total;
         const anyLive = (s.by_strategy ?? []).some((r) => r.status === "live");
@@ -307,10 +326,10 @@ function Proof({ sc }: { sc: MaskedScorecard }) {
           ["Net", rr(t.net_r)],
         ];
         return (
-          <div key={s.stream} className="rounded-3xl bg-white/[0.03] p-6">
+          <Item key={s.stream} className="surface rounded-3xl p-6">
             <div className="flex items-baseline justify-between gap-3">
               <div className="text-[16px] font-semibold">{s.label}</div>
-              <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-white/65">Hypothetical</span>
+              <span className="chip">Hypothetical</span>
             </div>
             <p className="mt-1 text-[13px] text-white/55">{about}</p>
             <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
@@ -322,23 +341,23 @@ function Proof({ sc }: { sc: MaskedScorecard }) {
               Not trades, listed separately: {t.missed} never filled because the target traded first{t.expired ? `, ${t.expired} expired before the entry` : ""}{t.open ? `, ${t.open} still open` : ""}.
               {t.graded < 100 ? " Small sample: early evidence, not a promise." : ""}
             </p>
-          </div>
+          </Item>
         );
       })}
-      <aside className="rounded-3xl border border-white/[0.08] p-6 text-[13.5px] leading-relaxed text-white/65">
+      <Item className="rounded-3xl border border-dashed border-white/[0.12] p-6 text-[13.5px] leading-relaxed text-white/65">
         <div className="text-[15px] font-semibold text-white">How to read R</div>
         <p className="mt-2">1R is the planned risk, entry to stop. If a setup risks $100, +2R is a $200 gain and -1R a $100 loss.</p>
         <p className="mt-2">Results subtract an estimate of exchange fees. They&apos;re hypothetical: published setups graded at their planned prices, not a real account.</p>
         <p className="mt-3 text-[12px] text-white/45">Last {sc.days} days · updated {at(sc.as_of)}</p>
-      </aside>
-    </div>
+      </Item>
+    </Stagger>
   );
 }
 
 /** One question in the member's own assistant, answered from Moonbag data (Pro). */
 function AgentDemo({ s }: { s: ReplayExample }) {
   return (
-    <div className="mt-14 grid gap-6 rounded-3xl border border-white/[0.08] p-6 md:grid-cols-[0.9fr_1.1fr] md:p-8">
+    <div className="surface mt-14 grid gap-6 rounded-3xl p-6 md:grid-cols-[0.9fr_1.1fr] md:p-8">
       <div>
         <div className="flex items-center gap-2">
           <Plug className="h-4 w-4 text-accent-green" />

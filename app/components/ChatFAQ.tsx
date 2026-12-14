@@ -26,7 +26,7 @@ export function ChatFAQ({ items, footer }: { items: QA[]; footer?: React.ReactNo
               <button
                 onClick={() => setOpen(on ? -1 : i)}
                 aria-expanded={on}
-                className={`ml-auto max-w-[85%] rounded-[22px] rounded-br-md px-5 py-3 text-left text-[15px] transition ${
+                className={`press ml-auto max-w-[85%] rounded-[22px] rounded-br-md px-5 py-3 text-left text-[15px] ${
                   on ? "bg-white/[0.14] text-white" : "bg-white/[0.06] text-white/80 hover:bg-white/[0.1] hover:text-white"
                 }`}
               >
@@ -37,8 +37,8 @@ export function ChatFAQ({ items, footer }: { items: QA[]; footer?: React.ReactNo
                   {it.a.map((line, j) => (
                     <p
                       key={j}
-                      style={{ animationDelay: `${j * 120}ms` }}
-                      className="max-w-[85%] animate-[bubbleIn_0.35s_ease-out_both] rounded-[22px] rounded-bl-md bg-white px-5 py-3 text-[15px] leading-relaxed text-black"
+                      style={{ animationDelay: `${j * 140}ms`, transformOrigin: "left top" }}
+                      className="max-w-[85%] animate-[bubbleIn_0.5s_var(--ease-spring)_both] rounded-[22px] rounded-bl-md bg-white px-5 py-3 text-[15px] leading-relaxed text-black"
                     >
                       {line}
                     </p>

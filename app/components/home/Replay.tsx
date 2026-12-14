@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Pause, Play, RotateCcw, FastForward, ArrowRight } from "lucide-react";
 import { fmt } from "@/lib/moonbag/site";
 import { ReplayChart } from "./ReplayChart";
+import { Pill } from "../motion";
 import { invalidation, KIND_LABEL, mergedLevels, outcomeLine, publishedIndex, timeUTC, type ReplayExample, type ReplayKind } from "./replay-data";
 
 // Step start times (ms): chart to publication, levels, plan, what cancels it, outcome, scorecard link.
@@ -66,17 +67,18 @@ export function Replay({ examples, initial }: { examples: Partial<Record<ReplayK
   ][step];
 
   return (
-    <div ref={box} id="replay" className="scroll-mt-24 rounded-3xl border border-white/10 bg-[#0C1010]/90 p-3 shadow-2xl sm:p-5">
+    <div ref={box} id="replay" className="surface scroll-mt-24 rounded-3xl p-3 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2 text-[12.5px]">
-          <span className="rounded-full bg-white/[0.08] px-2 py-0.5 font-medium text-white/80">Historical replay</span>
+          <span className="chip">Historical replay</span>
           <span className="fig text-white/55">{s.symbol} {s.direction} · {s.tf.toUpperCase()} · {s.grade}</span>
         </div>
         {kinds.length > 1 && (
           <div role="group" aria-label="Choose an example" className="flex gap-1">
             {kinds.map((k) => (
               <button key={k} onClick={() => choose(k)} aria-pressed={k === kind}
-                className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-200 ${k === kind ? "bg-white text-black" : "text-white/55 hover:text-white"}`}>
+                className={`press relative isolate rounded-full px-2.5 py-1 text-[11.5px] font-medium ${k === kind ? "text-black" : "text-white/55 hover:text-white"}`}>
+                {k === kind && <Pill id="replay-kind" />}
                 {KIND_LABEL[k]}
               </button>
             ))}
@@ -102,7 +104,7 @@ export function Replay({ examples, initial }: { examples: Partial<Record<ReplayK
           {STEP_NAMES.map((n, i) => (
             <li key={n}>
               <button onClick={() => { setT(STEPS[i] + (i === 4 ? 3600 : 0)); setPlaying(false); }} aria-label={`Step ${i + 1}: ${n}`} aria-current={i === step ? "step" : undefined}
-                className={`h-1.5 rounded-full transition-all duration-200 ${i === step ? "w-6 bg-white" : i < step ? "w-3 bg-white/50" : "w-3 bg-white/15"}`} />
+                className={`h-1.5 rounded-full transition-all duration-500 [transition-timing-function:var(--ease-spring)] ${i === step ? "w-6 bg-white" : i < step ? "w-3 bg-white/50" : "w-3 bg-white/15"}`} />
             </li>
           ))}
         </ol>
@@ -114,7 +116,7 @@ export function Replay({ examples, initial }: { examples: Partial<Record<ReplayK
 
 function Ctl({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1.5 text-[12px] font-medium text-white/75 transition-colors duration-150 hover:border-white/25 hover:text-white">
+    <button onClick={onClick} className="press inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1.5 text-[12px] font-medium text-white/75 hover:border-white/25 hover:text-white">
       {children}{label}
     </button>
   );

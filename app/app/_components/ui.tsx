@@ -15,7 +15,7 @@ export function Stamp({ at, label = "Updated" }: { at: string | null | undefined
 }
 
 export function Card({ children, className = "", id }: { children: React.ReactNode; className?: string; id?: string }) {
-  return <section id={id} className={`rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 md:p-6 ${className}`}>{children}</section>;
+  return <section id={id} className={`surface rounded-3xl p-5 md:p-6 ${className}`}>{children}</section>;
 }
 
 export function H({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
@@ -43,7 +43,7 @@ export function More({ label, children, open = false, className = "" }: { label:
     <details open={open} className={`group ${className}`}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[13px] text-white/50 hover:text-white/80 [&::-webkit-details-marker]:hidden">
         {label}
-        <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+        <ChevronDown className="h-4 w-4 transition-transform duration-500 [transition-timing-function:var(--ease-spring)] group-open:rotate-180" />
       </summary>
       <div className="mt-3">{children}</div>
     </details>
@@ -53,9 +53,9 @@ export function More({ label, children, open = false, className = "" }: { label:
 /** One upgrade prompt per section, never per row (spec §8). */
 export function Upgrade({ text, cta = "Go Pro" }: { text: string; cta?: string }) {
   return (
-    <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-dashed border-white/[0.14] p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-[14px] text-white/75">{text}</p>
-      <Link href="/app/account#pro" className="shrink-0 rounded-full bg-white px-4 py-2 text-center text-[14px] font-semibold text-black hover:bg-white/90">{cta}</Link>
+      <Link href="/app/account#pro" className="press shrink-0 rounded-full bg-white px-4 py-2 text-center text-[14px] font-semibold text-black hover:bg-white/90">{cta}</Link>
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function LevelPair({ above, below }: { above: PubLevel | null | undefined
   return (
     <div className="grid grid-cols-2 gap-2">
       {([["Next above", above], ["Next below", below]] as const).map(([k, l]) => (
-        <div key={k} className="rounded-2xl bg-white/[0.04] px-4 py-3">
+        <div key={k} className="rounded-2xl bg-black/40 px-4 py-3 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
           <div className="text-[12px] text-white/40">{k}</div>
           <div className="fig mt-0.5 text-[18px]">{fmt(l?.px)}</div>
           <div className="truncate text-[12px] text-white/45">{l?.label ?? "—"}</div>
@@ -91,15 +91,15 @@ export function SetupCard({ s, sizer, free }: { s: PubSetup; sizer?: Sizer; free
   const result = s.outcome_r;
   const agree = s.flagged_by && s.flagged_by.length >= 2 ? s.flagged_by : null; // several strategies, one trade
   return (
-    <article className="rounded-2xl border border-white/[0.08] bg-black/50 p-4">
+    <article className="lift rounded-2xl border border-white/[0.08] bg-black/50 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_12px_28px_-18px_rgba(0,0,0,0.9)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-[16px] font-semibold">{s.symbol}</span>
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${long ? "bg-accent-green/15 text-accent-green" : "bg-red-400/15 text-red-300"}`}>{s.direction}</span>
-          <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] text-white/70">{s.grade}</span>
+          <span className={`chip font-semibold uppercase tracking-wide ${long ? "chip-up" : "chip-down"}`}>{s.direction}</span>
+          <span className="chip">{s.grade}</span>
         </div>
         <span className={`text-[12px] ${open ? "text-white/70" : "text-white/45"}`}>
-          {open && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent-green align-middle" />}
+          {open && <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent-green align-middle" />}
           {STATUS[s.status]}
         </span>
       </div>

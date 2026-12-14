@@ -61,7 +61,7 @@ export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
           <Link href="/sign-in" className="hidden rounded-full px-3.5 py-2 text-[14px] text-white/70 hover:text-white md:inline-flex">
             Log in
           </Link>
-          <Link href="/sign-up" className="hidden rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black transition hover:bg-white/90 md:inline-flex">
+          <Link href="/sign-up" className="press hidden rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black hover:bg-white/90 md:inline-flex">
             {freeOpen ? "Start free" : "Sign up"}
           </Link>
           <button
@@ -76,7 +76,7 @@ export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
       </div>
 
       {open && (
-        <div className="border-t border-white/[0.06] px-5 pb-6 pt-2 md:hidden">
+        <div className="mb-stagger border-t border-white/[0.06] px-5 pb-6 pt-2 md:hidden">
           <nav className="flex flex-col">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-white/[0.06] py-4 text-[17px] text-white/85">

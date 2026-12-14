@@ -327,7 +327,7 @@ details > summary:focus-visible {
 
 /* ========== Chat FAQ bubbles ========== */
 @keyframes bubbleIn {
-  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
   to { opacity: 1; transform: none; }
 }
 
@@ -354,4 +354,62 @@ details > summary:focus-visible {
 .mb-fade { transition: opacity 450ms ease; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ========== Motion-first surfaces (design pass 2026-12-14) ==========
+   Reference: a "static UI is dead" post of stacked, springy cards. Taken as a language, not copied:
+   depth from layered shadows and a 1px top highlight, tinted status chips, a press that gives under the finger,
+   disclosures that grow open, and page content that settles in one card after another. */
+
+:root { interpolate-size: allow-keywords; }
+
+/* Spring-like curve for CSS-only motion (overshoots ~2%, then settles). */
+:root { --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* A card that sits on the page: hairline, top light, soft drop. */
+.surface {
+  background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.5), 0 16px 40px -20px rgba(0,0,0,0.9);
+}
+/* Interactive cards lift a little on hover and give on press. */
+.lift { transition: transform 380ms var(--ease-spring), box-shadow 380ms var(--ease-out), border-color 200ms ease; }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5), 0 24px 48px -20px rgba(0,0,0,0.95); }
+}
+.press { transition: transform 260ms var(--ease-spring), filter 200ms ease, background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+.press:active, .lift:active { transform: scale(0.97); transition-duration: 90ms; }
+
+/* Status chips: tinted background, matching text. */
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 9999px; padding: 0.125rem 0.55rem; font-size: 11.5px; font-weight: 500; line-height: 1.5; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.72); }
+.chip-up { background: rgba(62,243,162,0.12); color: #3ef3a2; }
+.chip-down { background: rgba(255,104,124,0.13); color: #ff8798; }
+.chip-level { background: rgba(66,217,232,0.12); color: #42d9e8; }
+.chip-wait { background: rgba(245,185,66,0.13); color: #f5b942; }
+
+/* Disclosures grow open instead of popping (Chromium 131+; other browsers keep the instant toggle). */
+details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition: block-size 420ms var(--ease-out), content-visibility 420ms allow-discrete;
+}
+details[open]::details-content { block-size: auto; }
+
+/* Page content settles in, one block after another (member app main column). Pure CSS, so server pages keep it. */
+@keyframes mbRise {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+:is(.mb-stagger, .mb-page > *) > * { animation: mbRise 560ms var(--ease-out) backwards; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(1) { animation-delay: 0ms; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(2) { animation-delay: 60ms; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(3) { animation-delay: 120ms; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(4) { animation-delay: 180ms; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(5) { animation-delay: 240ms; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(6) { animation-delay: 300ms; }
+:is(.mb-stagger, .mb-page > *) > *:nth-child(n+7) { animation-delay: 340ms; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.mb-stagger, .mb-page > *) > * { animation: none; }
+  details::details-content { transition: none; }
+  .lift:hover, .press:active, .lift:active { transform: none; }
 }

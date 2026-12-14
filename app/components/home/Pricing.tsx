@@ -9,6 +9,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { Offer } from "@/lib/billing/offer";
+import { AnimatePresence, motion } from "framer-motion";
+import { Item, Pill, SOFT, Stagger } from "../motion";
 
 const FALLBACK = { founding: 49, standard: 99, annual: 399 };
 
@@ -41,12 +43,12 @@ export function Pricing({ offer, askFree, askPro, agents }: { offer: Offer | nul
         <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-full bg-white/[0.06] p-1 text-[13.5px]">
           {[[false, "Monthly"], [true, "Annual"]].map(([v, l]) => (
             <button key={String(l)} role="radio" aria-checked={annual === v} onClick={() => setAnnual(v as boolean)}
-              className={`rounded-full px-4 py-1.5 font-medium transition-colors duration-200 ${annual === v ? "bg-white text-black" : "text-white/60 hover:text-white"}`}>{l as string}</button>
+              className={`press relative isolate rounded-full px-4 py-1.5 font-medium ${annual === v ? "text-black" : "text-white/60 hover:text-white"}`}>{annual === v && <Pill id="billing" />}{l as string}</button>
           ))}
         </div>
       </div>
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
+      <Stagger className="mt-8 grid gap-5 md:grid-cols-2" gap={0.1}>
         {freeOpen ? (
           <Plan name="Free" price="$0" per="for 30 days"
             note={`No card required. For the first 100 sign-ups${offer?.freeLeft != null ? `: ${offer.freeLeft} of 100 spots left` : ""}.`}
@@ -67,10 +69,10 @@ export function Pricing({ offer, askFree, askPro, agents }: { offer: Offer | nul
         <Plan highlight name="Pro"
           price={annual ? `$${p.annual}` : `$${monthly}`} per={annual ? "a year" : "a month"}
           note={proNote} cta={proCta} items={proItems} />
-      </div>
+      </Stagger>
 
       {freeOpen && (
-        <div className="mx-auto mt-6 max-w-3xl rounded-2xl bg-white/[0.03] p-5 text-[14px] leading-relaxed text-white/70">
+        <div className="surface mx-auto mt-6 max-w-3xl rounded-2xl p-5 text-[14px] leading-relaxed text-white/70">
           <span className="font-semibold text-white">What happens after day 30?</span> Live levels and setups lock. The public scorecard stays open.
           Nothing is charged, because there&apos;s no card on file. Upgrade to Pro whenever you like to unlock every market.
         </div>
@@ -83,11 +85,13 @@ function Plan({ name, price, per, note, items, cta, href = "/sign-up", highlight
   name: string; price: string; per: string; note: string; items: string[]; cta: string; href?: string; highlight?: boolean;
 }) {
   return (
-    <div className={`relative flex flex-col rounded-3xl border p-7 md:p-8 ${highlight ? "border-white/25 bg-white/[0.04]" : "border-white/[0.08] bg-white/[0.015]"}`}>
+    <Item className="flex"><div className={`surface lift relative flex w-full flex-col rounded-3xl p-7 md:p-8 ${highlight ? "!border-white/25" : ""}`}>
       {highlight && <div aria-hidden className="absolute inset-x-8 top-0 h-px bg-accent-gradient" />}
       <div className="text-[15px] font-medium text-white/70">{name}</div>
       <div className="mt-3 flex items-baseline gap-2">
-        <span className="fig text-[48px] font-bold">{price}</span>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span key={price} className="fig inline-block text-[48px] font-bold" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={SOFT}>{price}</motion.span>
+        </AnimatePresence>
         <span className="text-white/50">{per}</span>
       </div>
       <div className="mt-1 min-h-[40px] text-[13px] text-white/60">{note}</div>
@@ -96,9 +100,9 @@ function Plan({ name, price, per, note, items, cta, href = "/sign-up", highlight
           <li key={i} className="flex gap-3 text-[15px] text-white/75"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-green" />{i}</li>
         ))}
       </ul>
-      <Link href={href} className={`mt-8 block rounded-full px-5 py-3 text-center text-[15px] font-semibold transition ${highlight ? "bg-white text-black hover:bg-white/90" : "border border-white/15 text-white hover:bg-white/[0.05]"}`}>
+      <Link href={href} className={`press mt-8 block rounded-full px-5 py-3 text-center text-[15px] font-semibold ${highlight ? "bg-white text-black hover:bg-white/90" : "border border-white/15 text-white hover:bg-white/[0.05]"}`}>
         {cta}
       </Link>
-    </div>
+    </div></Item>
   );
 }

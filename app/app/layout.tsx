@@ -32,7 +32,7 @@ export default async function MemberLayout({ children }: { children: React.React
               )}
               {m?.isOwner && <Link href="/dashboard" className="text-[13px] text-white/50 hover:text-white">Desk</Link>}
               {m && m.tier !== "pro" && (
-                <Link href="/app/account#pro" className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-black hover:bg-white/90">Go Pro</Link>
+                <Link href="/app/account#pro" className="press rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-black hover:bg-white/90">Go Pro</Link>
               )}
               <UserButton />
             </div>

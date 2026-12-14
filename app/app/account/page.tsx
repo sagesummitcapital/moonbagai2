@@ -97,7 +97,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { ch
 
       <ConnectCard />
 
-      <Link href="/app/feedback" className="flex items-center justify-between rounded-3xl border border-white/[0.08] bg-white/[0.025] px-5 py-4 hover:bg-white/[0.04] md:px-6">
+      <Link href="/app/feedback" className="surface lift flex items-center justify-between rounded-3xl px-5 py-4 md:px-6">
         <span>
           <span className="block text-[15px] font-semibold">Send feedback</span>
           <span className="block text-[13px] text-white/50">Tell us what to build next. We email you when it&apos;s live.</span>

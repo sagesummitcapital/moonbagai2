@@ -33,7 +33,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: { s
           <textarea name="body" required minLength={3} maxLength={2000} rows={5}
             placeholder="What would make Moonbag better for you?"
             className="w-full rounded-2xl border border-white/12 bg-black px-4 py-3 focus:border-white/30 focus:outline-none text-[15px] text-white placeholder:text-white/30" />
-          <button className="w-full rounded-full bg-white px-6 py-3 font-semibold text-black hover:bg-white/90 sm:w-auto">Send</button>
+          <button className="press w-full rounded-full bg-white px-6 py-3 font-semibold text-black hover:bg-white/90 sm:w-auto">Send</button>
         </form>
       </Card>
 

@@ -6,7 +6,7 @@ import Link from "next/link";
  */
 export function Expired({ trial = true }: { trial?: boolean }) {
   return (
-    <section className="rounded-3xl border border-white/[0.08] bg-white/[0.025] px-6 py-10 text-center">
+    <section className="surface rounded-3xl px-6 py-10 text-center">
       <h1 className="text-[26px] font-bold tracking-[-0.03em]">{trial ? "Your 30 free days are over" : "Live levels and setups are on Pro"}</h1>
       <p className="mx-auto mt-2 max-w-sm text-[15px] text-white/55">
         {trial

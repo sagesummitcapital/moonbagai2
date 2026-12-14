@@ -39,9 +39,9 @@ export default async function TodayPage() {
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent-green/[0.07] blur-3xl" />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-[13px] font-medium text-white/70">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-green" /> BTC
+            <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent-green" /> BTC
           </div>
-          <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${b?.status && b.status !== "WAIT" ? "bg-accent-green/15 text-accent-green" : "bg-white/[0.06] text-white/60"}`}>{state}</span>
+          <span className={`chip text-[12px] ${b?.status && b.status !== "WAIT" ? "chip-up" : ""}`}>{state}</span>
         </div>
         <div className="mt-4 flex flex-wrap items-baseline gap-x-3">
           <span className="fig text-[42px] font-semibold leading-none">{fmt(b?.price)}</span>
@@ -70,7 +70,7 @@ export default async function TodayPage() {
       </Card>
 
       {/* Hypothetical $10k tracker, one line; the detail is on /app/tracker */}
-      <Link href="/app/tracker" className="block rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 transition-colors hover:bg-white/[0.04] md:p-6">
+      <Link href="/app/tracker" className="surface lift block rounded-3xl p-5 md:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-[13px] text-white/55">Your $10k A+ tracker <span className="text-white/35">· hypothetical</span></div>
@@ -81,7 +81,7 @@ export default async function TodayPage() {
               </span>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-white/40" />
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06]"><ArrowRight className="h-4 w-4 text-white/60" /></span>
         </div>
       </Link>
 

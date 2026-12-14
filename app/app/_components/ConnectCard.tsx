@@ -17,7 +17,7 @@ export async function ConnectCard() {
       <Card>
         <H>Connect your agent</H>
         <p className="text-[14px] text-white/60">Plug Grok, Claude or ChatGPT into Moonbag with a personal MCP link or API key, and get a signed webhook when a new setup goes live. Part of Pro.</p>
-        <Link href="/app/account#pro" className="mt-4 inline-block rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black hover:bg-white/90">Go Pro</Link>
+        <Link href="/app/account#pro" className="press mt-4 inline-block rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black hover:bg-white/90">Go Pro</Link>
       </Card>
     );
   }

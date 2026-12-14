@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowRight, Bot } from "lucide-react";
 import { fmt, rr } from "@/lib/moonbag/site";
 import { ReplayChart, type Mark } from "./ReplayChart";
+import { Pill, Swap } from "../motion";
 import { invalidation, mergedLevels, outcomeLine, priceAtPublish, sampleQA, timeUTC, type ReplayExample } from "./replay-data";
 
 const TABS = [
@@ -37,7 +38,7 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
     <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start">
       <div className="lg:sticky lg:top-24">
         <ReplayChart s={s} visible={s.candles.length} showLevels showPlan showOutcome={tab === "record" || (tab === "ask" && q === 2)}
-          highlight={highlight} levelPx={tab === "levels" ? undefined : levelPx} className="rounded-2xl bg-[#0C1010] p-2" />
+          highlight={highlight} levelPx={tab === "levels" ? undefined : levelPx} className="surface rounded-2xl p-2" />
         <p className="mt-2 text-[12px] text-white/45">
           {s.symbol} {s.direction}, published {timeUTC(s.created_at)} · historical, result hypothetical
         </p>
@@ -47,12 +48,13 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
         <div role="tablist" aria-label="Product tour" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
           {TABS.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={`shrink-0 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-200 ${tab === k ? "bg-white text-black" : "bg-white/[0.05] text-white/65 hover:text-white"}`}>
+              className={`press relative isolate shrink-0 rounded-full px-3.5 py-2 text-[13.5px] font-medium ${tab === k ? "text-black" : "bg-white/[0.05] text-white/65 hover:text-white"}`}>
+              {tab === k && <Pill id="tour-tab" />}
               {label}
             </button>
           ))}
         </div>
-        <div role="tabpanel" className="mt-5 min-h-[260px]">
+        <Swap k={tab} className="mt-5 min-h-[260px]"><div role="tabpanel">
           <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-white/40">{TABS.find((t) => t[0] === tab)![2]}</p>
 
           {tab === "levels" && (
@@ -74,7 +76,7 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
             <div className="mt-3">
               <dl className="grid grid-cols-3 gap-2 text-center">
                 {[["Entry", s.entry, "text-white"], ["Stop", s.stop, "text-[#FF687C]"], ["Target", s.tp1, "text-accent-green"]].map(([k, v, c]) => (
-                  <div key={String(k)} className="rounded-xl bg-white/[0.04] py-3"><dt className="text-[11.5px] text-white/45">{k}</dt><dd className={`fig mt-0.5 text-[16px] ${c}`}>{fmt(Number(v))}</dd></div>
+                  <div key={String(k)} className="surface rounded-2xl py-3"><dt className="text-[11.5px] text-white/45">{k}</dt><dd className={`fig mt-0.5 text-[16px] ${c}`}>{fmt(Number(v))}</dd></div>
                 ))}
               </dl>
               <p className="mt-4 text-[15px] leading-relaxed text-white/75">
@@ -89,12 +91,12 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
               <div className="flex flex-wrap gap-2">
                 {qa.map((x, i) => (
                   <button key={x.q} onClick={() => setQ(i)} aria-pressed={q === i}
-                    className={`rounded-full border px-3 py-1.5 text-left text-[13px] transition-colors duration-150 ${q === i ? "border-white/40 bg-white/[0.08] text-white" : "border-white/10 text-white/60 hover:text-white"}`}>
+                    className={`press rounded-full border px-3 py-1.5 text-left text-[13px] ${q === i ? "border-white/40 bg-white/[0.08] text-white" : "border-white/10 text-white/60 hover:text-white"}`}>
                     {x.q}
                   </button>
                 ))}
               </div>
-              <div className="mt-4 space-y-3">
+              <Swap k={q} className="mt-4 space-y-3">
                 <div className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-white px-4 py-2.5 text-[14px] text-black">{qa[q].q}</div>
                 <div className="flex gap-2.5">
                   <span className="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.07]"><Bot className="h-4 w-4 text-accent-green" /></span>
@@ -103,7 +105,7 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
                     <Link href="/track-record#recent" className="mt-2 block text-[12px] text-white/45 underline-offset-4 hover:text-white hover:underline">Source: the published setup and its scorecard entry</Link>
                   </div>
                 </div>
-              </div>
+              </Swap>
               <p className="mt-4 text-[12px] text-white/45">
                 Sample conversation, written from this setup&apos;s published data. Members ask live: Free gets {askFree} questions a day on BTC, Pro {askPro} across every market.
               </p>
@@ -114,8 +116,8 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[17px] font-semibold tracking-tight">{s.strategy}</span>
-                {s.lab?.validated && <span className="rounded-full border border-accent-green/40 px-2 text-[11px] text-accent-green">Validated</span>}
-                {s.lab && <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-white/70">{s.lab.status}</span>}
+                {s.lab?.validated && <span className="chip chip-up">Validated</span>}
+                {s.lab && <span className={`chip ${s.lab.status === "live" ? "chip-up" : s.lab.status === "testing" ? "chip-level" : s.lab.status === "standby" ? "chip-wait" : ""}`}>{s.lab.status}</span>}
               </div>
               {s.lab ? (
                 <p className="mt-3 text-[15px] leading-relaxed text-white/75">
@@ -139,7 +141,7 @@ export function SetupTour({ s, askFree, askPro }: { s: ReplayExample; askFree: n
               <Link href="/track-record#recent" className="mt-3 inline-flex items-center gap-1 text-[13.5px] font-medium text-white hover:text-accent-green">Open the scorecard <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           )}
-        </div>
+        </div></Swap>
       </div>
     </div>
   );
