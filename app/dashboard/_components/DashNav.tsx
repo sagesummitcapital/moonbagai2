@@ -33,6 +33,7 @@ export const NAV: Group[] = [
     items: [
       { href: "/dashboard/scorecard", label: "Scorecard" },
       { href: "/dashboard/prop", label: "Prop account" },
+      { href: "/dashboard/prop/sim", label: "Prop eval simulator" },
       { href: "/dashboard/journal", label: "Journal" },
       { href: "/dashboard/tracker", label: "Trade tracker" },
       { href: "/dashboard/performance", label: "Performance" },
@@ -46,6 +47,7 @@ export const NAV: Group[] = [
     items: [
       { href: "/dashboard/system", label: "System" },
       { href: "/dashboard/agents", label: "Agents" },
+      { href: "/dashboard/growth", label: "Growth" },
       // The leverage desk is his daily-income page: named plainly and kept with the live pages (2026-11-28 design pass).
       { href: "/dashboard/leverage", label: "Leverage desk" },
       // Archive (CR-78): older pages, reachable from System until Stavros retires them.
@@ -82,7 +84,8 @@ export function DashNav() {
   }, [path]);
 
   const sub = (i: Item) => {
-    const on = path?.startsWith(i.href);
+    // The most specific match wins, so /dashboard/prop/sim lights up the simulator and not also "Prop account".
+    const on = Boolean(path?.startsWith(i.href)) && !active.items.some((o) => o.href.length > i.href.length && o.href.startsWith(i.href) && path?.startsWith(o.href));
     return (
       <Link
         key={i.href}

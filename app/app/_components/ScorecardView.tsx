@@ -17,7 +17,9 @@ export function ScorecardView({ sc, stream }: { sc: MaskedScorecard; stream?: "s
     <div className="space-y-4">
       {streams.map((s) => (
         <Card key={s.stream}>
-          <H right={<Stamp at={sc.as_of} />}>{s.label}</H>
+          <H right={<Stamp at={sc.as_of} />}>
+            {s.label} <span className="ml-1 rounded-full bg-white/[0.07] px-2 py-0.5 align-middle text-[11px] font-normal text-white/65">Hypothetical</span>
+          </H>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[["Graded", n(s.total.graded), ""], ["Hit target", n(s.total.target), ""], ["Net", rr(s.total.net_r), tone(s.total.net_r)]].map(([k, v, c]) => (
               <div key={k} className="rounded-2xl bg-white/[0.04] px-2 py-4">
@@ -27,7 +29,8 @@ export function ScorecardView({ sc, stream }: { sc: MaskedScorecard; stream?: "s
             ))}
           </div>
           <p className="mt-3 text-[13px] text-white/50">
-            {n(s.total.stop)} stopped · {n(s.total.missed)} never filled · average {rr(s.total.avg_r)} a trade
+            {n(s.total.stop)} stopped{s.total.breakeven ? ` · ${s.total.breakeven} breakeven` : ""}{s.total.time_exit ? ` · ${s.total.time_exit} time exit` : ""} · average {rr(s.total.avg_r)} a setup.
+            Not trades, listed separately: {n(s.total.missed)} never filled because the target traded first{s.total.expired ? `, ${s.total.expired} expired before the entry` : ""}{s.total.open ? `, ${s.total.open} still open` : ""}
             {s.total.graded < 100 ? ". Small sample: read it as early evidence, not a promise." : "."}
           </p>
 

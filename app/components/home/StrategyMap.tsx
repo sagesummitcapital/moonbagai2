@@ -11,7 +11,7 @@ export type MapRow = {
   info: { description: string | null; market: string; timeframe: string | null; style: string; sides: string | null; hold: string | null; validated: boolean };
 };
 
-const ORDER = ["live", "testing", "retired"] as const;
+const ORDER = ["live", "standby", "testing", "retired"] as const;
 const R = 46; // spacing of the lattice, matches the logo's circle radius ratio
 
 // Flower-of-life lattice points, centre first, then ring 1 (6), then ring 2 (12).
@@ -33,6 +33,7 @@ function lattice(n: number): [number, number][] {
 const STYLE: Record<string, { fill: string; stroke: string; text: string; pill: string }> = {
   live: { fill: "#3EF3A2", stroke: "#3EF3A2", text: "text-accent-green", pill: "bg-accent-green/15 text-accent-green" },
   testing: { fill: "#0C1010", stroke: "#42D9E8", text: "text-[#42D9E8]", pill: "bg-[#42D9E8]/15 text-[#42D9E8]" },
+  standby: { fill: "#0C1010", stroke: "#F5B942", text: "text-[#F5B942]", pill: "bg-[#F5B942]/15 text-[#F5B942]" },
   retired: { fill: "#0C1010", stroke: "rgba(255,255,255,0.3)", text: "text-white/45", pill: "bg-white/[0.06] text-white/50" },
 };
 
@@ -101,7 +102,7 @@ export function StrategyMap({ rows, updated }: { rows: MapRow[]; updated: string
             <li key={i}>
               <button onClick={() => setSel(i)} aria-pressed={i === sel}
                 className={`rounded-full border px-2.5 py-1 text-[12px] transition-colors duration-150 ${i === sel ? "border-white/50 text-white" : "border-white/10 text-white/55 hover:text-white"}`}>
-                <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${row.status === "live" ? "bg-accent-green" : row.status === "testing" ? "bg-[#42D9E8]" : "bg-white/30"}`} />
+                <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${row.status === "live" ? "bg-accent-green" : row.status === "testing" ? "bg-[#42D9E8]" : row.status === "standby" ? "bg-[#F5B942]" : "bg-white/30"}`} />
                 {row.strategy}
               </button>
             </li>

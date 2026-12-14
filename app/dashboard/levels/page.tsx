@@ -5,6 +5,7 @@ import { Expander, PageHeader, Updated, whenShort } from "../_components/ui";
 import { fmtPx, getLevelsBoard, LEVEL_NAME, statusWord, type BoardRow, type Level } from "@/lib/moonbag/levelsBoard";
 import { biasWord, type Bias, type Outlook } from "@/lib/moonbag/outlook";
 import { requireOwner } from "@/lib/auth/owner";
+import WeeklyLevels from "./WeeklyLevels";
 
 export const dynamic = "force-dynamic";
 
@@ -378,6 +379,9 @@ export default async function LevelsPage() {
           </section>
         );
       })}
+
+      {/* Weekly levels (CR-148): the Sunday email is on hold, the numbers live here. */}
+      <WeeklyLevels />
 
       {rows.length > 0 && (
         <div className="space-y-2">

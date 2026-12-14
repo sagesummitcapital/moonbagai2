@@ -83,9 +83,26 @@ export const PRICE_IDS = {
 export type StripeSubscription = {
   id: string; customer: string; status: string; cancel_at_period_end: boolean;
   current_period_end?: number;
-  items: { data: { price: { id: string }; current_period_end?: number }[] };
+  items: { data: { price: { id: string; unit_amount?: number | null; recurring?: { interval?: string; interval_count?: number } | null }; quantity?: number; current_period_end?: number }[] };
   metadata: Record<string, string>;
 };
+
+/**
+ * What one subscription is worth per month in dollars (growth metrics, #1621): the price's amount turned into a
+ * monthly figure ($399/year → $33.25). Null when Stripe did not include the amount. Discounts are not subtracted.
+ */
+export function monthlyUsd(sub: Pick<StripeSubscription, "items">): number | null {
+  let total = 0, known = false;
+  for (const it of sub.items?.data ?? []) {
+    const amt = it.price?.unit_amount;
+    if (amt == null) continue;
+    const every = Math.max(1, it.price.recurring?.interval_count ?? 1);
+    const perMonth = { day: 30.4375, week: 4.348, month: 1, year: 1 / 12 }[it.price.recurring?.interval ?? "month"] ?? 1;
+    total += ((amt / 100) * (it.quantity ?? 1) * perMonth) / every;
+    known = true;
+  }
+  return known ? Math.round(total * 100) / 100 : null;
+}
 
 /** Subscription statuses that keep Pro on. past_due keeps access while Stripe retries the card. */
 export const PRO_STATUSES = new Set(["active", "trialing", "past_due"]);

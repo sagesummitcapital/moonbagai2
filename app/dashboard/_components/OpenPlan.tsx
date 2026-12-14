@@ -179,7 +179,7 @@ export function OpenPlanCard({ plan, record, isToday }: { plan: Plan | null; rec
           <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
             {plan.playbook.map((p) => (
               <div key={p.name} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5 text-[12px]">
-                <span className="text-white/85">{p.name}</span> {p.status && <Badge tone={p.status === "live" ? "green" : p.status === "paper" ? "cyan" : "gray"}>{p.status}</Badge>}
+                <span className="text-white/85">{p.name}</span> {p.status && <Badge tone={p.status === "live" ? "green" : p.status === "paper" ? "cyan" : p.status === "standby" ? "amber" : "gray"}>{p.status}</Badge>}
                 {p.record && <div className="text-white/50">{p.record}</div>}
               </div>
             ))}

@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  */
 const STAGE: Record<string, { label: string; tone: string }> = {
   live: { label: "Sent to you", tone: "green" }, paper: { label: "Tracked, not sent", tone: "amber" }, lab: { label: "Lab", tone: "gray" },
-  retired: { label: "Off", tone: "gray" },
+  standby: { label: "Standby — waits for its market", tone: "cyan" }, retired: { label: "Off", tone: "gray" },
 };
 
 const OUTCOME: Record<LedgerRow["status"], { label: string; tone: string }> = {

@@ -7,6 +7,8 @@
 //   expired - free window over: public scorecard and the upgrade offer only
 // The webhook (app/api/stripe/webhook) is the only writer of plan, status and the subscription fields.
 
+import { cache } from "react";
+import { cookies } from "next/headers";
 import { currentUser } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ownerEmails } from "@/lib/auth/owner";
@@ -36,6 +38,34 @@ export function tierOf(row: Pick<MemberRow, "plan" | "free_until">, isOwner = fa
   return now < new Date(row.free_until) ? "free" : "expired";
 }
 
+/** First-touch source from the mb_src cookie (app/components/SourceCapture.tsx), for a new members row. */
+function signupSource(): Record<string, string | null> {
+  try {
+    const raw = cookies().get("mb_src")?.value;
+    if (!raw) return {};
+    const v = JSON.parse(decodeURIComponent(raw)) as Record<string, unknown>;
+    const s = (x: unknown, max: number) => (typeof x === "string" && x.trim() ? x.trim().slice(0, max) : null);
+    return {
+      utm_source: s(v.s, 80)?.toLowerCase() ?? null,
+      utm_medium: s(v.m, 80)?.toLowerCase() ?? null,
+      utm_campaign: s(v.c, 80)?.toLowerCase() ?? null,
+      signup_referrer: s(v.r, 200),
+      signup_landing: s(v.l, 120),
+    };
+  } catch {
+    return {};
+  }
+}
+
+/** Records today's visit once per request (getMember can run in both the layout and the page). */
+const touchOnce = cache(async (memberId: string) => {
+  try {
+    await supabaseAdmin().rpc("mb_touch_member", { p_member: memberId });
+  } catch {
+    /* metrics only */
+  }
+});
+
 /** The signed-in member, or null when nobody is signed in. */
 export async function getMember(): Promise<Member | null> {
   const user = await currentUser();
@@ -59,7 +89,7 @@ export async function getMember(): Promise<Member | null> {
   if (!existing.data) {
     const free = Boolean(ownerHit) || (await grantsFreeTrial(user.id));
     const ins = await db.from("members").upsert(
-      { clerk_user_id: user.id, email, ...(free ? {} : { free_trial: false, free_until: new Date().toISOString() }) },
+      { clerk_user_id: user.id, email, ...signupSource(), ...(free ? {} : { free_trial: false, free_until: new Date().toISOString() }) },
       { onConflict: "clerk_user_id", ignoreDuplicates: true },
     );
     if (ins.error) throw new Error(`members insert: ${ins.error.message}`);
@@ -74,6 +104,8 @@ export async function getMember(): Promise<Member | null> {
   }
 
   const isOwner = Boolean(ownerHit);
+  // Growth metrics (#1621): one activity row per member per day (activation, weekly actives, cohorts). Never blocks the page.
+  if (!isOwner) await touchOnce(user.id);
   const tier = tierOf(row, isOwner);
   const freeDaysLeft = Math.max(0, Math.ceil((new Date(row.free_until).getTime() - Date.now()) / 86_400_000));
   return { ...row, tier, freeDaysLeft, isOwner };

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { BackgroundFX } from "./components/BackgroundFX";
+import SourceCapture from "./components/SourceCapture";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -73,6 +74,7 @@ export default function RootLayout({
       </head>
       <body className="relative min-h-screen text-white antialiased">
         <BackgroundFX />
+        <SourceCapture />
         {children}
       </body>
     </html>

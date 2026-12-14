@@ -36,7 +36,7 @@ export type SetupStatus = "working" | "filled" | "target" | "stop" | "breakeven"
 
 export type PubSetup = {
   id: string; stream: "signal" | "level"; symbol: string; group: Group; direction: "long" | "short";
-  grade: string; strategy: string; strategy_status: "live" | "testing" | "retired";
+  grade: string; strategy: string; strategy_status: "live" | "testing" | "standby" | "retired";
   entry: number; stop: number | null; tp1: number | null; tp2: number | null; plan_r: number | null;
   reasoning: string | null; bull_case: string | null; bear_case: string | null; invalid_if: string | null;
   status: SetupStatus; outcome_r: number | null;

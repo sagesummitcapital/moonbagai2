@@ -562,7 +562,7 @@ export default async function LeveragePage() {
             align={["l", "l", "l", "l", "r", "l", "r"]}
             rows={data.setups.map((s) => [
               <span key="n"><strong className="text-white">{s.name}</strong><br /><Id>{s.setup_id}</Id></span>,
-              <Badge key="s" tone={s.status === "live" ? "green" : s.status === "paper" ? "cyan" : s.status === "retired" ? "red" : "amber"} dot>{s.status}</Badge>,
+              <Badge key="s" tone={s.status === "live" ? "green" : s.status === "paper" ? "cyan" : s.status === "retired" ? "red" : s.status === "standby" ? "cyan" : "amber"} dot>{s.status}</Badge>,
               s.best_regime ?? "—",
               s.bt_trades != null ? <span key="bt" className="font-mono tabular-nums">{s.bt_trades} trades · {num(s.bt_win_rate, 0)}% wins <span className="text-white/45">· {s.bt_asset} {s.bt_timeframe}</span></span> : "—",
               <RMult key="b" v={s.bt_avg_r} />,

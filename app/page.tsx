@@ -102,6 +102,7 @@ export default async function HomePage() {
             <span className="flex items-center gap-2 font-medium text-white/85"><LiveDot /> The lab</span>
             <span><span className="fig text-accent-green">{count("live")}</span> live</span>
             <span><span className="fig text-[#42D9E8]">{count("testing")}</span> testing</span>
+            {count("standby") > 0 && <span><span className="fig text-[#F5B942]">{count("standby")}</span> on standby</span>}
             <span><span className="fig text-white/80">{count("retired")}</span> retired</span>
             <span className="text-white/45">updated {at(sc.as_of)}</span>
             <a href="#lab" className="inline-flex items-center gap-1 font-medium text-white hover:text-accent-green">Explore all {lab.length} <ArrowRight className="h-3.5 w-3.5" /></a>
@@ -353,7 +354,7 @@ function AgentDemo({ s }: { s: ReplayExample }) {
         <div className="rounded-2xl rounded-tl-md bg-white/[0.04] px-4 py-3 leading-relaxed text-white/75">
           <span className="text-[11.5px] text-white/40">Your assistant, using Moonbag</span>
           <p className="mt-1">
-            A {s.grade} {s.direction} on {s.symbol}: entry <span className="fig">{fmt(s.entry)}</span>, stop <span className="fig">{fmt(s.stop)}</span>, target <span className="fig">{fmt(s.tp1)}</span>
+            {/^[AEF]/.test(s.grade ?? "") ? "An" : "A"} {s.grade} {s.direction} on {s.symbol}: entry <span className="fig">{fmt(s.entry)}</span>, stop <span className="fig">{fmt(s.stop)}</span>, target <span className="fig">{fmt(s.tp1)}</span>
             {s.plan_r != null ? ` (${s.plan_r}R planned)` : ""}, from the {s.strategy} strategy. Status: {s.status === "target" ? `hit target, ${rr(s.outcome_r)}` : s.status === "stop" ? `stopped, ${rr(s.outcome_r)}` : "never filled"}.
           </p>
         </div>

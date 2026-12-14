@@ -8,6 +8,31 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-14 (later) — SETUPS NOTE EVERY 3 HOURS + REGIME GATE / STANDBY (CR-149). Stavros approved both.
+
+**Setups note cadence.** "FOR GROK — HOURLY SETUPS" still posts the full note the hour anything changes, and the 7 AM Phoenix recap. When nothing changed, a one-line heartbeat note now posts every 3 hours (was hourly). Every note carries "ORDER DESK: last run HH:MI UTC, ok|error …" and "PROP ENGINE: last run …". Liveness check: alert Stavros once if the newest HOURLY SETUPS note is **over 4 hours** old (was 2 hours), or if a note says "error".
+
+**New strategy status: standby.** A strategy that misses the live bar over 4 years but passes inside a named market regime. Standby = scanned and graded, never sent. Now on standby: Limit ladder (ladder_4h), Wide-stop 4H breakout (h30s3bo), d10s2bo, d20s3bo, d30s2bo, d55s2bo, donchian_1d. The app shows them as "Standby".
+
+**Regime gate.** Daily at 5:20 PM Phoenix the desk checks BTC's 30-day move. Regimes: BTC up >15%, down >15%, either way >15%, within ±15%. If a standby strategy has 29+ trades at +0.35R or better in the active regime (positive in 3 of 4 years), it goes live **for that side only**, and back to standby when the regime ends. You get "FOR GROK — REGIME GATE ON" / "REGIME GATE OFF" notes; tell Stavros in one line. Today only ladder_4h LONGS pass (BTC up >15%: 185 trades, +0.72R). BTC is down about 30% now, so nothing is gated on. Stavros's "15% either way" idea was tested: big down moves add almost no ladder longs (3 trades), so either-way is not enough by itself. Records per regime: table strategy_regimes. Sizing and prop rules unchanged.
+
+## UPDATE 2026-12-14 — GROWTH METRICS + PROP EVAL SIMULATOR. No change to the trade flow or any rule below.
+
+**`GET /api/moonbag/metrics?days=7`** (Claude or Grok key, read-only; journal #1621). Same numbers as the owner page /dashboard/growth. Owners are not counted. Anything not tracked yet is `null` — never fill it in. Fields:
+- `as_of`, `window_days` (1–365, default 7), `timezone` (America/Phoenix), `tracking_since` (2026-12-14: sources, daily activity and billing history start here)
+- `signups`: `total`, `today`, `last_7d`, `last_30d`, `in_window`, `daily[{day,n}]`, `weekly[{week_start,n}]`, `by_source[{source,total,in_window,paying,paying_pct}]`, `tagged_pct`
+- `plans`: `paying`, `founding_49`, `standard_99`, `annual_399`, `other_paid`, `free_active`, `free_expired`, `no_free_window`, `free_spots_left`, `founding_spots_left`, `paying_in_stripe`
+- `activation`: `event` ("finished onboarding within 72 hours of sign-up"), `eligible_total`, `activated_total`, `rate_pct`, `rate_pct_window`, `returned_72h_pct`
+- `conversion`: `converted_total`, `free_to_pro_pct`, `free_ended_to_pro_pct`, `median_days_to_convert`, `trial_to_paid_pct` (null: no Stripe trials)
+- `revenue`: `mrr`, `mrr_complete`, `arr`, `arpu`, `new_mrr`, `expansion_mrr`, `churned_mrr`, `net_new_mrr`, `new_paying`, `churn_count`, `churn_rate_pct`
+- `engagement`: `dau`, `wau`, `mau`, `wau_pct_of_members`, `cohorts[{week_start,size,active_pct_by_week[W0..W8]}]`, `weekly_levels_email{sent,opens,clicks}` (null until the email exists)
+- `definitions`: one line per metric saying how it is counted.
+Source = first touch. For the X push, tag links: `moonbag.ai/?utm_source=x&utm_campaign=moonbagai` and `...&utm_campaign=sagesummitcap`, so the two accounts show separately.
+
+**Prop eval simulator** (CR-147, #1604): owner page /dashboard/prop/sim (Scorecard → Prop eval simulator). Monte Carlo over Moonbag's own R (4-year re-test, forward-graded live signals, his real prop trades) through the Breakout rules: 30/60-day pass odds, blow-up odds, median days to pass, a 0.25–2% risk sweep, EV per attempt and fees per pass. Research only: it never changes prop rules, sizing or orders, and any size it suggests is Stavros's call. Pools under 20 trades show "too few trades".
+
+**Weekly levels** (CR-148, #1609): the Sunday email is on hold. The six levels for BTC/ETH/SOL (proposed mapping, not confirmed) are on the owner Levels page.
+
 ## UPDATE 2026-12-13 (later) — NEW PRICING. Overrides the "Free offer" and "Pro" lines in the website section below. No change to the trade flow.
 
 Stavros: "i only want it first 100 users to get freemium, from there I want to bump to paid only $49 until first 100 paid, then $99". CR: docs/launch/CR_PRICING_1213.md.
