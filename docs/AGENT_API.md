@@ -8,6 +8,40 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-15 (afternoon) — ALL POSITIVE STRATEGIES, ONLY THE BEST; FEWER MESSAGES (Stavros: "yes to 1-3. For 4, I want all positive strategies scanning at all times, but rank the setups and only send me the best")
+- **Scratch is not a loss (CR-155).** mb_is_loss(pnl, risk): only a close at -0.25R or worse (risk unknown: $60) counts toward 2 losses / cool-off / size step-down (mb_prop_plan_state, mb_aplus_locks, lib/moonbag/prop.ts getPropToday).
+- **Correlation cap (CR-156).** At most 2 of his orders (active or filled) on the same side from the same 4H candle (bar_ts); a 3rd is over his limit.
+- **All positive strategies (CR-163, his version).** mb_strategy_eligible(key, side) = live (side gate) OR mb_strategy_positive (180d forward: 15+ graded, avg > 0, cum > 0, both halves > 0). The desk and mb_aplus use it; mb_aplus also accepts a forward record of 0.35R+ over 29+ in place of the tested record. 12/15: adds ladder_4h, h30s3bo and monday_dev shorts.
+- **Only the best.** Sent once price is within 3% of the limit; loop ordered by rating; over his limits a setup is sent only if it outranks a resting order (BETTER ...); everything else stays quiet and is re-checked every 5 minutes.
+- **FILLED only when placed (CR-158).** Unconfirmed: "LIMIT TRADED, NOT CONFIRMED PLACED <id>"; NOT PLACED frees it.
+- **Fewer messages (CR-161).** Trigger trg_journal_quiet relabels PROP TRADE, SAME TRADE, INVALIDATION CHECK, PROP ENGINE DAILY, FILTER UPDATE, PAPER FORWARD TEST and HOURLY SETUPS (except the 7 AM Phoenix run) as "LOG ONLY (do not relay to Stavros) — ...". Doorbell also rings for OVER YOUR LIMIT, SWAP, WITHDRAWN, LIMIT TRADED.
+- **Refining.** The daily R review (6 AM) grades sent vs held-back setups and R by rating bucket. Grok review answered item by item in #1759; Stavros decision relayed in #1782.
+
+## UPDATE 2026-12-15 (later) — EVERY A+ SETUP, RATED AND RANKED; FAIRER PAPER RECORD (Stavros: "send me all a+ setups, but give them a rating and a way to rank them, then if better ones come in, i want to know")
+
+- **Every A+ setup now reaches him.** Within his limits it is a `PLACE LIMIT` as before. Beyond them (3 orders already working, or his day plan locked: 3 trades a day, 2 losses, $240 day stop) it comes as **`FOR GROK — A+ SETUP (OVER YOUR LIMIT) <id>`** with the same levels and size, plus the reason it is over. That one is his call. Relay it as information. If he places it anyway, post `PLACED <id>` and the desk tracks it like any order (FILLED / CANCEL NOW / RESULT). His limits are unchanged; only what he gets to see changed.
+- **RATING n/100 and rank** are on every PLACE LIMIT and A+ SETUP note:
+  - edge, 0–60 points: the strategy's forward record blended with its tested average;
+  - independent agreement, 0–20 points: other strategy families calling the same coin and side (breakout variants count as one family);
+  - distance, 0–20 points: how close price is to the limit.
+  - "Rank k of m in play" compares it against his working orders and the A+ setups still on offer.
+- **CR-152 (#1747, avg R and cumulative R together):**
+  - Every PLACE LIMIT and A+ SETUP note prints `live record: N trades · avg xR · cumulative yR`.
+  - The edge part of the rating pulls a small sample toward the tested average (a 30-trade prior). A high average over a few trades therefore cannot outrank a solid record over many trades.
+  - His slots go to the highest-rated setups first.
+- **Better ones:** there are no more automatic swaps. When a new setup outranks one of his resting orders, the note says "BETTER than his resting <id> …" and he decides whether to cancel that one and place this one.
+- **Paper record is fairer.** A live signal's fill now counts only from the 15m bar its alert went out in. Before, it counted from the bar right after the 4H close, about 15 minutes before the alert existed. All 883 live signals since 11/22 were regraded, and the old values are kept in `prop_signals_regrade_1215`. Results:
+  - h30s2bo: 41 graded at +0.30R became 26 graded at +0.71R.
+  - h60s2bo: +0.15R became +0.27R.
+  - ZEC 12/14 is now "ran away" (never fillable), not a win.
+
+## UPDATE 2026-12-15 — HAND CLOSES FREE THE SLOT; YOU LOG FILLS AND CLOSES (journal #1743)
+
+- **Hand close:** when he closes a prop trade by hand, post the setup id followed by "closed" (e.g. `PS-261215-0000-SOL-H30S2BS SOL SHORT … closed 55.06`). The order desk then marks the order closed and frees the slot on its next run (every 5 min). Before this, a hand-closed trade kept holding a slot until price hit its stop or target.
+- **Relay confirmations** can name the setup id (`RELAYED PS-…`) or the note number (`RELAYED 1649`); both count.
+- **Logging is yours:** POST /trades at the fill and PATCH it closed (exit_price, realized_pnl, fees, closed_at) when he closes. Claude only repairs gaps. Without the /trades row his Trade tracker and record miss the trade.
+- **"Filled" in the PROP ENGINE daily report is the paper record**, which today counts a fill from the 15m bar right after the 4H close (before the alert goes out). It is not proof he was filled; his own fills are only what he reports.
+
 ## UPDATE 2026-12-14 (evening, 2) — STAVROS'S OWN TRADES IN THE SAME FLOW (Stavros: "i want a tracker for trades i actually take, which i will send to grok as i have been" / "i want both")
 
 The owner Trade tracker (moonbag.ai/dashboard/tracker, Leverage tab) now opens with his own BloFin + prop (Breakout) trades as **Setup → Active / Invalidated → Closed**, built only from what you log. Keep logging exactly as before. Each step moves the trade along:

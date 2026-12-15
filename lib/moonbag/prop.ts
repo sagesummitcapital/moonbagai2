@@ -109,16 +109,17 @@ export type PropToday = { account_id: string; trades_today: number; losses_today
   room_today_usd: number; room_floor_usd: number; room_today_r_1pct: number | null; room_today_r_05pct: number | null; room_floor_r_1pct: number | null; room_floor_r_05pct: number | null };
 
 export async function getPropToday(a: PropStatus): Promise<PropToday> {
-  const r = await supabaseAdmin().from("trades").select("status, opened_at, closed_at, realized_pnl")
+  const r = await supabaseAdmin().from("trades").select("status, opened_at, closed_at, realized_pnl, risk_dollars")
     .eq("venue", "breakout").eq("prop_account_id", a.account_id).or(`opened_at.gte.${new Date(a.day_start).toISOString()},closed_at.gte.${new Date(a.day_start).toISOString()}`);
-  const rows = (r.data ?? []) as { status: string; opened_at: string | null; closed_at: string | null; realized_pnl: number | null }[];
+  const rows = (r.data ?? []) as { status: string; opened_at: string | null; closed_at: string | null; realized_pnl: number | null; risk_dollars: number | null }[];
   const start = new Date(a.day_start).getTime();
   const closedToday = rows.filter((t) => t.closed_at && new Date(t.closed_at).getTime() >= start);
   const rr = (room: number, risk: number) => (risk > 0 ? Math.round((room / risk) * 100) / 100 : null);
   return {
     account_id: a.account_id,
     trades_today: rows.filter((t) => t.opened_at && new Date(t.opened_at).getTime() >= start).length,
-    losses_today: closedToday.filter((t) => n(t.realized_pnl) < 0).length,
+    // Stavros 12/15 (CR-155): a scratch is not a loss — only -0.25R or worse counts (risk unknown: $60).
+    losses_today: closedToday.filter((t) => n(t.realized_pnl) <= -0.25 * (n(t.risk_dollars) || 60)).length,
     pnl_today: n(a.day_pnl),
     room_today_usd: n(a.room_today), room_floor_usd: n(a.room_to_floor),
     room_today_r_1pct: rr(n(a.room_today), n(a.risk_high_usd)), room_today_r_05pct: rr(n(a.room_today), n(a.risk_low_usd)),
