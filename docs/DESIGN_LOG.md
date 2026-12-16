@@ -284,3 +284,17 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Checked: `tsc --noEmit` clean. Local dev server has no .env, so the homepage ran without live data (hero, lab steps, pricing toggle, FAQ and phone layout checked in the browser); the replay, tour, results cards and the signed-in app need data/Clerk and were checked from code only.
 - Not done (ideas from the reference that need a decision): a record grid on the homepage (one square per graded setup, filling in like the contribution grid: mint target, coral stop, grey other), cards that morph open into a full setup view, count-up on headline figures.
 - Stavros's reaction: (pending)
+
+## 2026-12-16 (design pass) — Performance + Desk journal: the 3-second read
+- Performance: Realized P&L is the one hero number (green rail up, rose down) with Win rate, Average R per trade, Forecast accuracy and Execution accuracy as instrument cells beside it (2×2 on a phone). Replaces five equal cards. Meters 3px to match Scorecard.
+- Performance clocks in the hero footer, always visible: "last close" (moved from the header, same value and freshness colour), "forecast score computed", "page read". Header copy shortened; R defined once; score cells say what they measure.
+- Performance closed trades fit a phone: under 768px each trade is a stacked row (coin, direction, venue, P&L; Entry / Exit / R / Execution as ticket fields; closed time and trade ID underneath). Every column kept; the 9-column table is unchanged from tablet up.
+- Venue names read "BloFin / Robinhood / Coinbase" in both tables; venue P&L is signed; a missing or zero P&L is grey instead of green.
+- Journal scorecard retitled "Whose version won", in the desk's hairline instrument cells, rule rewritten in plain English. Same numbers.
+- Journal entry prices are ticket fields: Entry / Stop / TP1 / TP2 on hairline rails (stop rose, targets green, "at market" under Entry, missing TP2 "—"), 2×2 on a phone, instead of a run-on sentence.
+- Journal threads read in two lines: #id, coin, ▲ LONG / ▼ SHORT, time; then "Decision …" plus one green/rose chip per version with its result and R ("no_fill" → "no fill"). Entries split by hairlines, not boxes in boxes. Each entry's "written" time and "price then" sit on its first line in brighter mono. Header gains a "newest entry · time (age)" clock.
+- Files: app/dashboard/performance/page.tsx, app/dashboard/journal/page.tsx
+- Held back (needs Stavros's OK or a data change): decision label cuts at the first "." (so "80,150.5" splits mid-price) — needs a real decision field; showing the loaded-but-unshown rr1 on journal tickets; a "leading" tag in Whose version won; freshness colour on the journal clock (no cadence defined); win-rate colour break-even at 50% vs real break-even from avg win/loss; "—" instead of $0.00/empty meters when data fails to load; By venue shows figures twice (bars + table); trades at unlisted venues count in totals but not under By venue; closed-trade rows don't link to a trade page (no route).
+- Next untouched surfaces: P&L calendar (_components/PnlCalendar.tsx), History.
+- Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm unreachable, so the typecheck used global tsc 7 without packages: no new real errors (only extra JSX/key-prop noise in the two files). ~228 changed lines. Built on Fable.
+- Stavros's reaction: (pending)
