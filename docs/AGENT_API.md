@@ -8,6 +8,27 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-16 (evening) — 2-SHOT EVAL MODE FOR THE NEXT BREAKOUT EVAL (CR-168; founder via Grok #1905/#1906, shot 1 = 2.7% locked)
+
+Built and live BEFORE he buys. BRK-PRO-10K-2 is unchanged.
+
+**Second eval while 10K-2 is open:** Stavros 12/16 10:09 AM: "i can buy another eval it doesnt count against rules. its just a whole new eval". His call. The seed does not block, and the desk serves the NEWEST live account (the new eval once seeded). Only orders of closed accounts are cleared. (Breakout help article for reference: https://intercom.help/breakoutprop/en/articles/10340724)
+
+**Sizing (`mb_two_shot_size`, used through `mb_prop_pass_size` when `prop_pass_rules.mode = 'two_shot'`):**
+- Shot 1 = 2.7% of the starting balance ($270 on a 10K).
+- After a loss, shot 2 = 2.0% ($200), and only after the next daily reset (00:30 UTC = 5:30 PM Phoenix).
+- After a win, shot 2 = the size that finishes the target at the setup's R (to_target ÷ (RR × 0.97)), never above shot 1.
+- Every shot is capped per setup: stop + 0.08% round-trip fees + 0.10% stop slippage must stay $10 inside min(firm daily room, floor room). Cap = (room − 10) ÷ (1 + (0.0008 + 0.001) × entry ÷ stop distance). A tight stop means a smaller size; the cap is printed.
+- Examples on a fresh 10K (room $300): a 3% stop sizes $270 (worst case $279); a 0.8% stop is capped at $236 (worst case $263).
+
+**Desk in a two_shot account:** one trade at a time (nothing else is sent while one is working), best EV only (CR-166 ranking, CR-167 +0.20R floor), no swap offers, hold to 2R. PLACE LIMIT prints "2-SHOT EVAL SHOT n", the cap notes, and stop + fees + slippage against the firm room.
+
+**Ready-to-run checklist:**
+1. Buy the eval; note the account id, program name, order ref, fee.
+2. Claude runs `select mb_seed_two_shot('<id>', '<program>', '<order ref>', <fee>)` (defaults: 10K start, 10% target, 3% daily, 6% static).
+3. Post a balance/equity snapshot so the plan state is not STALE.
+4. The desk picks it up on its next 5-minute run.
+
 ## UPDATE 2026-12-16 (later) — NO COUNT, NO CLOCK: A RISK BUDGET (CR-167; Stavros: "use best judgement on what trades get to me. also no time limit or trade number limit, use better calculation")
 - **Count limits removed:** no 3-at-once or 3-a-day caps. prop_plan_rules.max_trades_day = 99 for BRK-PRO-10K-2, and mb_aplus_locks only keeps "2 losses".
 - **Risk budget instead.** A new order goes out only if the worst case (every working order plus this one stops out) fits his room today: the tightest of the $240 day-stop room, the firm daily room minus $100, and the floor room. Otherwise it goes to the CR-166 swap rule.
