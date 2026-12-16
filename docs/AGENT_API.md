@@ -8,6 +8,34 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-16 (later) — NO COUNT, NO CLOCK: A RISK BUDGET (CR-167; Stavros: "use best judgement on what trades get to me. also no time limit or trade number limit, use better calculation")
+- **Count limits removed:** no 3-at-once or 3-a-day caps. prop_plan_rules.max_trades_day = 99 for BRK-PRO-10K-2, and mb_aplus_locks only keeps "2 losses".
+- **Risk budget instead.** A new order goes out only if the worst case (every working order plus this one stops out) fits his room today: the tightest of the $240 day-stop room, the firm daily room minus $100, and the floor room. Otherwise it goes to the CR-166 swap rule.
+- **EV floor:** a setup needs +0.20R or more expected value to be sent at all.
+- **No time-of-day blocks.** Learned "session" rules are off and ignored. Other learned blocks (side, trend, flow, coin) need 50+ paper trades.
+- **Kept, because they are risk rules and not counts or clock:**
+  - $60 max risk;
+  - 2 real losses end the day;
+  - $240 day stop;
+  - 30-minute cool-off after a loss;
+  - firm daily limit and floor;
+  - 2 same-side orders per 4H candle.
+
+## UPDATE 2026-12-16 — OVER LIMIT IS A CALCULATED SWAP (CR-166); LIMIT TOUCHED ≠ FILLED (Stavros via Grok #1868: "I want to be calculated. Not just a number of trades.")
+- **EV per setup** = fill chance × shrunk edge (mb_setup_ev). Fill chance from our own history by family (ladder = 5-day limits, other = 4-hour limits) and whole-% distance: table prop_fill_curve, refreshed by cron mb_fill_curve_refresh (00:35 UTC). The desk orders setups by EV, then rating.
+- **Over his limits** a setup is sent only as `FOR GROK — SWAP CANDIDATE (OVER YOUR LIMIT)` against his weakest RESTING order (filled trades are never targets), if all of these hold:
+  - EV gain is +0.15R or more, and the rating is at least 15 higher;
+  - the same-side book doesn't grow past 2;
+  - worst-case open risk after the swap fits his room today;
+  - it is the only one in this 4H window (best EV).
+
+  Otherwise nothing is sent. Offers he doesn't take lapse after 4 hours (status `lapsed`) and can be judged again.
+- **PLACE LIMIT** also prints EV and worst-case open risk vs room, and is held if that risk would not fit.
+- **Feed touch of a placed limit** → `LIMIT TOUCHED — CHECK YOUR FILL <id>`; he answers `FILL CONFIRMED <id>` or `NOT FILLED <id>` (back to resting, touch re-measured from then).
+- `<id> … limit CANCELLED` frees the slot like `ORDER CANCELLED <id>`. mb_px keeps 4 significant digits for prices under 1.
+- **Replay of 12/15–16:** of 11 OVER-LIMIT notes the rule surfaces 1 (AVAX, +0.36R EV over LINK). Details in #1880.
+- File: supabase/migrations/20261216140000_desk_calculated_over_limit.sql. It holds the whole mb_limit_desk as a plain create-or-replace, matching live.
+
 ## UPDATE 2026-12-15 (afternoon) — ALL POSITIVE STRATEGIES, ONLY THE BEST; FEWER MESSAGES (Stavros: "yes to 1-3. For 4, I want all positive strategies scanning at all times, but rank the setups and only send me the best")
 - **Scratch is not a loss (CR-155).** mb_is_loss(pnl, risk): only a close at -0.25R or worse (risk unknown: $60) counts toward 2 losses / cool-off / size step-down (mb_prop_plan_state, mb_aplus_locks, lib/moonbag/prop.ts getPropToday).
 - **Correlation cap (CR-156).** At most 2 of his orders (active or filled) on the same side from the same 4H candle (bar_ts); a 3rd is over his limit.

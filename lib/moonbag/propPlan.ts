@@ -5,6 +5,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  * Rules (prop_plan_rules): risk = min($100, room to the floor / 5, room to the -$150 day stop, firm daily room - $100), rounded down to $5,
  * never bigger after a loss, half on red-folder days · max 2 new trades a day · 2 losses = done until 5:30 PM Phoenix · day stop -$150 ·
  * no entries 6 PM–5 AM Phoenix · 30 min after a loss · BTC/ETH/SOL same side = one position · firm leverage cap · stop ≥ 0.1% · no opposite BloFin position.
+ * CR-167 (Stavros 2026-12-16): on BRK-PRO-10K-2 there is no trade-count or time-of-day limit any more (max_trades_day 99, night hours off);
+ * the order desk budgets worst-case risk against his room today instead. Losses, day stop, risk cap, cool-off and firm limits still apply.
  * The database does the math (mb_prop_plan_state / mb_prop_check) so the page, Grok and any other caller see the same answer.
  */
 export type PlanState = {
