@@ -16,7 +16,7 @@ Chat history is never the source of truth. These records are (spec §15, §25).
 - **Payouts:** a "PAYOUT READY" note comes after each win once he is flat and his share is $50 or more. This replaces "withdraw only above start +5%".
   - He requested it: `POST /prop {action:"payout", account_id, gross, requested_at?, note?}`. Gross is what leaves the balance. Log it before posting the new balance.
   - It arrived: `POST /prop {action:"payout_paid", account_id, payout_id}`.
-- **Scoreboard:** `roi` in GET /prop (fees, payouts received, on the way, net, still to cover); `roi.text` is ready to relay.
+- **Scoreboard:** `roi` in GET /prop (fees, payouts received, on the way, net, still to cover); `roi.text` is ready to relay. It counts from the Dec 3 $10K eval ($85); earlier evals are left out at Stavros's request.
 - The desk serves one account at a time: the newest live one.
 
 ## UPDATE 2026-12-16 (evening) — 2-SHOT EVAL MODE FOR THE NEXT BREAKOUT EVAL (CR-168; founder via Grok #1905/#1906, shot 1 = 2.7% locked)

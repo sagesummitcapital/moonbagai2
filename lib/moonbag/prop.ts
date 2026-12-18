@@ -16,7 +16,7 @@ export type PropStatus = {
   trades: number; open_trades: number; open_risk_usd: number | null; days_traded: number; win_pct: number | null; total_r: number | null; avg_r: number | null;
   notes: string | null;
 };
-/** Fees paid against payouts received, every Breakout account (CR-169). Comes from mb_prop_roi(), the same numbers Grok reads. */
+/** Fees paid against payouts received, Breakout accounts opened since Dec 3 2026 (CR-169). Comes from mb_prop_roi(), the same numbers Grok reads. */
 export type PropRoi = { fees: number; evals: number; failed: number; passed: number; running: number; funded: number; payouts: number; paid: number; pending: number; net: number; to_cover: number; roi_pct: number | null; text: string };
 export type PropPayout = { id: number; account_id: string; requested_at: string; gross: number; net: number; paid_at: string | null };
 export type PropDay = { account_id: string; day_utc: string; trades: number; day_pnl: number; day_pct: number | null; daily_limit_usd: number };

@@ -385,16 +385,16 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
   );
 }
 
-/** Fees against payouts, across every eval (CR-169). The one number that says whether the plan is working. */
+/** Fees against payouts since the Dec 3 $10K eval (CR-169). The one number that says whether the plan is working. */
 function Scoreboard({ r, payouts }: { r: PropRoi; payouts: PropPayout[] }) {
   return (
-    <Card title="ROI scoreboard" sub="Every eval fee against every payout received." right={<Mono>{r.evals} evals · {r.failed} failed · {r.passed} passed · {r.running} running</Mono>}>
+    <Card title="ROI scoreboard" sub="Eval fees against payouts received, counted from the Dec 3 $10K eval." right={<Mono>{r.evals} evals · {r.failed} failed · {r.passed} passed · {r.running} running</Mono>}>
       <div className="overflow-hidden">
         <div className="-ml-px -mt-px grid grid-cols-2 lg:grid-cols-4">
           <Gauge k="Net" v={<Money v={r.net} />} sub={r.roi_pct != null ? `ROI ${r.roi_pct}%` : undefined} />
           <Gauge k="Fees paid" v={money(r.fees)} />
           <Gauge k="Payouts received" v={money(r.paid)} sub={r.pending > 0 ? `${money(r.pending)} on the way` : undefined} />
-          <Gauge k="Still to cover" v={money(r.to_cover)} sub={r.to_cover > 0 ? "payouts needed to cover every eval" : "every eval is covered"} />
+          <Gauge k="Still to cover" v={money(r.to_cover)} sub={r.to_cover > 0 ? "payouts needed to cover every eval counted" : "every eval is covered"} />
         </div>
       </div>
       {payouts.length > 0 && (
