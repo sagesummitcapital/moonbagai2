@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Empty, Expander, Fold, KV, LongText, Mono, Money, Note, PageHeader, RMult, Section, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Updated, biasGlyph, biasTone, money, whenShort, type Tone } from "../_components/ui";
 import { getPlanState, PRE_TRADE_CHECKLIST, type PlanState } from "@/lib/moonbag/propPlan";
-import { getPropData, getPropCaps, capsLine, lossesToLimit, edgeLines, GROK_PROP_PLAYBOOK, type PropCaps, type DeskEdge, type PropStatus, type PropTrade, type PropDay } from "@/lib/moonbag/prop";
+import { getPropData, getPropCaps, capsLine, lossesToLimit, edgeLines, GROK_PROP_PLAYBOOK, type PropCaps, type DeskEdge, type PropStatus, type PropTrade, type PropDay, type PropRoi, type PropPayout } from "@/lib/moonbag/prop";
 import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +48,7 @@ function Gauge({ k, v, unit, cls = "text-white", meter, sub }: { k: ReactNode; v
 const roomTone = (room: number, limit: number): Tone => (room <= 0 ? "red" : room / limit <= 0.34 ? "red" : room / limit <= 0.6 ? "amber" : "green");
 
 const STEPS = [
-  { key: "evaluation", label: "Evaluation", sub: "Hit +12% without breaking a rule" },
+  { key: "evaluation", label: "Evaluation", sub: "Hit the target without breaking a rule" },
   { key: "passed", label: "Passed", sub: "Firm review, funded account issued" },
   { key: "funded", label: "Funded", sub: "Same rules, 80% of profit paid out" },
 ];
@@ -144,6 +144,9 @@ function Cockpit({ a, p, gain, targetGain, ddLimit, dailyTone, ddTone, resetPhx 
             meter={<Meter value={n(a.room_to_floor)} max={ddLimit} tone={ddTone} />}
             sub={<>static floor {money(a.dd_floor)} · never moves</>}
           />
+          {a.to_target == null ? (
+            <Gauge k="Your payout" v={money((Math.max(0, gain) * n(a.profit_split_pct)) / 100)} sub={<>{pct(n(a.profit_split_pct), 0)} of {money(Math.max(0, gain))} profit · request it after each win</>} />
+          ) : (
           <Gauge
             k="To pass"
             v={money(a.to_target)}
@@ -151,6 +154,7 @@ function Cockpit({ a, p, gain, targetGain, ddLimit, dailyTone, ddTone, resetPhx 
             meter={<Meter value={Math.max(0, gain)} max={targetGain} tone="green" />}
             sub={<>{pct(n(a.target_progress_pct), 0)} of +{money(targetGain)} · pass at {money(a.target_balance)}</>}
           />
+          )}
           <Gauge
             k="Balance"
             v={money(a.balance)}
@@ -174,7 +178,7 @@ function Cockpit({ a, p, gain, targetGain, ddLimit, dailyTone, ddTone, resetPhx 
           </div>
           <div className="space-y-2 border-t border-white/[0.06] px-4 py-3.5 md:px-5">
             <p className="text-[12px] leading-snug text-white/50">
-              Take profit at 2R · alert at +1R · 2 trades a day · 2 losses = done · day stop −${p.rules.day_stop} · no entries 6 PM–5 AM · resets 5:30 PM Phoenix.
+              One trade at a time, held to 2R · {a.stage === "funded" ? "2% of start per trade · payout after each win" : "2.7% of start, 2.0% after a loss"} · after a loss the next trade waits for the reset · resets 5:30 PM Phoenix.
             </p>
             <Expander open={open} summary={<><span className="font-semibold text-white/85">Before you click — your 11 checks</span> <span className="text-white/40">(reminders, never a block)</span></>}>
               <ol className="grid gap-x-6 gap-y-1 text-[12.5px] leading-snug text-white/75 sm:grid-cols-2">
@@ -235,7 +239,7 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
   const myDays = days.filter((d) => d.account_id === a.account_id);
   const risk1 = n(a.risk_high_usd);
   const risk05 = n(a.risk_low_usd);
-  const winsToPass = (r: number) => (r > 0 ? Math.ceil(n(a.to_target) / r) : null);
+  const winsToPass = (r: number) => (r > 0 && a.to_target != null ? Math.ceil(n(a.to_target) / r) : null);
   const breached = a.stage === "breached";
 
   return (
@@ -317,7 +321,7 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
       <div className="grid items-start gap-3 lg:grid-cols-2">
         <Fold title="Firm rules" sub="Hard limits. Breaking any one fails the account.">
           <KV rows={[
-            ["Profit target", `+${pct((targetGain / n(a.starting_balance)) * 100, 0)} → ${money(a.target_balance)}`],
+            ["Profit target", a.target_balance == null ? "none: request a payout after each win" : `+${pct((targetGain / n(a.starting_balance)) * 100, 0)} → ${money(a.target_balance)}`],
             ["Max daily loss", `${money(a.daily_limit_usd)} (3% of the balance at reset, on equity)`],
             ["Daily reset", "00:30 UTC · 5:30 PM Phoenix"],
             ["Max drawdown", `5% static → floor ${money(a.dd_floor)}`],
@@ -368,7 +372,7 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
         </ul>
       </Fold>
       {a.stage === "funded" || a.stage === "passed" ? (
-        <Card title="Payout estimate" sub={`${n(a.profit_split_pct)}% of profit above the starting balance.`}>
+        <Card title="Payout estimate" sub={`${n(a.profit_split_pct)}% of profit above the starting balance. Request it after each winning trade, with no open positions.`}>
           <KV rows={[
             ["Profit now", money(Math.max(0, gain))],
             [`Your ${n(a.profit_split_pct)}%`, money((Math.max(0, gain) * n(a.profit_split_pct)) / 100)],
@@ -381,6 +385,26 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
   );
 }
 
+/** Fees against payouts, across every eval (CR-169). The one number that says whether the plan is working. */
+function Scoreboard({ r, payouts }: { r: PropRoi; payouts: PropPayout[] }) {
+  return (
+    <Card title="ROI scoreboard" sub="Every eval fee against every payout received." right={<Mono>{r.evals} evals · {r.failed} failed · {r.passed} passed · {r.running} running</Mono>}>
+      <div className="overflow-hidden">
+        <div className="-ml-px -mt-px grid grid-cols-2 lg:grid-cols-4">
+          <Gauge k="Net" v={<Money v={r.net} />} sub={r.roi_pct != null ? `ROI ${r.roi_pct}%` : undefined} />
+          <Gauge k="Fees paid" v={money(r.fees)} />
+          <Gauge k="Payouts received" v={money(r.paid)} sub={r.pending > 0 ? `${money(r.pending)} on the way` : undefined} />
+          <Gauge k="Still to cover" v={money(r.to_cover)} sub={r.to_cover > 0 ? "payouts needed to cover every eval" : "every eval is covered"} />
+        </div>
+      </div>
+      {payouts.length > 0 && (
+        <Table dense minWidth={0} head={["Requested", "Account", "Your share", "Status"]} align={["l", "l", "r", "l"]}
+          rows={payouts.map((p) => [whenShort(p.requested_at), p.account_id, money(p.net), p.paid_at ? "received" : "on the way"])} />
+      )}
+    </Card>
+  );
+}
+
 export default async function PropPage() {
   await requireOwner(); // owner gate per page, not just the layout (audit 2026-12-11)
   const { data, error } = await load(() => getPropData());
@@ -390,6 +414,7 @@ export default async function PropPage() {
   return (
     <div className="space-y-8">
       <DataNotice error={error} />
+      {data?.roi && <Scoreboard r={data.roi} payouts={data.payouts} />}
       {accounts.length === 0 && <Card><Empty>No prop firm accounts yet.</Empty></Card>}
       {accounts.map((a, i) => <AccountView key={a.account_id} a={a} trades={data!.trades} days={data!.days} edge={data!.edge} caps={caps[i]} plan={plans[i]} />)}
       {accounts.length > 0 && (

@@ -12,7 +12,10 @@ export const dynamic = "force-dynamic";
  *      + `today` (trades/losses today, room in $ and R at 0.5%/1%). Add ?coin=BTC,ETH[&side=long|short] for `swing` (1h ATR(14), 1.5× ATR
  *      minimum stop) and `pre_trade` (CR-57: per-coin firm leverage cap, open BloFin position that would make it a cross-account hedge).
  * POST {action:"snapshot", account_id, balance, equity?, note?}  → record the balance/equity Stavros reads off the firm dashboard
- * POST {action:"stage", account_id, stage, note?}  (Claude only, after Stavros confirms in chat) → evaluation | passed | funded | breached | closed
+ * POST {action:"payout", account_id, gross, requested_at?, note?}  → log a payout he requested (gross leaves the balance; net = his split)
+ * POST {action:"payout_paid", account_id, payout_id}  → the money arrived; counts on the ROI scoreboard
+ * POST {action:"stage", account_id, stage, new_account_id?}  (Claude only, after Stavros confirms in chat) → evaluation | passed | funded | breached | closed
+ *      funded (CR-169): marks the eval passed and opens a separate funded account (default id "<eval>-F")
  * Trades go through POST /trades with venue "breakout" and prop_account_id.
  */
 export const GET = withAgent(["claude", "grok"], async (req) => {
@@ -36,7 +39,8 @@ export const GET = withAgent(["claude", "grok"], async (req) => {
       + (pre.length ? "\n\nPRE-TRADE CHECK\n" + pre.map(preTradeLine).join("\n") : "")
       + (swing.length ? "\n\nSTOP CHECK (1h, heads-up only)\n" + swing.map(swingLine).join("\n") : "")
     : "No prop accounts on file.";
-  return json({ ok: true, text, plan: plans, playbook: GROK_PROP_PLAYBOOK, today, swing, pre_trade: pre, caps, ...d });
+  const withRoi = d.roi ? `${d.roi.text}\n\n${text}` : text;
+  return json({ ok: true, text: withRoi, plan: plans, playbook: GROK_PROP_PLAYBOOK, today, swing, pre_trade: pre, caps, ...d });
 });
 
 const STAGES = ["evaluation", "passed", "funded", "breached", "closed"];
@@ -63,18 +67,45 @@ export const POST = withAgent(["claude", "grok"], async (req, agent) => {
     return json({ ok: true, snapshot: r.data, text: d.accounts[0] ? propText(d.accounts[0], d.trades) : "" }, 201);
   }
 
+  if (body.action === "payout") {
+    requireFields(body, ["gross"]);
+    const gross = Number(body.gross);
+    if (!(gross > 0)) throw new BadRequest("gross must be a positive number.");
+    const at = body.requested_at == null ? new Date() : new Date(String(body.requested_at));
+    if (Number.isNaN(at.getTime())) throw new BadRequest("requested_at must be a date and time.");
+    const r = await db.rpc("mb_prop_payout", { p_account: account_id, p_gross: gross, p_source: agent, p_note: body.note ? String(body.note) : null, p_at: at.toISOString() });
+    if (r.error) throw new BadRequest(r.error.message);
+    const roi = await db.rpc("mb_prop_roi");
+    return json({ ok: true, payout: r.data, text: (roi.data as { text?: string } | null)?.text ?? "" }, 201);
+  }
+
+  if (body.action === "payout_paid") {
+    requireFields(body, ["payout_id"]);
+    const own = await db.from("prop_payouts").select("id").eq("id", Number(body.payout_id)).eq("account_id", account_id).maybeSingle();
+    if (own.error) throw new BadRequest(own.error.message);
+    if (!own.data) throw new BadRequest(`No payout ${body.payout_id} on ${account_id}.`);
+    const r = await db.rpc("mb_prop_payout_paid", { p_id: own.data.id });
+    if (r.error) throw new BadRequest(r.error.message);
+    const roi = await db.rpc("mb_prop_roi");
+    return json({ ok: true, payout: r.data, text: (roi.data as { text?: string } | null)?.text ?? "" });
+  }
+
   if (body.action === "stage") {
     if (agent !== "claude") throw new BadRequest("Stage changes are Claude-only, after Stavros confirms in chat.");
     const stage = String(body.stage ?? "");
     if (!STAGES.includes(stage)) throw new BadRequest(`stage must be one of ${STAGES.join(", ")}.`);
+    if (stage === "funded") {
+      const f = await db.rpc("mb_prop_fund", { p_eval: account_id, p_new_id: body.new_account_id ? String(body.new_account_id) : null });
+      if (f.error) throw new BadRequest(f.error.message);
+      return json({ ok: true, ...(f.data as Record<string, unknown>) });
+    }
     const now = new Date().toISOString();
     const patch: Record<string, unknown> = { stage };
-    if (stage === "funded") patch.funded_at = now;
     if (stage === "breached" || stage === "closed") patch.closed_at = now;
     const r = await db.from("prop_accounts").update(patch).eq("account_id", account_id).select().single();
     if (r.error) throw new BadRequest(r.error.message);
     return json({ ok: true, account: r.data });
   }
 
-  throw new BadRequest('action must be "snapshot" or "stage".');
+  throw new BadRequest('action must be "snapshot", "payout", "payout_paid" or "stage".');
 });

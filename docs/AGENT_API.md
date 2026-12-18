@@ -8,6 +8,17 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-18 — EVAL-TO-PAYOUT ROI (CR-169; Stavros: "from here on out lets use this math - the ROI is getting payout to cover failed evals")
+
+- **BRK-PRO-10K-2 now uses the 2-shot sizing** (2.7% of start, 2.0% after a loss, one trade at a time, hold to 2R). Nothing new is sent until its open trades close. The next eval is seeded the same way (`mb_seed_two_shot`).
+- **After a pass:** Claude posts `POST /prop {action:"stage", account_id:"<eval>", stage:"funded"}` once Stavros confirms. The eval is marked passed and a separate funded account opens (`<eval>-F` unless `new_account_id` is sent). Log funded trades under the new id.
+- **Funded sizing:** 2% of start per trade, same setups, hold to 2R.
+- **Payouts:** a "PAYOUT READY" note comes after each win once he is flat and his share is $50 or more. This replaces "withdraw only above start +5%".
+  - He requested it: `POST /prop {action:"payout", account_id, gross, requested_at?, note?}`. Gross is what leaves the balance. Log it before posting the new balance.
+  - It arrived: `POST /prop {action:"payout_paid", account_id, payout_id}`.
+- **Scoreboard:** `roi` in GET /prop (fees, payouts received, on the way, net, still to cover); `roi.text` is ready to relay.
+- The desk serves one account at a time: the newest live one.
+
 ## UPDATE 2026-12-16 (evening) — 2-SHOT EVAL MODE FOR THE NEXT BREAKOUT EVAL (CR-168; founder via Grok #1905/#1906, shot 1 = 2.7% locked)
 
 Built and live BEFORE he buys. BRK-PRO-10K-2 is unchanged.

@@ -8,7 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export type PropStatus = {
   account_id: string; firm: string; program: string; wallet_name: string | null; stage: string;
   starting_balance: number; balance: number; equity: number; last_snapshot_at: string | null;
-  target_balance: number; to_target: number; target_progress_pct: number;
+  target_balance: number | null; to_target: number | null; target_progress_pct: number | null; // null on a funded account: it has no target
   dd_floor: number; room_to_floor: number;
   day_start: string; day_resets_at: string; day_start_balance: number; daily_floor: number; day_pnl: number; room_today: number; daily_limit_usd: number;
   risk_low_usd: number; risk_high_usd: number; max_leverage: number; // max_leverage = the account's top cap (BTC); per-coin caps in prop_leverage_caps (CR-57)
@@ -16,6 +16,9 @@ export type PropStatus = {
   trades: number; open_trades: number; open_risk_usd: number | null; days_traded: number; win_pct: number | null; total_r: number | null; avg_r: number | null;
   notes: string | null;
 };
+/** Fees paid against payouts received, every Breakout account (CR-169). Comes from mb_prop_roi(), the same numbers Grok reads. */
+export type PropRoi = { fees: number; evals: number; failed: number; passed: number; running: number; funded: number; payouts: number; paid: number; pending: number; net: number; to_cover: number; roi_pct: number | null; text: string };
+export type PropPayout = { id: number; account_id: string; requested_at: string; gross: number; net: number; paid_at: string | null };
 export type PropDay = { account_id: string; day_utc: string; trades: number; day_pnl: number; day_pct: number | null; daily_limit_usd: number };
 export type PropTrade = {
   trade_id: string; account_id: string; symbol: string; direction: string; opened_at: string | null; status: string;
@@ -49,7 +52,7 @@ export function edgeLines(a: PropStatus, e: DeskEdge) {
   if (all && all.expectancy_r != null) {
     const exp = n(all.expectancy_r);
     out.push(`Your BloFin record: ${all.n} trades, ${exp >= 0 ? "+" : ""}${exp.toFixed(2)}R/trade, win ${n(all.win_pct).toFixed(0)}%, worst drawdown ${n(all.max_dd_r).toFixed(1)}R.`);
-    if (exp > 0) {
+    if (exp > 0 && a.to_target != null) {
       const t1 = Math.ceil(n(a.to_target) / (exp * n(a.risk_high_usd)));
       const t05 = Math.ceil(n(a.to_target) / (exp * n(a.risk_low_usd)));
       out.push(`At that edge the target needs about ${t1} trades at 1% or ${t05} at 0.5%. No time limit, so there is no reason to size up.`);
@@ -79,7 +82,9 @@ export const GROK_PROP_PLAYBOOK = [
   "5. Firm limits are HARD: daily loss 3% of the balance at 00:30 UTC (5:30 PM Phoenix), checked on EQUITY; $9,500 static floor; per-coin leverage cap (BTC 10x, ETH/SOL/XRP/DOGE/ADA/AVAX/LINK/SUI 5x, HYPE/ENA/PEPE/WLD 3x, every other coin 2x); a stop on every trade. Fees (0.04%/order) and swap (~0.033%/day) count toward the limits. Warn him clearly if a planned trade's risk is bigger than today's room.",
   "5b. Our room number is only as fresh as his last snapshot. With a trade open, ask for current equity before he adds another.",
   "5c. Firm-prohibited (HARD flag, in plain words, his decision): executing a trade idea from someone else (Woods, Eliz, Johnny, any caller, signal group or social post); a prop trade opposite or hedging a position on another account (BloFin included); more than one account per household/device/IP; changing trading style after passing.",
-  "6. His 0.5%–1% sizing is GUIDANCE ONLY. Never call it a rule break and never refuse to log a trade over size.",
+  "6. ROI plan (12/18, CR-169): the fee is the risk; the goal is payouts that cover every eval. Evals: 2.7% of start, 2.0% after a loss, one trade at a time, hold to 2R. Funded: same setups at 2% of start. Never refuse to log a trade over size.",
+  "6b. PAYOUT READY note: tell him to request the payout before the next limit. Then POST /prop {action:\"payout\", account_id, gross} (gross = amount leaving the balance). When the money lands: POST /prop {action:\"payout_paid\", account_id, payout_id}. Post a new balance snapshot only after logging the payout.",
+  "6c. roi.text in GET /prop is the scoreboard. Relay it when he asks how the evals are doing.",
   "7. Pass / funded / breached: tell Claude in the journal (FOR CLAUDE). Only Claude changes the stage, after Stavros confirms.",
   "8. He places every order himself. You log, warn and relay — you never place prop trades.",
 ].join("\n");
@@ -93,10 +98,14 @@ export async function getPropData(accountId?: string) {
   const nt = db.from("desk_journal").select("id, created_at, author, kind, body")
     .or("body.ilike.%breakout%,body.ilike.%prop firm%,body.ilike.%prop account%,body.ilike.%BRK-PRO%")
     .order("created_at", { ascending: false }).limit(25);
-  const [s, d, t, j, edge] = await Promise.all([st, dy, tr, nt, getDeskEdge()]);
+  let po = db.from("prop_payouts").select("id, account_id, requested_at, gross, net, paid_at").order("requested_at", { ascending: false }).limit(50);
+  if (accountId) po = po.eq("account_id", accountId);
+  const [s, d, t, j, edge, roi, pay] = await Promise.all([st, dy, tr, nt, getDeskEdge(), db.rpc("mb_prop_roi"), po]);
   if (s.error) throw new Error(s.error.message);
   return {
     edge,
+    roi: (roi.data ?? null) as PropRoi | null,
+    payouts: (pay.data ?? []) as PropPayout[],
     accounts: (s.data ?? []) as PropStatus[],
     days: (d.data ?? []) as PropDay[],
     trades: (t.data ?? []) as PropTrade[],
@@ -211,17 +220,17 @@ export function propText(a: PropStatus, trades: PropTrade[], edge?: DeskEdge, ca
   const resetPhx = new Date(a.day_resets_at).toLocaleString("en-US", { timeZone: "America/Phoenix", hour: "numeric", minute: "2-digit", month: "short", day: "numeric" });
   const lines = [
     `${a.firm} ${a.program} (${a.account_id}) · ${a.stage.toUpperCase()}`,
-    `Balance ${usd(a.balance)} · equity ${usd(a.equity)} · target ${usd(a.target_balance)} (${usd(a.to_target)} to go, ${n(a.target_progress_pct).toFixed(0)}% there)`,
+    `Balance ${usd(a.balance)} · equity ${usd(a.equity)}` + (a.to_target == null ? ` · profit ${usd(Math.max(0, n(a.balance) - n(a.starting_balance)))}` : ` · target ${usd(a.target_balance)} (${usd(a.to_target)} to go, ${n(a.target_progress_pct).toFixed(0)}% there)`),
     `Static floor ${usd(a.dd_floor)} · room ${usd(a.room_to_floor)} (${lossesToLimit(n(a.room_to_floor), n(a.risk_high_usd))} losses at 1%)`,
     `Today: P&L ${usd(a.day_pnl)} · firm daily floor ${usd(a.daily_floor)} · firm room before open trades ${usd(a.room_today)} of ${usd(a.daily_limit_usd)} · resets ${resetPhx} Phoenix (your plan's room is in the PROP PLAN line above)`,
     `Daily breach is checked on EQUITY (open losses count). Room above uses the last snapshot (${a.last_snapshot_at ? new Date(a.last_snapshot_at).toLocaleString("en-US", { timeZone: "America/Phoenix", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " Phoenix" : "none yet"}) — with a trade open, ask for current equity.`,
     caps ? capsLine(caps) ?? `Max leverage ${n(a.max_leverage)}x` : `Max leverage ${n(a.max_leverage)}x (top cap; per-coin caps apply)`,
     `Fees 0.04%/order and swap ~0.033%/day count toward the limits.`,
-    `Sizing: the Prop Plan (11/12) sets it — GET /prop/check for the risk allowed right now (up to $100, smaller as room shrinks).`,
+    `Sizing: GET /prop/check for the risk allowed right now. Evals: 2.7% of start, 2.0% after a loss. Funded: 2% of start.`,
     `Trades ${a.trades} (${a.open_trades} open) · days traded ${a.days_traded}` + (a.total_r != null ? ` · ${n(a.total_r).toFixed(2)}R total, win ${n(a.win_pct).toFixed(0)}%` : ""),
   ];
   if (flagged.length) lines.push(`FIRM FLAGS: ` + flagged.map((t) => `${t.symbol} ${t.trade_id}: ${t.firm_flags!.join(", ")}`).join(" | "));
-  if (a.stage === "funded") lines.push(`Payout at ${n(a.profit_split_pct)}%: ${usd(Math.max(0, n(a.balance) - n(a.starting_balance)) * n(a.profit_split_pct) / 100)} on current profit`);
+  if (a.stage === "funded") lines.push(`Payout at ${n(a.profit_split_pct)}%: ${usd(Math.max(0, n(a.balance) - n(a.starting_balance)) * n(a.profit_split_pct) / 100)} on current profit. Request it after each winning trade, with no open positions.`);
   if (edge) lines.push("", "WHAT YOUR BLOFIN DATA SAYS", ...edgeLines(a, edge).map((l) => `- ${l}`));
   return lines.join("\n");
 }
