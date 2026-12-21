@@ -101,7 +101,7 @@ export default async function PerformancePage() {
       </BookHero>
 
       <Card title="P&L calendar" right={<span>realized $ per day · Phoenix</span>}>
-        <PnlCalendar days={pnlDays} />
+        <PnlCalendar days={pnlDays} readAt={readAt} />
       </Card>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

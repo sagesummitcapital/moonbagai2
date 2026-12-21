@@ -298,3 +298,19 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Next untouched surfaces: P&L calendar (_components/PnlCalendar.tsx), History.
 - Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm unreachable, so the typecheck used global tsc 7 without packages: no new real errors (only extra JSX/key-prop noise in the two files). ~228 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
+
+## 2026-12-19 (design pass) — P&L calendar + History: the 3-second read
+- Calendar: the month's result is the one big figure (hairline instrument row, green/rose rail, month + account labelled) with Green days ("3 / 5") and Red days beside it. Same total and counts.
+- Calendar: tap any day for its exact result — a strip under the grid shows date, exact $ and trades closed (trade count used to be hover-only, invisible on a phone). Opens on today.
+- Calendar on a phone: squares show short rounded figures ("+12", "−1.2k") that fit at 375px; the exact figure is one tap away. Tablet up shows the same figures as before.
+- Calendar empty month explains itself: "Nothing closed on BloFin in December 2026" plus a "Go to latest day" button; if no daily results exist for any account it says the squares are blanks, not zero days, and the data may not have loaded.
+- Calendar account buttons carry a small dot when that account has a result in the month shown; today is marked, future days dimmed and not tappable, "This month" button when browsing back.
+- Calendar has its own clocks (new): footer with "latest day on file" for the chosen account and "page read" in Phoenix (Performance passes its existing readAt in).
+- History: Trades, Theses, Evaluations, Alerts as hairline instrument cells (2×2 on a phone), trades first, each with the time of its newest record, plus a "page read" clock; on a failed load the cells read "—" with "didn't load — a blank, not a zero".
+- History lists fit a phone: under 768px every record is a stacked row with every column kept (were 820–1000px tables scrolling sideways); tables unchanged from tablet up. Plain labels ("Direction", "Invalidation", "Replaces", "↑ cross up"), venues "BloFin / Robinhood / Coinbase / Prop (eval)", $0.00 P&L grey, an empty message per list, "Every trade" is the first fold.
+- Files: app/dashboard/_components/PnlCalendar.tsx, app/dashboard/history/page.tsx, app/dashboard/performance/page.tsx (one line)
+- Held back (needs Stavros's OK): trades/best day/worst day/average per day for the month and a weekly totals column (new sums); freshness colour on "latest day on file" and History "newest" clocks (no cadence defined); Month "—" instead of $0.00 on an empty month; opening the calendar on "All real money" or the last account with data instead of BloFin (BloFin reads $0/paused, so the default view is often empty); linking a day to its closed trades (needs a route/filter); opening "Every trade" by default.
+- Data gaps (for Claude, outside the design pass): getPnlDays() returns [] on a query error and the page also catches to [], so a failed load looks like "no trades"; v_daily_pnl has no updated-at; the 13-month load window isn't stated and older months look empty; "today" comes from the browser clock; History lists cap at 300 (count may mean "300+"); average evaluation score counts a missing score as 0; History trades include prop trades while Performance excludes them, so counts differ; shared TicketField label is 10.5px, under the 11px floor set 12/07.
+- Next untouched surfaces: Growth, Lab, Intelligence.
+- Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm unreachable, so the typecheck used global tsc 7 without packages: no new real errors (only extra JSX/children noise in the touched files). ~320 changed lines. Built on Fable.
+- Stavros's reaction: (pending)
