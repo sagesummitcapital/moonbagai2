@@ -18,7 +18,7 @@ export const metadata = { title: "Sign up — Moonbag", robots: { index: false }
 export default async function SignUpPage() {
   const ready = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
   // Already signed in: Clerk's form would render nothing, so send them straight on.
-  if (ready && (await auth()).userId) redirect("/welcome");
+  if (ready && (await auth()).userId) redirect("/app");
   const offer = await getOfferSafe();
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-5 px-4 py-10 sm:gap-6 sm:py-16">
@@ -28,11 +28,11 @@ export default async function SignUpPage() {
       <p className="max-w-sm text-center text-[15px] text-white/65">
         {offer?.freeOpen === false
           ? `The 100 free spots are taken. Create your account, then choose Pro: $${offer.monthly} a month, cancel any time.`
-          : `Free for 30 days: ${OFFER_LINE}`}
+          : `Free for 30 days: ${OFFER_LINE} After that the track record stays free, live levels and setups lock, and nothing is charged.`}
       </p>
       {ready ? (
         <ClerkProvider appearance={appearance}>
-          <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl="/welcome" />
+          <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl="/app" />
         </ClerkProvider>
       ) : (
         <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-white/70">

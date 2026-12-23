@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getMember } from "@/lib/member/member";
-import { pubLevels, type Group } from "@/lib/member/pub";
+import { pubLevels, pubSetups, type Group } from "@/lib/member/pub";
 import { clean, fmt, pct } from "@/lib/moonbag/site";
-import { Card, Disclaimer, More, PageTitle, Stamp, Upgrade } from "../_components/ui";
+import { Card, Disclaimer, LevelVsSetup, levelState, More, PageTitle, Stamp, Upgrade } from "../_components/ui";
 import { Expired } from "../_components/Expired";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +13,10 @@ const TABS: Group[] = ["Crypto", "Stocks", "Gold"];
 export default async function LevelsPage({ searchParams }: { searchParams: { tab?: string } }) {
   const m = await getMember();
   if (!m) return null;
-  if (m.tier === "expired") return <Expired trial={m.free_trial} />;
+  if (m.tier === "expired") return <Expired trial={m.free_trial} endedAt={m.free_until} />;
 
   const tab: Group = TABS.includes(searchParams.tab as Group) ? (searchParams.tab as Group) : "Crypto";
-  const l = await pubLevels(m.tier);
+  const [l, live] = await Promise.all([pubLevels(m.tier), pubSetups(m.tier).then((s) => s.live)]);
   const rows = l.groups[tab];
   const lockedHere = l.locked_assets.filter((a) => a.group === tab);
 
@@ -44,13 +44,14 @@ export default async function LevelsPage({ searchParams }: { searchParams: { tab
                   <span className={`fig text-[12px] ${(a.chg_24h ?? 0) >= 0 ? "text-accent-green" : "text-red-400"}`}>{pct(a.chg_24h)}</span>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] ${a.status === "WAIT" ? "bg-white/[0.06] text-white/55" : "bg-accent-green/15 text-accent-green"}`}>
-                  {a.status === "AT LEVEL" ? `At ${a.at_level}` : a.status === "TRIGGERED" ? `Triggered ${a.trigger?.side ?? ""}` : "Between levels"}
+                  {levelState(a)}
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
                 <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Above </span><span className="fig">{fmt(above?.px)}</span><div className="truncate text-[11.5px] text-white/40">{above?.label ?? "—"}</div></div>
                 <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Below </span><span className="fig">{fmt(below?.px)}</span><div className="truncate text-[11.5px] text-white/40">{below?.label ?? "—"}</div></div>
               </div>
+              <LevelVsSetup a={a} setups={live} />
               <More label={`All ${a.ladder.length} levels`} open={rows.length === 1} className="mt-3">
                 <ul className="divide-y divide-white/[0.05] text-[13.5px]">
                   {a.ladder.map((x) => (

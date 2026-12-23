@@ -56,4 +56,4 @@ export const ctaLabel = (o: CtaOffer) => (freeOn(o) ? "Start free for 30 days" :
 export const ctaShort = (o: CtaOffer) => (freeOn(o) ? "Start free" : "Sign up");
 /** The line under every main button. */
 export const offerLine = (o: CtaOffer) =>
-  freeOn(o) ? OFFER_LINE : `Live levels and setups on every market, alerts and position sizing. $${o!.monthly} a month, cancel any time.`;
+  freeOn(o) ? OFFER_LINE : `Live levels and setups on every market, position sizing and agent access. $${o!.monthly} a month, cancel any time.`;

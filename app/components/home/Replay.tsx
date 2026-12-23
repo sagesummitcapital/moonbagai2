@@ -57,14 +57,14 @@ export function Replay({ examples, initial }: { examples: Partial<Record<ReplayK
   const visible = pubI + 1 + Math.round(frac * (s.candles.length - pubI - 1));
 
   const choose = (k: ReplayKind) => { setKind(k); setT(0); setPlaying(true); };
-  const caption = [
+  const captions = [
     <>The chart as it stood when the setup was published, {timeUTC(s.created_at)}. Nothing after this line was known.</>,
     <>Levels already marked: {mergedLevels(s).map((l) => `${l.label} ${fmt(l.px)}`).join(", ") || "none near price"}.</>,
     <>The plan: {s.direction} {s.symbol} at <b className="fig text-white">{fmt(s.entry)}</b>, stop <b className="fig text-[#FF687C]">{fmt(s.stop)}</b>, target <b className="fig text-accent-green">{fmt(s.tp1)}</b>{s.plan_r != null ? ` (${s.plan_r}R planned)` : ""}.</>,
     <>What cancels it: {invalidation(s)}</>,
     <>{outcomeLine(s)}</>,
     <>{outcomeLine(s)} <Link href="/track-record#recent" className="inline-flex items-center gap-1 font-medium text-white underline-offset-4 hover:underline">See it on the scorecard <ArrowRight className="h-3.5 w-3.5" /></Link></>,
-  ][step];
+  ];
 
   return (
     <div ref={box} id="replay" className="surface scroll-mt-24 rounded-3xl p-3 sm:p-5">
@@ -90,7 +90,11 @@ export function Replay({ examples, initial }: { examples: Partial<Record<ReplayK
         <ReplayChart s={s} visible={visible} showLevels={step >= 1} showPlan={step >= 2} showOutcome={step >= 4} />
       </div>
 
-      <p aria-live="polite" className="min-h-[60px] px-1 text-[13.5px] leading-relaxed text-white/70 sm:min-h-[44px]">{caption}</p>
+      {/* Every caption shares one grid cell, so the card keeps the height of the longest and never jumps (CR-175). */}
+      <div className="grid px-1 text-[13.5px] leading-relaxed text-white/70">
+        {captions.map((c, i) => <p key={i} aria-hidden={i !== step} className={`col-start-1 row-start-1 ${i === step ? "" : "invisible"}`}>{c}</p>)}
+      </div>
+      <p aria-live="polite" className="sr-only">{captions[step]}</p>
 
       <div data-hide-sticky className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] px-1 pt-3">
         <div className="flex items-center gap-1">

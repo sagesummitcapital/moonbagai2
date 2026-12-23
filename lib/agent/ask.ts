@@ -4,8 +4,8 @@
 // which read the member-safe pub_* functions at the member's own tier (set by the server). It has no web
 // access, no database access and no tools that write anything.
 // Prompt-injection hardening: the member's text and every tool result are data, not instructions (system
-// prompt), the tier never comes from the model, tool inputs are validated, history is capped and only
-// plain text is returned (the page renders it as text, never HTML).
+// prompt), the tier never comes from the model, tool inputs are validated, history is capped and the answer is
+// returned as text (AskBox renders simple Markdown as React elements, never HTML).
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { MemberTier } from "@/lib/member/member";
@@ -30,7 +30,11 @@ ${scope}
 How to answer:
 - Answer from the tools. Call a tool for any price, level, setup, result or brief; never invent or recall numbers.
 - Say how fresh the data is when it matters (the as_of / price_at times) and that prices move.
-- Be brief and plain: short sentences, the key numbers first. No tables. Plain text with simple "-" bullets at most.
+- Be short: lead with the direct answer in one sentence, then at most 4 short bullets. Stay under 80 words unless the
+  member asks for more detail. No tables, no headings, no closing summary or offer of more help. Use **bold** only for
+  the one or two numbers that matter most, and "-" for bullets.
+- A level trigger (status TRIGGERED) only means price just broke a marked level. It is not a setup and its side is not
+  a trade direction to quote: say "broke above" or "broke below". Setups come from strategies and can point the other way.
 - Explain terms (R, grade, stop, invalidation, AT LEVEL) simply when asked.
 - You can explain setups and the record. You do not tell anyone what to buy or sell, how much to risk or whether to
   take a trade; that is their decision. For their own position size, point them to the size calculator on each setup card.

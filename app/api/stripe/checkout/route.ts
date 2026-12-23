@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { getMember } from "@/lib/member/member";
 import { getOffer } from "@/lib/billing/offer";
 import { pickPrice, stripe, stripeConfigured } from "@/lib/billing/stripe";
+import { checkoutCopy } from "@/lib/billing/plan";
+import { ASK_LIMITS } from "@/lib/agent/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +28,8 @@ export async function POST(req: Request) {
   }
 
   // Fresh Stripe count, so the 100th $49 seat is decided on live numbers.
-  const { price, founding } = pickPrice(interval, (await getOffer(true)).founding);
+  const offer = await getOffer(true);
+  const { price, founding } = pickPrice(interval, offer.founding);
   if (!price) return NextResponse.json({ ok: false, error: `No Stripe price set for ${interval}ly billing.` }, { status: 503 });
 
   // One Stripe customer per member, created once and remembered.
@@ -40,6 +43,9 @@ export async function POST(req: Request) {
       .eq("clerk_user_id", member.clerk_user_id);
   }
 
+  // What they're buying, the price lock and how to cancel, beside the Subscribe button (CR-175). The merchant and
+  // product names are Stripe dashboard settings and stay as they are.
+  const copy = checkoutCopy({ interval, founding, prices: offer.prices, askPro: ASK_LIMITS.pro[1] });
   const session = await stripe<{ url: string }>("POST", "/checkout/sessions", {
     mode: "subscription",
     customer,
@@ -49,6 +55,8 @@ export async function POST(req: Request) {
     "metadata[clerk_user_id]": member.clerk_user_id,
     "subscription_data[metadata][clerk_user_id]": member.clerk_user_id,
     "subscription_data[metadata][founding]": founding ? "true" : "false",
+    "subscription_data[description]": copy.description,
+    "custom_text[submit][message]": copy.submit,
     success_url: `${origin}/app/account?checkout=success`,
     cancel_url: `${origin}/app/account?checkout=cancelled`,
   });

@@ -68,8 +68,11 @@ export function ReplayChart({
   const endI = s.resolved_at ? Math.max(pubI + 1, cs.findIndex((c) => c[0] * 1000 >= new Date(s.resolved_at!).getTime() - 1)) : -1;
 
   return (
-    <div ref={wrap} className={className}>
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto w-full select-none" role="img"
+    // The box has its final height from the first paint (same formula as H), so nothing below it moves when the real
+    // width is measured after load (CR-175).
+    <div className={className} style={{ containerType: "inline-size" }}>
+    <div ref={wrap} style={{ height: "clamp(230px, 52cqw, 320px)" }}>
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-full w-full select-none" role="img"
       aria-label={`${s.symbol} ${s.tf} chart, ${s.direction} setup published ${timeUTC(s.created_at)}: entry ${fmt(s.entry)}, stop ${fmt(s.stop)}, target ${fmt(s.tp1)}.`}>
       {/* grid */}
       {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={PL} x2={xEnd} y1={PT + f * (H - PT - PB)} y2={PT + f * (H - PT - PB)} stroke="rgba(255,255,255,0.05)" />)}
@@ -128,6 +131,7 @@ export function ReplayChart({
         <text key={l.key} x={xEnd + 6} y={l.y + 3.5} fontSize="11" fill={l.color} opacity={l.o} fontWeight={l.bold ? 700 : 500} className="fig mb-fade">{l.text}</text>
       ))}
     </svg>
+    </div>
     </div>
   );
 }

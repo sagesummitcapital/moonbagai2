@@ -1,10 +1,11 @@
 "use client";
-// Ask Moonbag: a prompt box with a short conversation. Answers render as plain text (never HTML).
+// Ask Moonbag: a prompt box with a short conversation. Answers render through Markdown.tsx as React elements (never HTML).
 // The conversation lives in this tab only; nothing is saved except the usage count.
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowUp, Sparkles } from "lucide-react";
 import { ask } from "../agent-actions";
+import { Markdown } from "./Markdown";
 
 type Turn = { role: "user" | "assistant"; text: string };
 const MAX = 1000;
@@ -50,7 +51,9 @@ export function AskBox({ tier, left: left0, perDay, suggestions }: { tier: "free
         <div className="mb-3 max-h-[420px] space-y-3 overflow-y-auto pr-1" aria-live="polite">
           {turns.map((t, i) => (
             <div key={i} className={t.role === "user" ? "flex justify-end" : ""}>
-              <p className={`whitespace-pre-wrap text-[14px] leading-relaxed ${t.role === "user" ? "max-w-[85%] rounded-2xl bg-white/[0.07] px-3.5 py-2 text-white" : "text-white/85"}`}>{t.text}</p>
+              {t.role === "user"
+                ? <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-white/[0.07] px-3.5 py-2 text-[14px] leading-relaxed text-white">{t.text}</p>
+                : <Markdown text={t.text} />}
             </div>
           ))}
           {pending && <p className="animate-pulse text-[13px] text-white/45">Checking the live data…</p>}

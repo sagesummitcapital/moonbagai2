@@ -19,9 +19,8 @@ export const FEATURES: Feature[] = [
     more: "Each setup comes with its grade, its reasoning, the bull and bear case, and the condition that cancels it. Then it's graded in public." },
   { icon: Calculator, title: "Position sizer", plan: "Pro", line: "Every setup sized to your account and risk.",
     more: "Set your account size and risk per trade once. Each live setup then shows how much to trade and how many dollars it risks." },
-  { icon: Bell, title: "Alerts", plan: "Free + Pro", line: "Know when a setup goes live.",
-    free: "A weekly recap of graded setups", pro: "An email when a setup goes live, is invalidated or resolves",
-    more: "Turn alerts on or off from your account at any time." },
+  { icon: Bell, title: "Alerts", plan: "Pro", line: "Know when a setup goes live.",
+    more: "A signed webhook pings your own agent when a new setup goes live. Email alerts are coming." },
   { icon: Bot, title: "Ask Moonbag", plan: "Free + Pro", agent: true, line: "Ask about today's levels, setups and the record in plain English.",
     free: "BTC only, 5 questions a day", pro: "Every market, 25 questions a day",
     more: "Answers come only from Moonbag's live data, never guesses from the web. It can't see your account, and every answer carries the not-financial-advice line." },
@@ -31,8 +30,8 @@ export const FEATURES: Feature[] = [
     more: "Filter by 30, 90 or 180 days and by engine. Break it down by strategy, grade and month. The same numbers members see, open to everyone." },
   { icon: MessageSquareHeart, title: "You ask, we ship", plan: "All members", line: "Tell us what to build. We tell you when it's live.",
     more: "Send a note from your account. Every note is read, you can see its status, and if it ships you get an email and a note in the app." },
-  { icon: Timer, title: "One-minute setup", plan: "All members", line: "Where you trade, your charts, your size, your alerts.",
-    more: "Four short steps on your phone, each one skippable. Then today's plan is waiting." },
+  { icon: Timer, title: "Quick start", plan: "All members", line: "Live BTC first, then two short steps.",
+    more: "Say where you trade and put the levels on your chart. Hide it whenever you like." },
 ];
 
 const PLAN_STYLE: Record<Plan, string> = {

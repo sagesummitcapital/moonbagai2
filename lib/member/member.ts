@@ -66,8 +66,8 @@ const touchOnce = cache(async (memberId: string) => {
   }
 });
 
-/** The signed-in member, or null when nobody is signed in. */
-export async function getMember(): Promise<Member | null> {
+/** The signed-in member, or null when nobody is signed in. Looked up once per page render (layout, page and cards share it). */
+export const getMember = cache(async (): Promise<Member | null> => {
   const user = await currentUser();
   if (!user) return null;
   // Verified addresses only (audit 2026-12-11): this email decides isOwner.
@@ -109,6 +109,6 @@ export async function getMember(): Promise<Member | null> {
   const tier = tierOf(row, isOwner);
   const freeDaysLeft = Math.max(0, Math.ceil((new Date(row.free_until).getTime() - Date.now()) / 86_400_000));
   return { ...row, tier, freeDaysLeft, isOwner };
-}
+});
 
 // Seat counts (free spots from Clerk, $49 seats from Stripe) live in lib/billing/offer.ts getOffer().

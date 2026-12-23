@@ -9,6 +9,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { Offer } from "@/lib/billing/offer";
+import { AFTER_TRIAL, freeFeatures, proFeatures, scarcity } from "@/lib/billing/plan";
 import { AnimatePresence, motion } from "framer-motion";
 import { Item, Pill, SOFT, Stagger } from "../motion";
 
@@ -24,17 +25,13 @@ export function Pricing({ offer, askFree, askPro, agents }: { offer: Offer | nul
   const save = 12 * monthly - p.annual;
   const proCta = freeOpen ? "Start free, upgrade inside" : "Get Pro";
 
-  const proItems = [
-    `Everything${freeOpen ? " in Free" : ""}, on every market: crypto, gold and stocks`,
-    "Email alerts when a setup goes live, is invalidated or resolves",
-    "Position size on every setup, from your account and risk",
-    ...(agents ? [`Ask Moonbag, ${askPro} questions a day`, "Connect Claude, ChatGPT or Grok to your Moonbag data"] : []),
-    "Cancel any time from your account",
-  ];
+  const limits = { askFree, askPro, agents };
+  const proItems = proFeatures(limits, freeOpen);
+  const seats = scarcity(offer?.foundingLeft), spots = scarcity(offer?.freeLeft); // counts only once half are gone
   const proNote = annual
     ? `Billed once a year, $${(p.annual / 12).toFixed(2)} a month. $${save} less than 12 monthly payments of $${monthly}.`
     : founding
-      ? `Founding price for the first 100 paying members, kept while your subscription stays active. Then $${p.standard} a month for new members.${offer?.foundingLeft != null ? ` ${offer.foundingLeft} of 100 seats left.` : ""}`
+      ? `Founding price for the first 100 paying members, kept while your subscription stays active. Then $${p.standard} a month for new members.${seats != null ? ` ${seats} of 100 seats left.` : ""}`
       : "The first 100 founding seats are taken.";
 
   return (
@@ -51,13 +48,8 @@ export function Pricing({ offer, askFree, askPro, agents }: { offer: Offer | nul
       <Stagger className="mt-8 grid gap-5 md:grid-cols-2" gap={0.1}>
         {freeOpen ? (
           <Plan name="Free" price="$0" per="for 30 days"
-            note={`No card required. For the first 100 sign-ups${offer?.freeLeft != null ? `: ${offer.freeLeft} of 100 spots left` : ""}.`}
-            cta="Start free for 30 days" items={[
-              "Live BTC levels and setups",
-              ...(agents ? [`Ask Moonbag about BTC, ${askFree} questions a day`] : []),
-              "See which other markets have a setup right now",
-              "A weekly recap, and the public scorecard during and after the trial",
-            ]} />
+            note={`No card required. For the first 100 sign-ups${spots != null ? `: ${spots} of 100 spots left` : ""}.`}
+            cta="Start free for 30 days" items={freeFeatures(limits)} />
         ) : (
           <Plan name="Track record" price="$0" per="always" note="The 100 free spots are taken. The record stays public."
             cta="See the track record" href="/track-record" items={[
@@ -73,8 +65,8 @@ export function Pricing({ offer, askFree, askPro, agents }: { offer: Offer | nul
 
       {freeOpen && (
         <div className="surface mx-auto mt-6 max-w-3xl rounded-2xl p-5 text-[14px] leading-relaxed text-white/70">
-          <span className="font-semibold text-white">What happens after day 30?</span> Live levels and setups lock. The public scorecard stays open.
-          Nothing is charged, because there&apos;s no card on file. Upgrade to Pro whenever you like to unlock every market.
+          <span className="font-semibold text-white">What happens after day 30?</span> {AFTER_TRIAL.stays} {AFTER_TRIAL.locks} {AFTER_TRIAL.charge}{" "}
+          Your exact end date is in the app from day one. Upgrade to Pro whenever you like to unlock every market.
         </div>
       )}
     </div>

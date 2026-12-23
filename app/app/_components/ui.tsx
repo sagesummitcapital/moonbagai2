@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronDown, Layers } from "lucide-react";
 import { clean, fmt, rr } from "@/lib/moonbag/site";
-import type { PubLevel, PubSetup } from "@/lib/member/pub";
+import type { PubAsset, PubLevel, PubSetup } from "@/lib/member/pub";
 
 export const when = (iso: string | null | undefined) =>
   iso
@@ -71,6 +71,36 @@ export function LevelPair({ above, below }: { above: PubLevel | null | undefined
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * Where price is against the marked levels. A level trigger is a price event, not a trade, so it is worded
+ * "Broke above / below", never long or short (CR-175: it sat next to a live setup pointing the other way).
+ */
+export function levelState(a: Pick<PubAsset, "status" | "at_level"> & { trigger?: PubAsset["trigger"] }): string {
+  if (a.status === "AT LEVEL") return `At ${a.at_level}`;
+  if (a.status !== "TRIGGERED") return "Between levels";
+  return a.trigger ? `Broke ${a.trigger.side === "long" ? "above" : "below"} ${fmt(a.trigger.px)}` : "Broke a level";
+}
+
+/** One line tying a market's level status to its live strategy setups, so the two never read as one signal. */
+export function LevelVsSetup({ a, setups }: { a: Pick<PubAsset, "asset" | "status">; setups: PubSetup[] }) {
+  const live = setups.filter((s) => s.symbol === a.asset);
+  if (a.status !== "TRIGGERED" && live.length === 0) return null;
+  return (
+    <p className="mt-3 text-[12.5px] leading-relaxed text-white/50">
+      {a.status === "TRIGGERED" && "Price just broke a marked level. That is a price alert, not a trade. "}
+      {live.length > 0 ? (
+        <>
+          Active {live.length === 1 ? "setup" : "setups"}, from separate strategies:{" "}
+          {live.map((s, i) => (
+            <span key={s.id}>{i > 0 && ", "}<span className="text-white/80">{s.direction} from <span className="fig">{fmt(s.entry)}</span></span> ({STATUS[s.status].toLowerCase()})</span>
+          ))}
+          . <Link href="/app/setups" className="text-white/75 underline decoration-white/25 underline-offset-2 hover:text-white">See setups</Link>
+        </>
+      ) : "No strategy has a setup here right now."}
+    </p>
   );
 }
 

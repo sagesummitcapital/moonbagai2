@@ -9,6 +9,7 @@ import { pubLevels, pubReplay, pubScorecard, type PubAsset, type ReplayKind } fr
 import { getOfferSafe, type Offer } from "@/lib/billing/offer";
 import { maskScorecard, maskSetups, type MaskedScorecard } from "@/lib/member/mask";
 import { ASK_LIMITS } from "@/lib/agent/config";
+import { AFTER_TRIAL } from "@/lib/billing/plan";
 import { fmt, pct, rr } from "@/lib/moonbag/site";
 import { Replay } from "./components/home/Replay";
 import { SetupTour } from "./components/home/SetupTour";
@@ -77,12 +78,12 @@ export default async function HomePage() {
           <div className="mb-stagger">
             <div>
               <h1 className="text-[36px] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[48px] md:text-[64px]">
-                The trading system that never stops <span className="text-gradient">testing.</span>
+                Crypto, gold and stock levels. Every trade setup <span className="text-gradient">graded.</span>
               </h1>
             </div>
             <div>
               <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/65 md:mt-6 md:text-[18px]">
-                Moonbag marks the key levels and publishes the entry, stop and target for every setup. Then it grades each one in public, losses included.
+                Moonbag marks the key price levels every morning. When one of its strategies finds a trade, you get the entry, stop and target, and the result is published, win or lose.
               </p>
             </div>
             <div>
@@ -110,9 +111,11 @@ export default async function HomePage() {
         <div className="border-y border-white/[0.06] py-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-5 text-[13px] text-white/60">
             <span className="flex items-center gap-2 font-medium text-white/85"><LiveDot /> The lab</span>
-            <span><span className="fig text-accent-green">{count("live")}</span> live</span>
+            {count("live") > 0
+              ? <span><span className="fig text-accent-green">{count("live")}</span> live</span>
+              : <span className="text-white/85">No strategy is live today: waiting for the right market instead of forcing trades</span>}
+            {count("standby") > 0 && <span><span className="fig text-[#F5B942]">{count("standby")}</span> on standby until {count("standby") === 1 ? "its" : "their"} market returns</span>}
             <span><span className="fig text-[#42D9E8]">{count("testing")}</span> testing</span>
-            {count("standby") > 0 && <span><span className="fig text-[#F5B942]">{count("standby")}</span> on standby</span>}
             <span><span className="fig text-white/80">{count("retired")}</span> retired</span>
             <span className="text-white/45">updated {at(sc.as_of)}</span>
             <a href="#lab" className="inline-flex items-center gap-1 font-medium text-white hover:text-accent-green">Explore all {lab.length} <ArrowRight className="h-3.5 w-3.5" /></a>
@@ -238,7 +241,7 @@ function faq(offer: Offer | null, askFree: number, askPro: number): QA[] {
     freeOpen
       ? { q: "What's free?", a: [
         `Live BTC levels and setups${AGENT_FEATURES_LIVE ? `, plus ${askFree} Ask Moonbag questions a day` : ""}, for 30 days. No card required. This is for the first 100 people who sign up.`,
-        "After day 30 the live levels and setups lock and nothing is charged. The public scorecard stays open to you.",
+        `After day 30: ${AFTER_TRIAL.stays} ${AFTER_TRIAL.locks} ${AFTER_TRIAL.charge} The app shows your exact end date from day one.`,
       ] }
       : { q: "Is there a free plan?", a: [
         "The 30 free days were for the first 100 people who signed up, and those spots are taken.",

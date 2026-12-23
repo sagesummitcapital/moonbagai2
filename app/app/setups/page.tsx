@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function SetupsPage() {
   const m = await getMember();
   if (!m) return null;
-  if (m.tier === "expired") return <Expired trial={m.free_trial} />;
+  if (m.tier === "expired") return <Expired trial={m.free_trial} endedAt={m.free_until} />;
 
   const s0 = await pubSetups(m.tier);
   const [live, recent] = await Promise.all([maskSetups(s0.live), maskSetups(s0.recent)]); // public strategy names only

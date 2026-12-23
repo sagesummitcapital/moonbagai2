@@ -4,6 +4,7 @@ import { clerkAppearance } from "@/app/dashboard/_components/clerkAppearance";
 import { getMember } from "@/lib/member/member";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { Logo } from "@/app/components/Logo";
+import { endDate } from "@/lib/billing/plan";
 import { BottomTabs, TopTabs } from "./_components/MemberNav";
 import { markSeen } from "./feedback/actions";
 
@@ -39,7 +40,7 @@ export default async function MemberLayout({ children }: { children: React.React
           </div>
           {m?.tier === "free" && (
             <div className="border-t border-white/[0.06] px-4 py-2 text-center text-[13px] text-white/60">
-              Free BTC access · {m.freeDaysLeft} {m.freeDaysLeft === 1 ? "day" : "days"} left ·{" "}
+              Live BTC free until {endDate(m.free_until)} ({m.freeDaysLeft} {m.freeDaysLeft === 1 ? "day" : "days"} left) ·{" "}
               <Link href="/app/account#pro" className="font-medium text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">Unlock every market</Link>
             </div>
           )}

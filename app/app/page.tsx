@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { getMember } from "@/lib/member/member";
 import { pubToday, pubTracker } from "@/lib/member/pub";
 import { maskSetups } from "@/lib/member/mask";
 import { trackerStats } from "@/lib/member/tracker";
 import { clean, fmt, pct, rr, usd } from "@/lib/moonbag/site";
-import { Card, Disclaimer, H, LevelPair, More, SetupCard, Stamp, Upgrade } from "./_components/ui";
+import { Card, Disclaimer, H, LevelPair, LevelVsSetup, levelState, More, SetupCard, Stamp, Upgrade } from "./_components/ui";
 import { Expired } from "./_components/Expired";
 import { AgentSlot } from "./_components/AgentSlot";
+import { StartCard } from "./_components/StartCard";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function TodayPage() {
   const m = await getMember();
   if (!m) return null; // middleware sends signed-out visitors to /sign-in
-  // New free members finish (or skip) the one-minute setup first. Payers and owners go straight in.
-  if (!m.onboarded_at && m.tier !== "pro") redirect("/welcome");
-  if (m.tier === "expired") return <Expired trial={m.free_trial} />;
+  if (m.tier === "expired") return <Expired trial={m.free_trial} endedAt={m.free_until} />;
 
   const [t0, tr] = await Promise.all([pubToday(m.tier), pubTracker(m.tier, m.created_at)]);
   const t = { ...t0, setups: await maskSetups(t0.setups) }; // public strategy names only
@@ -29,11 +27,13 @@ export default async function TodayPage() {
   const lockedSetups = t.locked.reduce((n, l) => n + l.n, 0);
   const sizer = { accountSize: m.account_size, riskPct: Number(m.risk_pct ?? 1) };
   const up = (b?.chg_24h ?? 0) >= 0;
-  const state = b?.status === "AT LEVEL" ? `At ${b.at_level}` : b?.status === "TRIGGERED" ? "Triggered at a level" : "Between levels";
+  const state = b ? levelState(b) : "Updating";
+  // New members see live BTC first; the two-step quick start sits under it until they finish or hide it (CR-175).
+  const isNew = !m.onboarded_at && !m.isOwner;
 
   return (
     <div className="space-y-4">
-      <AgentSlot />
+      {!isNew && <AgentSlot />}
       {/* BTC, the thing a member opens the app for */}
       <Card className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent-green/[0.07] blur-3xl" />
@@ -48,11 +48,14 @@ export default async function TodayPage() {
           <span className={`fig text-[14px] ${up ? "text-accent-green" : "text-red-400"}`}>{pct(b?.chg_24h)} 24h</span>
         </div>
         <div className="mt-5"><LevelPair above={b?.above?.[0]} below={b?.below?.[0]} /></div>
+        {b && <LevelVsSetup a={b} setups={t.setups} />}
         <div className="mt-4 flex items-center justify-between gap-3">
           <Stamp at={b?.price_at} label="Price" />
           <Link href="/app/levels" className="inline-flex items-center gap-1 text-[13px] text-white/60 hover:text-white">All BTC levels <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
       </Card>
+
+      {isNew && <><StartCard venue={m.venue_choice} /><AgentSlot /></>}
 
       <Card>
         <H right={t.setups.length > 0 ? <span className="text-[12px] text-white/40">{t.setups.length} live</span> : undefined}>Live setups</H>
@@ -112,7 +115,7 @@ export default async function TodayPage() {
               <div key={a.asset} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <div className="font-semibold">{a.asset}</div>
-                  <div className="text-[12px] text-white/45">{a.status === "AT LEVEL" ? `At ${a.at_level}` : a.status === "TRIGGERED" ? "Triggered" : "Between levels"}</div>
+                  <div className="text-[12px] text-white/45">{levelState(a)}</div>
                 </div>
                 <div className="text-right">
                   <div className="fig">{fmt(a.price)}</div>
