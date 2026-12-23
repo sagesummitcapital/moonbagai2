@@ -1,0 +1,1 @@
+const f=require('./fam').F,B=require('./bt');const T=Date.parse('2026-12-18T14:00Z');for(const a of B.L.COINS){const g=f['fib0.5_48_6_1h'](a).filter(z=>B.Dt[a].raw[z.i][0]+B.H>=T)[0];if(g)console.log(a,new Date(B.Dt[a].raw[g.i][0]).toISOString().slice(8,13),g.lim.toPrecision(6))}

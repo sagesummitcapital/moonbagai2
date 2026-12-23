@@ -1,0 +1,6 @@
+const fs=require('fs');const C='BTC ETH LTC BCH LINK ZEC UNI AAVE SOL DOGE DOT AVAX NEAR XRP'.split(' ');const H=36e5,S=300*H;const T0=Date.parse('2017-10-01'),T1=Date.parse('2023-02-01');
+const sl=ms=>new Promise(r=>setTimeout(r,ms));let next=0;async function slot(){const n=Date.now();next=Math.max(n,next+125);await sl(next-n)}
+async function get(a,s){for(let k=0;k<6;k++){await slot();try{const r=await fetch(`https://api.exchange.coinbase.com/products/${a}-USD/candles?granularity=3600&start=${new Date(s).toISOString()}&end=${new Date(s+S-H).toISOString()}`,{headers:{'user-agent':'candle-research'}});if(r.status===200)return await r.json();if(r.status===404)return null;await sl(1500)}catch(e){await sl(1500)}}return 'fail'}
+async function coin(a){const f=`old/${a}_1H.json`;if(fs.existsSync(f))return;let m=[],empty=0,fail=0;for(let e=T1-S;e>=T0-S;e-=S){const j=await get(a,e);if(j==='fail'){fail++;continue}if(!j||!j.length){if(++empty>=8)break;continue}empty=0;for(const k of j)m.push([k[0]*1e3,k[3],k[2],k[1],k[4],k[5]])}
+ m=[...new Map(m.map(x=>[x[0],x])).values()].sort((x,y)=>x[0]-y[0]);fs.writeFileSync(f,JSON.stringify(m));console.log(a,m.length,m[0]&&new Date(m[0][0]).toISOString(),'fail',fail)}
+Promise.all(C.map(coin))

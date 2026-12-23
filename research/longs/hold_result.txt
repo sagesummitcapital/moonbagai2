@@ -1,0 +1,9 @@
+A1 bo72     struct|2R|48h  n58 days26 avg -0.269 t-1.63 day -0.19 win 0.28 | med exits -0.317 pos 0/18 | Jun(12) -0.70  Nov-Dec(36) -0.32  Feb-Mar(10) 0.44
+A2 rsbo4h   2atr4|2R|48h   n28 days16 avg -0.603 t-3.68 day -0.67 win 0.18 | med exits -0.485 pos 0/18 | Nov-Dec(18) -0.59  Feb-Mar(4) -0.80  Jun(6) -0.53
+B1 pull50   5%|2R|48h      n57 days22 avg 0.117 t0.40 day 0.04 win 0.51 | med exits 0.060 pos 13/18 | Feb-Mar(28) 0.22  Jun(12) 0.33  Nov-Dec(17) -0.21
+B2 pull50w  5%|2R|48h      n80 days27 avg 0.022 t0.08 day -0.11 win 0.44 | med exits -0.032 pos 6/18 | Feb-Mar(38) 0.33  Jun(16) 0.22  Nov-Dec(26) -0.55
+C crash24   5%|3R|120h     n242 days20 avg -0.111 t-0.41 day -0.06 win 0.28 | med exits -0.111 pos 3/18 | Feb-Mar(73) -0.21  Nov-Dec(112) 0.24  Jun(57) -0.67
+D recl120   struct|1R|48h  n151 days32 avg -0.094 t-0.68 day -0.33 win 0.50 | med exits -0.113 pos 2/18 | Feb-Mar(32) 0.14  Jun(32) -0.16  Nov-Dec(87) -0.15
+E recl20    5%|1R|120h     n25 days16 avg -0.156 t-0.67 day 0.07 win 0.44 | med exits -0.218 pos 0/18 | Feb-Mar(14) -0.03  Jun(5) -0.64  Nov-Dec(6) -0.04
+BASE        5%|2R|48h      n977 days78 avg -0.092 t-0.77 day 0.04 win 0.41 | med exits -0.180 pos 0/18 | Feb-Mar(368) 0.16  Jun(203) -0.39  Nov-Dec(406) -0.17
+BASE all    5%|2R|48h      n1268 days104 avg -0.177 t-1.90 day -0.11 win 0.36 | med exits -0.198 pos 0/18 | Feb-Mar(502) -0.11  Jun(303) -0.28  Nov-Dec(463) -0.19

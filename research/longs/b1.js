@@ -1,0 +1,9 @@
+const B=require('./bt');const {F,X,a4}=require('./fam');const {Q}=require('./r2');const mk=X.find(z=>z.n==='5%|2R|48h').mk;
+function trades(k,q,from=0,to=9e15,regf=g=>g.tr==='down'&&g.vo==='high',coins=B.L.COINS){const S={};for(const a of coins){S[a]=F[k](a).filter(s=>{s.t=B.Dt[a].raw[s.i][0]+B.H;const g=B.reg(s.t);return s.t>=from&&s.t<to&&g&&regf(g)&&Q[q](s.t)});for(const s of S[a])s.a4=a4(a,s)}return B.run(a=>S[a].map(mk),{coins})}
+module.exports={trades};
+if(require.main===module){const p=(n,T)=>{const s=B.st(T);const y={};for(const z of T){const w=new Date(z.t).getUTCFullYear();(y[w]??=[0,0]);y[w][0]++;y[w][1]+=z.r}console.log(n.padEnd(34),`n${s.n} d${s.days} avg ${s.m?.toFixed(3)} t${s.t?.toFixed(2)} day ${s.dayavg?.toFixed(2)} win ${s.win?.toFixed(2)}`,Object.entries(y).map(([w,v])=>w.slice(2)+'('+v[0]+'):'+(v[1]/v[0]).toFixed(2)).join(' '))};
+ const T=trades('fib0.5_48_6_1h','btcDn20');p('B1 down/high all years',T);
+ for(const [n,c] of [['BTC',['BTC']],['BTC ETH SOL',['BTC','ETH','SOL']],['alts',B.L.COINS.filter(x=>!['BTC','ETH','SOL'].includes(x))]])p('  '+n,T.filter(z=>c.includes(z.a)));
+ for(const [tr,vo] of [['down','low'],['chop','high'],['chop','low'],['up','high'],['up','low']])p('B1 '+tr+'/'+vo,trades('fib0.5_48_6_1h','btcDn20',0,9e15,g=>g.tr===tr&&g.vo===vo));
+ for(const k of ['fib0.382_48_6_1h','fib0.618_48_6_1h','fib0.5_24_6_1h','fib0.5_120_6_1h','fib0.5_48_4_1h'])p('nbr '+k,trades(k,'btcDn20'));p('B1 no BTC filter',trades('fib0.5_48_6_1h','all'));p('B1 opposite filter',trades('fib0.5_48_6_1h','btcUp20'));
+ console.log('recent, ANY BTC filter');for(const z of trades('fib0.5_48_6_1h','all',Date.parse('2026-12-05')).sort((a,b)=>a.t-b.t))console.log(z.a,new Date(z.t).toISOString().slice(5,16),z.e.toPrecision(6),z.o,z.r.toFixed(2),Q.btcDn20(z.p)?'<- passes filter':'')}

@@ -1,0 +1,5 @@
+const fs=require('fs');const C=require('./lib').COINS;const sl=ms=>new Promise(r=>setTimeout(r,ms));let next=0;const slot=async()=>{const n=Date.now();next=Math.max(n,next+170);await sl(next-n)};
+async function coin(a){const f=`fund/${a}.json`;if(fs.existsSync(f))return;let after='',m=new Map(),bad=0;for(;;){await slot();let j=null;try{j=await (await fetch(`https://openapi.blofin.com/api/v1/market/funding-rate-history?instId=${a}-USDT&limit=100${after?'&after='+after:''}`)).json()}catch(e){}
+ if(!j||j.code!=='0'){if(++bad>10){console.log('FAIL',a);return}await sl(3000);continue}bad=0;if(!j.data.length)break;const b=m.size;for(const k of j.data)m.set(+k.fundingTime,+k.fundingRate);const o=String(Math.min(...j.data.map(k=>+k.fundingTime)));if(m.size===b)break;after=o}
+ const r=[...m].sort((x,y)=>x[0]-y[0]);fs.writeFileSync(f,JSON.stringify(r));console.log(a,r.length,new Date(r[0][0]).toISOString().slice(0,10),new Date(r.at(-1)[0]).toISOString().slice(0,10))}
+Promise.all([0,1,2,3].map(async w=>{for(let i=w;i<C.length;i+=4)await coin(C[i])}))

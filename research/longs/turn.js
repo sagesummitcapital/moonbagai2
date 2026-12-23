@@ -1,0 +1,7 @@
+const B=require('./bt');const {F,X,a4}=require('./fam');const {at}=require('./r2');const d=B.Dt.BTC[24];const s20=t=>{const i=at(d,t,24);let s=0;for(let j=i-19;j<=i;j++)s+=d[j].c;return s/20>0?d[i].c>s/20:false};
+const old=process.env.DD==='old';const E=Date.parse('2023-01-12'),C=Date.parse('2026-01-01');
+const G={'btc_up15':(g)=>g.r30>.15,'up/any':g=>g.tr==='up','turn: >20d, not up':(g,t)=>g.tr&&g.tr!=='up'&&s20(t),'turn+highvol':(g,t)=>g.tr&&g.tr!=='up'&&g.vo==='high'&&s20(t),'down/high':g=>g.tr==='down'&&g.vo==='high'};
+for(const k of ['rsbo42_0.05_4h','bo20_4h','bo90_4h','pull_e20_4h','fib0.5_48_6_1h','base_1h'])for(const q in G){const S={};for(const a of B.L.COINS){S[a]=F[k](a).filter(s=>{s.t=B.Dt[a].raw[s.i][0]+B.H;const g=B.reg(s.t);return g&&(!old||s.t<E)&&G[q](g,s.t)});for(const s of S[a])s.a4=a4(a,s)}
+ const T=B.run(a=>S[a].map(X.find(z=>z.n==='2atr4|2R|120h').mk),{});const f=(n,T)=>{const s=B.st(T);return `${n} n${s.n}/${s.days}d ${s.m?.toFixed(2)} t${s.t?.toFixed(1)}`};console.log(k.padEnd(16),q.padEnd(20),old?f('17-22',T):f('23-25',T.filter(z=>z.t<C))+' | '+f('26',T.filter(z=>z.t>=C)))}
+if(!old){const {trades}=require('./b1');const T=trades('fib0.5_48_6_1h','all');for(const [n,f] of [['23-25',z=>z.t<C],['26',z=>z.t>=C]]){const s=B.st(T.filter(f));console.log('halfway pullback 5% stop 2R 48h',n,s.n,s.m.toFixed(3),s.win.toFixed(2))}
+ for(const [a,e] of [['BTC',45099],['SOL',56.963]]){const b=B.Dt[a].raw;console.log(a,'now',b.at(-1)[4],((b.at(-1)[4]/e-1)*100).toFixed(2)+'%')}}

@@ -1,0 +1,6 @@
+const J=f=>JSON.parse(require('fs').readFileSync(f));const A=J('u_old.json'),Z=J('u_new.json');const D=864e5;
+const st=T=>{const n=T.length,m=T.reduce((s,x)=>s+x.r,0)/n,g={};for(const x of T)(g[Math.floor(x.t/D)]??=[]).push(x.r-m);const v=Object.values(g).reduce((s,q)=>s+q.reduce((a,b)=>a+b,0)**2,0);return{n,m,t:m/(Math.sqrt(v)/n),d:Object.keys(g).length,w:T.filter(x=>x.r>0).length/n}};
+A.forEach((a,i)=>{const T=[...a.T,...Z[i].T].sort((x,y)=>x.t-y.t);const s=st(T),y={};for(const z of T){const w=new Date(z.t).getUTCFullYear();(y[w]??=[0,0]);y[w][0]++;y[w][1]+=z.r}const h=[T.slice(0,T.length>>1),T.slice(T.length>>1)].map(q=>st(q).m.toFixed(2));
+console.log(a.k.padEnd(18),a.x.padEnd(15),`n${s.n}/${s.d}d ${s.m.toFixed(3)} t${s.t.toFixed(1)} win ${s.w.toFixed(2)} halves ${h}`,Object.entries(y).map(([w,v])=>w.slice(2)+'('+v[0]+'):'+(v[1]/v[0]).toFixed(2)).join(' '))});
+// weekly clustering for main 5%|2R|120h
+for(const x of ['5%|2R|120h','2atr4|2R|120h']){const T=[...A.find(q=>q.x===x&&q.k==='fib0.5_48_6_1h').T,...Z.find(q=>q.x===x&&q.k==='fib0.5_48_6_1h').T];const m=T.reduce((s,z)=>s+z.r,0)/T.length,g={};for(const z of T)(g[Math.floor(z.t/D/14)]??=[]).push(z.r-m);const v=Object.values(g).reduce((s,q)=>s+q.reduce((a,b)=>a+b,0)**2,0);console.log(x,'2-week clusters',Object.keys(g).length,'t',(m/(Math.sqrt(v)/T.length)).toFixed(2))}
