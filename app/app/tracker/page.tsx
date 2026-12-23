@@ -200,12 +200,12 @@ function Row({ t }: { t: TrackerTrade }) {
         </div>
         <div className="mt-0.5 truncate text-[12px] text-white/45">
           {t.locked
-            ? (waiting ? `Posted ${when(t.created_at)} · details with Pro` : `In a trade since ${when(t.filled_at)} · details with Pro`)
+            ? (waiting ? <>Posted {when(t.created_at)} · details with Pro</> : <>In a trade since {when(t.filled_at)} · details with Pro</>)
             : waiting
-              ? `Posted ${when(t.created_at)} · entry ${fmt(t.entry)} · stop ${fmt(t.stop)} · target ${fmt(t.tp1)}${t.expires_at ? ` · good until ${when(t.expires_at)}` : ""}`
+              ? <>Posted {when(t.created_at)} · entry {fmt(t.entry)} · stop {fmt(t.stop)} · target {fmt(t.tp1)}{t.expires_at && <> · good until {when(t.expires_at)}</>}</>
             : closed
-              ? `${RESULT[t.status] ?? t.status} · ${when(t.resolved_at)} · entry ${fmt(t.entry)}`
-              : `Entered ${when(t.filled_at)} · entry ${fmt(t.entry)} · stop ${fmt(t.stop)} · target ${fmt(t.tp1)}`}
+              ? <>{RESULT[t.status] ?? t.status} · {when(t.resolved_at)} · entry {fmt(t.entry)}</>
+              : <>Entered {when(t.filled_at)} · entry {fmt(t.entry)} · stop {fmt(t.stop)} · target {fmt(t.tp1)}</>}
         </div>
         {!waiting && t.mfe_pct != null && (
           <div className="fig mt-0.5 text-[12px] text-white/55">

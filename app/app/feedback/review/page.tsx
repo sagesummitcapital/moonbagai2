@@ -43,7 +43,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { tab
           <p className="mt-2 whitespace-pre-wrap text-[14px] text-white/65">{f.body}</p>
           <p className="mt-2 text-[12px] text-white/40">{f.email ?? "no email"}{f.page ? ` · from ${f.page}` : ""}</p>
           {f.suggested_reply && <p className="mt-3 rounded-lg bg-white/[0.04] px-3 py-2 text-[13px] text-white/60">Suggested reply: {f.suggested_reply}</p>}
-          {f.status === "live" && <p className="mt-2 text-[12px] text-white/45">{f.notified_at ? `Member emailed ${when(f.notified_at)}` : "Email not sent yet (retries daily)"}</p>}
+          {f.status === "live" && <p className="mt-2 text-[12px] text-white/45">{f.notified_at ? <>Member emailed {when(f.notified_at)}</> : "Email not sent yet (retries daily)"}</p>}
           {f.status !== "live" && (
             <form action={decideFeedback} className="mt-4 space-y-2">
               <input type="hidden" name="id" value={f.id} />

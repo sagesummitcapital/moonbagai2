@@ -45,7 +45,7 @@ Rule: within the last three 4h bars the coin traded 0.5 ATR(14) above the high o
 
 **Failed:** funding extremes and strongest-against-weakest coins (`xs.js`, 258 tests). Gold and silver (`stk.js`, 2,754 tests with stocks and indexes): nothing. Stock dip buys and breakouts about +0.05R to +0.10R, close to simply owning them. Weak lead: buying a 2-day RSI under 20 in index futures and IWM, +0.08R / +0.12R / +0.12R across 2010-18, 2019-23, 2024-26.
 
-Status: applied 2026-12-23 after Stavros approved it (`supabase/migrations/20261223170000_long_search_roster.sql`): the long on standby, the short on paper and never sent. The live scanner matched the backtest on all 24 pullback setups. The long cannot switch on until CR-177 lowers the gate bar from +0.35R to +0.10R.
+Status: applied 2026-12-23 after Stavros approved it (`supabase/migrations/20261223170000_long_search_roster.sql`): the long on standby, the short on paper and never sent. The live scanner matched the backtest on all 24 pullback setups. The gate bar has since moved from +0.35R to +0.10R (CR-177), which the long needs to switch on.
 
 ## Round 4 (2026-12-23): the other five market types, both sides
 About 48,000 combinations (`cover.sh`, `covm.js`), up to three finalists per market and side (17 in all) frozen on 2017-2025, then run on 2026 (`covh.sh`). Full history of the survivors, with funding from 2023: `final.js`.
@@ -53,3 +53,26 @@ About 48,000 combinations (`cover.sh`, `covm.js`), up to three finalists per mar
 - **Up + high volatility, pullback longs:** all three finalists positive on 2026, but only when BTC is also up 15%+ over 30 days (4h, 38% retrace: +0.25R over 250, positive in all 9 years with trades, t 5.0). Below 15% it is +0.04R over 175. Same edge as `pb1h_long`, and support for its 15% switch from a rule not used to choose it.
 - **Down + low volatility, breakdown shorts:** 42- and 90-candle breakdowns made +0.20R over 947 and +0.23R over 712, +0.10R and +0.18R on 2026. Same idea as `h60s2bo`, already on standby for this market.
 - **Lead, sideways + high volatility:** the halfway pullback with a 3R target and 10-day hold, +0.47R over 176, but only +0.12R over 23 on 2026, under the 30-trade minimum. `pb1h_long` logs the same entries in every market, so it is being tracked already.
+
+## Round 5 (2026-12-23): open interest, long/short positioning, liquidations
+**Nothing new passes, and no data purchase is recommended.**
+
+Sources checked:
+| Source | Open interest | Liquidations | Cost |
+|---|---|---|---|
+| Binance public archive (`dloi.js`, `dlliq.js`) | 5-minute, all 24 coins; BTC from Sep 2020, most others from Dec 2021, newer coins from listing (HYPE May 2025). Also long/short ratios and taker buy/sell ratio | Coin-margined only, Jun 2023 to Oct 2024, 11 of our coins used | Free, no account |
+| Coinalyze API | Daily kept for good; intraday only the last 1,500-2,000 points | Same | Free, needs an account (not opened, not tested) |
+| CoinGlass API | Daily all-time on every plan; 4h back 180 days on Hobbyist and Startup, 1h back 180 days on Startup and 360 on Standard | Same | $29 / $79 / $299 a month when paid yearly |
+| Tardis.dev | Tick history | Yes, exchange coverage not confirmed | Solo about $700 a month (third-party pages, not confirmed on their site) |
+
+Open interest and positioning (`oit.js`, `oia.js`): 66 events (falling or rising OI with a price drop or rally, OI build-up in a flat market, crowd and top-trader long/short extremes, taker extremes), long and short, three exits, in down/high and in all markets = 792 tests on Sep 2020 to Dec 2025. Bar: 60+ trades, +0.10R, t 2.5, positive before and after Jan 2023. **None passed**, so 2026 was not opened. No down/high result was above t 1.2. Results include fees and slippage, not funding.
+
+Real liquidation orders (`liq.js`, 96 result rows with price-only controls): buying or shorting after a liquidation spike did no better than acting on the same-size price move alone. Longs after long liquidations in down/high: +0.53R over 64 (t 1.7) against +0.30R over 118 for price alone, too few to separate. The sample is 16 months.
+
+Lead (`oif.js`, 7 readings on each of the two chosen strategies, found after looking): both do worse when the coin's open interest rose sharply over the last 3 days (top third of its 90-day range).
+| | OI rose sharply | Otherwise | Difference, 95% range |
+|---|---|---|---|
+| `pb1h_long` | +0.12R over 313 | +0.33R over 460 | 0.21R (-0.02 to +0.42) |
+| `fbo4h_short` | +0.13R over 89 | +0.76R over 97 | 0.63R (+0.12 to +1.14) |
+
+`pb1h_long` reversed in 2026 (+0.47R against +0.32R). Not a rule yet: re-check on new trades. The Binance archive can fill in the readings later, so nothing needs logging now.

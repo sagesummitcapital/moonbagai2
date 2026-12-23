@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { withSides } from "@/lib/levelLabels";
 import { biasWord, type Outlook } from "@/lib/moonbag/outlook";
 
 /**
@@ -52,7 +53,7 @@ const n = (v: unknown) => (v == null || v === "" ? null : Number(v));
 export async function getLevelsBoard(): Promise<BoardRow[]> {
   const r = await supabaseAdmin().from("v_levels_board").select("*").order("sec").order("pos");
   if (r.error) throw new Error(r.error.message);
-  const rows: BoardRow[] = ((r.data ?? []) as Record<string, unknown>[]).map((x) => ({
+  const rows: BoardRow[] = ((r.data ?? []) as Record<string, unknown>[]).map((x) => withSides<Level, BoardRow>({
     ...(x as unknown as BoardRow),
     price: n(x.price),
     atr_4h: n(x.atr_4h),

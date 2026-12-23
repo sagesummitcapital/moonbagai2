@@ -1,0 +1,3 @@
+// at most two trades open at once; ties between coins broken at random, averaged over 200 orders
+const{V,st,f,T}=require('./pick');const k='R|sr|-1|1.5|3R|48';
+for(const r of['uplow','downhigh','downlow']){const v=V[k].filter(x=>x[1]===r);for(const[nm,w]of[['before 2026',v.filter(x=>x[0]<T)],['2026',v.filter(x=>x[0]>=T)]]){let m=0,n=0,lo=9,hi=-9;for(let z=0;z<200;z++){const o=w.map(x=>[x,Math.random()]).sort((a,b)=>a[0][0]-b[0][0]||a[1]-b[1]).map(x=>x[0]);let op=[],s=0,c=0;for(const x of o){op=op.filter(e=>e>=x[0]);if(op.length>=2)continue;op.push(x[4]);s+=x[2];c++}m+=s/c/200;n+=c/200;lo=Math.min(lo,s/c);hi=Math.max(hi,s/c)}console.log(r,nm,'two at a time',m.toFixed(3),'R over about',Math.round(n),'range',lo.toFixed(2),hi.toFixed(2),'| all',f(st(w)))}}

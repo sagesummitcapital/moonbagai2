@@ -331,3 +331,8 @@ Not a weekly design pass, but it touched the dashboard, so future passes should 
 - Next untouched surfaces: Agents, System, Audit, Opportunities, Setups, Positions, Gauge, Entropy, and the mentors route (check its titles for mentor names).
 - Reviewed from code only (the live site asked for a sign-in in the Claude browser). npm unreachable, so the typecheck used global tsc 7 without packages: no new real errors (only extra JSX/key-prop/missing-package noise in the three files). ~390 changed lines. Built on Fable.
 - Stavros's reaction: (pending)
+
+## 2026-12-23 — Range map on the desk Levels page
+- New card above the coin rows: the 5-day range (last 30 closed 4h bars), where price sits in it, and the next level each way. Core and Top 5 show at once; traded coins are one tap away. No up or down call, because testing found none that works (research/range/README.md).
+- Files: app/dashboard/levels/RangeMap.tsx, app/dashboard/levels/page.tsx, lib/moonbag/rangeCalc.ts, lib/moonbag/rangeMap.ts, tests/rangeCalc.test.ts
+- Stavros's reaction: (pending)

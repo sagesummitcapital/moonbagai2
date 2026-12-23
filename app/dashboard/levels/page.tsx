@@ -5,6 +5,8 @@ import { Expander, PageHeader, Updated, whenShort } from "../_components/ui";
 import { fmtPx, getLevelsBoard, LEVEL_NAME, statusWord, type BoardRow, type Level } from "@/lib/moonbag/levelsBoard";
 import { biasWord, type Bias, type Outlook } from "@/lib/moonbag/outlook";
 import { requireOwner } from "@/lib/auth/owner";
+import { getRangeMaps } from "@/lib/moonbag/rangeMap";
+import RangeMapCard from "./RangeMap";
 import WeeklyLevels from "./WeeklyLevels";
 
 export const dynamic = "force-dynamic";
@@ -289,6 +291,7 @@ export default async function LevelsPage() {
   const { data, error } = await load(() => getLevelsBoard());
   const readAt = new Date().toISOString();
   const rows = data ?? [];
+  const range = rows.length ? await load(() => getRangeMaps(rows)) : null; // its own load: a failure here never hides the levels
   const sections = ["Core", "Top 5", "Traded"].map((s) => ({ s, rows: rows.filter((r) => r.section === s) })).filter((x) => x.rows.length);
   const first = rows[0];
   const btc = rows.find((r) => r.asset === "BTC");
@@ -366,6 +369,8 @@ export default async function LevelsPage() {
       {first && !mk && (
         <p className="px-1 text-[12px] text-white/45">No market view of yours on file — tell Grok your macro / HTF / LTF read and it leads this page.</p>
       )}
+
+      {range && <RangeMapCard maps={range.data ?? []} main={rows.filter((r) => r.section !== "Traded").map((r) => r.asset)} failed={range.error != null} />}
 
       {sections.map(({ s, rows: rs }) => {
         const n = rs.filter((r) => r.status !== "WAIT").length;

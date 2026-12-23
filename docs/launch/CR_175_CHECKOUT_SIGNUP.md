@@ -19,3 +19,12 @@ Source: Grok's fresh-user audit (journal #2136, #2157, #2204). Stavros approved 
 
 ## Checked
 Type-check, production build, all tests (new: `tests/cr175.test.ts`), and each page in a browser with sample data. Not checked: a real Stripe checkout, a real sign-up and a real AI answer, because the keys live in Vercel.
+
+## Follow-ups from the live retest (Grok #2231, built 2026-12-23)
+Grok passed all 7 on the live site. Its 4 follow-ups were all real:
+1. **Bias flip on the wrong side.** The level (43,900) is right; the label was fixed text, "4h close above", even after BTC rallied through it. It now says "4h close below" when price is above the line. Only BTC has a flip line. Fixed in the member app, Ask Moonbag, the member API/MCP, the owner levels board and the text Grok reads (`lib/levelLabels.ts`). The database label itself is unchanged.
+2. **Lows above price, highs below it** now say so: "Range low (4h range), now above price".
+3. **Top nav** shows "Open app" when signed in (reads Clerk's readable cookie in the browser, so public pages stay cached).
+4. **Times** in the member app show in the reader's own time zone with the zone named, each one labelled.
+
+Also corrected: a level trigger is a 4h candle that trades through a level and closes back, so it now reads "Closed back above", not "Broke above".

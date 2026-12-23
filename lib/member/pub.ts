@@ -8,6 +8,7 @@
 // Tier comes from getMember() (phase 2). Never take it from the request.
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sideLabel, withSides } from "@/lib/levelLabels";
 
 export type Tier = "free" | "pro";
 export type Group = "Crypto" | "Stocks" | "Gold";
@@ -88,8 +89,20 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return r.data as T;
 }
 
-export const pubToday = (tier: Tier) => call<PubToday>("pub_today", { p_tier: tier });
-export const pubLevels = (tier: Tier) => call<PubLevels>("pub_levels", { p_tier: tier });
+export const pubToday = async (tier: Tier): Promise<PubToday> => {
+  const t = await call<PubToday>("pub_today", { p_tier: tier });
+  const one = (l: PubLevel | null, price: number | null) => (l ? { ...l, label: sideLabel(l.label, l.px, price) } : l);
+  return {
+    ...t,
+    btc: t.btc && withSides<PubLevel, PubAsset>(t.btc),
+    assets: t.assets.map((a) => ({ ...a, above: one(a.above, a.price), below: one(a.below, a.price) })),
+  };
+};
+export const pubLevels = async (tier: Tier): Promise<PubLevels> => {
+  const l = await call<PubLevels>("pub_levels", { p_tier: tier });
+  const fix = (rows: PubAsset[]) => rows.map((a) => withSides<PubLevel, PubAsset>(a));
+  return { ...l, groups: { Crypto: fix(l.groups.Crypto), Stocks: fix(l.groups.Stocks), Gold: fix(l.groups.Gold) } };
+};
 export const pubSetups = (tier: Tier) => call<PubSetups>("pub_setups", { p_tier: tier });
 /** Public track record. Same for every visitor. */
 export const pubScorecard = (days = 90) => call<PubScorecard>("pub_scorecard", { p_days: days });

@@ -2,13 +2,13 @@
 // Design rule: the one number that matters is big; everything else is one tap away in a <details>.
 import Link from "next/link";
 import { ChevronDown, Layers } from "lucide-react";
+import { LocalTime } from "./LocalTime";
+import { nearLabel } from "@/lib/levelLabels";
 import { clean, fmt, rr } from "@/lib/moonbag/site";
 import type { PubAsset, PubLevel, PubSetup } from "@/lib/member/pub";
 
-export const when = (iso: string | null | undefined) =>
-  iso
-    ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
-    : "—";
+/** A time in the reader's own zone. Returns an element: use it in JSX, never inside a template string. */
+export const when = (iso: string | null | undefined) => (iso ? <LocalTime at={iso} /> : <>—</>);
 
 export function Stamp({ at, label = "Updated" }: { at: string | null | undefined; label?: string }) {
   return <span className="text-[12px] text-white/35">{label ? `${label} ` : ""}{when(at)}</span>;
@@ -63,11 +63,11 @@ export function Upgrade({ text, cta = "Go Pro" }: { text: string; cta?: string }
 export function LevelPair({ above, below }: { above: PubLevel | null | undefined; below: PubLevel | null | undefined }) {
   return (
     <div className="grid grid-cols-2 gap-2">
-      {([["Next above", above], ["Next below", below]] as const).map(([k, l]) => (
+      {([["Next above", above, "above"], ["Next below", below, "below"]] as const).map(([k, l, side]) => (
         <div key={k} className="rounded-2xl bg-black/40 px-4 py-3 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
           <div className="text-[12px] text-white/40">{k}</div>
           <div className="fig mt-0.5 text-[18px]">{fmt(l?.px)}</div>
-          <div className="truncate text-[12px] text-white/45">{l?.label ?? "—"}</div>
+          <div className="text-[12px] leading-snug text-white/45">{l ? nearLabel(l.label, side) : "—"}</div>
         </div>
       ))}
     </div>
@@ -76,12 +76,12 @@ export function LevelPair({ above, below }: { above: PubLevel | null | undefined
 
 /**
  * Where price is against the marked levels. A level trigger is a price event, not a trade, so it is worded
- * "Broke above / below", never long or short (CR-175: it sat next to a live setup pointing the other way).
+ * "Closed back above / below", never long or short (CR-175: it sat next to a live setup pointing the other way).
  */
 export function levelState(a: Pick<PubAsset, "status" | "at_level"> & { trigger?: PubAsset["trigger"] }): string {
   if (a.status === "AT LEVEL") return `At ${a.at_level}`;
   if (a.status !== "TRIGGERED") return "Between levels";
-  return a.trigger ? `Broke ${a.trigger.side === "long" ? "above" : "below"} ${fmt(a.trigger.px)}` : "Broke a level";
+  return a.trigger ? `Closed back ${a.trigger.side === "long" ? "above" : "below"} ${fmt(a.trigger.px)}` : "Swept a level";
 }
 
 /** One line tying a market's level status to its live strategy setups, so the two never read as one signal. */
@@ -90,7 +90,7 @@ export function LevelVsSetup({ a, setups }: { a: Pick<PubAsset, "asset" | "statu
   if (a.status !== "TRIGGERED" && live.length === 0) return null;
   return (
     <p className="mt-3 text-[12.5px] leading-relaxed text-white/50">
-      {a.status === "TRIGGERED" && "Price just broke a marked level. That is a price alert, not a trade. "}
+      {a.status === "TRIGGERED" && "A 4h candle crossed a marked level and closed back. That is a price alert, not a trade. "}
       {live.length > 0 ? (
         <>
           Active {live.length === 1 ? "setup" : "setups"}, from separate strategies:{" "}

@@ -22,6 +22,7 @@ export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [fetched, setFetched] = useState<boolean | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
   const pathname = usePathname();
   const freeOpen = given ?? fetched ?? true;
 
@@ -37,6 +38,9 @@ export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   useEffect(() => setOpen(false), [pathname]);
+  // Clerk's readable "signed in since" cookie (0 when signed out). It only picks the button; /app checks for real.
+  // Read in the browser so the public pages stay cached.
+  useEffect(() => setSignedIn(/(?:^|;\s*)__client_uat(?:_[^=;]+)?=[1-9]\d*/.test(document.cookie)), [pathname]);
 
   return (
     <header
@@ -58,11 +62,13 @@ export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link href="/sign-in" className="hidden rounded-full px-3.5 py-2 text-[14px] text-white/70 hover:text-white md:inline-flex">
-            Log in
-          </Link>
-          <Link href="/sign-up" className="press hidden rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black hover:bg-white/90 md:inline-flex">
-            {freeOpen ? "Start free" : "Sign up"}
+          {!signedIn && (
+            <Link href="/sign-in" className="hidden rounded-full px-3.5 py-2 text-[14px] text-white/70 hover:text-white md:inline-flex">
+              Log in
+            </Link>
+          )}
+          <Link href={signedIn ? "/app" : "/sign-up"} className="press hidden rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black hover:bg-white/90 md:inline-flex">
+            {signedIn ? "Open app" : freeOpen ? "Start free" : "Sign up"}
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -84,9 +90,9 @@ export function Navbar({ freeOpen: given }: { freeOpen?: boolean }) {
               </Link>
             ))}
           </nav>
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <Link href="/sign-in" className="rounded-full border border-white/15 py-3 text-center text-[15px] font-medium">Log in</Link>
-            <Link href="/sign-up" className="rounded-full bg-white py-3 text-center text-[15px] font-semibold text-black">{freeOpen ? "Start free" : "Sign up"}</Link>
+          <div className={`mt-6 grid gap-3 ${signedIn ? "" : "grid-cols-2"}`}>
+            {!signedIn && <Link href="/sign-in" className="rounded-full border border-white/15 py-3 text-center text-[15px] font-medium">Log in</Link>}
+            <Link href={signedIn ? "/app" : "/sign-up"} className="rounded-full bg-white py-3 text-center text-[15px] font-semibold text-black">{signedIn ? "Open app" : freeOpen ? "Start free" : "Sign up"}</Link>
           </div>
         </div>
       )}

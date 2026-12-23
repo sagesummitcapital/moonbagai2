@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMember } from "@/lib/member/member";
 import { pubLevels, pubSetups, type Group } from "@/lib/member/pub";
+import { nearLabel } from "@/lib/levelLabels";
 import { clean, fmt, pct } from "@/lib/moonbag/site";
 import { Card, Disclaimer, LevelVsSetup, levelState, More, PageTitle, Stamp, Upgrade } from "../_components/ui";
 import { Expired } from "../_components/Expired";
@@ -37,7 +38,7 @@ export default async function LevelsPage({ searchParams }: { searchParams: { tab
           const below = a.below[0];
           return (
             <Card key={a.asset}>
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
                 <div className="flex items-baseline gap-3">
                   <span className="text-[18px] font-semibold">{a.asset === "XAU" ? "Gold" : a.asset}</span>
                   <span className="fig text-[18px]">{fmt(a.price)}</span>
@@ -48,8 +49,8 @@ export default async function LevelsPage({ searchParams }: { searchParams: { tab
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
-                <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Above </span><span className="fig">{fmt(above?.px)}</span><div className="truncate text-[11.5px] text-white/40">{above?.label ?? "—"}</div></div>
-                <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Below </span><span className="fig">{fmt(below?.px)}</span><div className="truncate text-[11.5px] text-white/40">{below?.label ?? "—"}</div></div>
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Above </span><span className="fig">{fmt(above?.px)}</span><div className="text-[11.5px] leading-snug text-white/40">{above ? nearLabel(above.label, "above") : "—"}</div></div>
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2"><span className="text-white/40">Below </span><span className="fig">{fmt(below?.px)}</span><div className="text-[11.5px] leading-snug text-white/40">{below ? nearLabel(below.label, "below") : "—"}</div></div>
               </div>
               <LevelVsSetup a={a} setups={live} />
               <More label={`All ${a.ladder.length} levels`} open={rows.length === 1} className="mt-3">
@@ -61,7 +62,7 @@ export default async function LevelsPage({ searchParams }: { searchParams: { tab
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2"><Stamp at={a.levels_at} label="Levels marked" /> · <Stamp at={a.price_at} label="price" /></p>
+                <p className="mt-2"><Stamp at={a.levels_at} label="Levels marked" /> · <Stamp at={a.price_at} label="Price" /></p>
               </More>
             </Card>
           );

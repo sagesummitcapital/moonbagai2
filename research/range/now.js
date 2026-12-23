@@ -1,0 +1,3 @@
+const L=require('./lib');const R=L.regime(),ks=[...R.keys()];console.log('regime',R.get(ks[ks.length-1]),new Date(ks[ks.length-1]).toISOString());
+for(const a of (process.argv[2]||'BTC ETH SOL XRP BNB HYPE LINK AVAX SUI AAVE LTC ZEC').split(' ')){const x=L.ctx(a,true),i=x.n-1;for(const def of L.DEFS){const cl=x.clusters(i),r=x.range(def,i,cl);if(!r){console.log(a,def,'-');continue}
+ const nx=x.next(i,r[0],r[1],cl),c=x.f[i].c,g=v=>v==null?'-':+v.toPrecision(5);console.log(a,def,'px',c,'range',g(r[0]),g(r[1]),'pos',((c-r[0])/(r[1]-r[0])).toFixed(2),'next dn/up',g(nx[0]),g(nx[1]),'atr',g(x.atr[i]))}}

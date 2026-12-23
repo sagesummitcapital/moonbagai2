@@ -90,7 +90,7 @@ export default async function TodayPage() {
 
       {t.brief && (
         <Card>
-          <H right={<Stamp at={t.brief.updated_at} label="" />}>Market read</H>
+          <H right={<Stamp at={t.brief.updated_at} label="Written" />}>Market read</H>
           <p className="text-[16px] font-medium leading-snug">{clean(t.brief.regime)}{t.brief.bias ? ` · ${clean(t.brief.bias)}` : ""}</p>
           {t.red_day?.red && <p className="mt-3 rounded-xl bg-red-400/10 px-3 py-2 text-[13px] text-red-200">Red-folder day: {clean(t.red_day.events)}</p>}
           {(t.brief.scenario || t.brief.changes_mind) && (
