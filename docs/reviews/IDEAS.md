@@ -5,6 +5,10 @@
 - Any idea built from summary columns rather than a replay is "untested", not "proposed".
 
 - 2026-12-22 · Breakeven stop at +0.5R or take 1R when reached. Status: **rejected, see research/exits/README.md** (full replay of 18,425 trades: breakeven at +0.5R costs 0.10R to 0.21R per trade; on the 47 sent setups, +15.0R with the stop alone vs +0.1R). The review's +17.1R → +23.4R used mfe_r only and missed the winners it would cut.
-- 2026-12-22 · Side breaker: pause a side 24h after 3 same-side sent stops within 48h. Evidence: 12/16 13 shorts sent, 11/11 graded -1R. Status: proposed.
-- 2026-12-22 · Watch fb4h_long (paper long): +9.75R / 11, one episode. Status: watch.
-- 2026-12-22 · Watch rating: 10 rated desk trades all -1R (58-79). Status: watch until 30+ graded.
+- 2026-12-22 · Side breaker: pause a side 24h after 3 same-side sent stops within 48h. Evidence: 12/16 13 shorts sent, 11/11 graded -1R. **Update 12/23:** 4-year record, after 3+ same-side stops in 48h -0.06R (2,061) vs +0.09R (8,453), but averaged by day the gap disappears; only the breakout family with 3+ stops and no wins stays weak (-0.27R, 232 overlapping trades). Status: **watch** (was proposed); test the narrow version only.
+- 2026-12-22 · Watch fb4h_long (paper long): +9.75R / 11, one episode. **Update 12/23:** no new graded trades, 2 open at about +2.4R; +5.95R came from 3 trades only fillable in the first 15 minutes. Status: watch.
+- 2026-12-22 · Watch rating: 10 rated desk trades all -1R (58-79). **Update 12/23:** full match gives 20 graded, all about -1R: 70+ -7.07R (7), 50-69 -13.16R (13). Status: watch until 30+ graded.
+- 2026-12-23 · Order expiry safety: start the touch check at the first full candle after placement, and send CANCEL NOW at expiry unless he posted FILL CONFIRMED. Evidence: ZEC 12/23 marked filled from a candle that began before the alert, so no expiry cancel went out; the stale limit would have become about -$188. Status: proposed (extend CR-179).
+- 2026-12-23 · Honest EV for pump fades: use the exact market type when it has 30+ trades (+0.305R / 48, not the best overlapping slice +0.408R / 35) and their own fill rate (lab 62 of 80 = 78%, not 93%). EV about +0.24R instead of +0.379R. Status: proposed.
+- 2026-12-23 · Faster entry for pump fades (allow a sell slightly below the planned entry). Evidence: 3 of 8 graded live never came back to the limit after 15 minutes (net -0.08R, one a +1.99R winner); all paper, 53 such trades +39.7R vs -164.5R on the other 1,056. Status: **untested**, needs a candle replay.
+- 2026-12-23 · 24h coin pause after a pump-fade stop. Status: **rejected**: in its own markets, by day, rf1h_pump +0.32R after a stop (14 days) vs +0.26R otherwise (25 days).
