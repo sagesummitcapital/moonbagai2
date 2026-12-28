@@ -19,7 +19,7 @@ import { DataNotice } from "../_components/Notice";
 import { FeedStamps } from "../_components/FeedStamps";
 import { requireOwner } from "@/lib/auth/owner";
 import {
-  Badge, Card, Cell, DocText, Empty, Expander, Fold, KV, LongText, Id, Mono, Note, PageHeader, Quiet, RMult, Section, Stat, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Tile, Updated,
+  Badge, Card, DocText, Empty, Expander, Fold, KV, LongText, Id, Mono, Note, PageHeader, Quiet, RMult, Section, Stat, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Tile, Updated,
   ago, biasGlyph, biasTone, gradeTone, list, money, money0, num, px, px2, when, whenShort,
 } from "../_components/ui";
 
@@ -245,43 +245,56 @@ export default async function LeveragePage() {
             right={yourLimits.length ? <Badge tone="cyan" dot>{yourLimits.length} resting</Badge> : hasPaperLimits ? <span>paper only</span> : <span>none</span>}
             sub="Your resting BloFin limit orders (Grok records them; each has a TradingView alert at its price) and Moonbag's paper limits testing the backtested limit recipe."
           >
-            {/* your own resting limits as tickets — the same object as the open-trade, A+ and Sweep-machine tickets; the full table (with paper rows) stays below */}
-            {yourLimits.length > 0 && (
-              <div className="mb-4 grid gap-3 lg:grid-cols-2">
-                {yourLimits.map((o) => {
+            {/* the fold's own clock: the newest order record in this list (each ticket carries its own stamp too) */}
+            {limits.open.length > 0 && (
+              <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Updated label="limits" at={limits.open.map((o) => o.updated_at).sort().pop() ?? null} cadenceH={24} verb="newest order update" />
+              </div>
+            )}
+            {/* every resting limit as a ticket — the same object as the open-trade, A+ and Sweep-machine tickets. Yours first, at every
+                width. Paper limits are quiet tickets on a phone (where the 11-column table below cannot fit); from md up they stay in the table. */}
+            {limits.open.length > 0 && (
+              <div className={`mb-4 grid gap-3 lg:grid-cols-2 ${yourLimits.length ? "" : "md:hidden"}`}>
+                {[...yourLimits, ...limits.open.filter((o) => o.origin === "paper")].map((o) => {
                   const i = inputsFor(o);
                   const touched = o.status === "touched";
+                  const paper = o.origin === "paper";
                   return (
-                    <Ticket key={`tk-${o.limit_id}`} tone={touched ? "caution" : "plain"}>
+                    <Ticket key={`tk-${o.limit_id}`} tone={touched ? "caution" : paper ? "parked" : "plain"} className={paper ? "md:hidden" : ""}>
                       <TicketHead coin={o.symbol} side={o.direction} right={<span>plan R:R <strong className="text-white">{fmtRR(o.plan_r == null ? null : Number(o.plan_r))}</strong></span>}>
-                        <Badge tone="cyan">{o.origin === "moonbag" ? "Moonbag pick" : "yours"}</Badge>
+                        {paper ? <Badge tone="gray">paper · not placed</Badge> : <Badge tone="cyan" dot>{o.origin === "moonbag" ? "Moonbag pick · on BloFin" : "yours · on BloFin"}</Badge>}
                         {o.grade ? <Badge tone={o.grade === "A+" ? "green" : o.grade === "A" ? "cyan" : "amber"}>{o.grade}</Badge> : null}
                         <Badge tone={touched ? "amber" : "gray"} dot={touched}>{touched ? "touched — filled?" : "working"}</Badge>
                       </TicketHead>
                       <TicketRow className="mt-3" label="Order">
                         <TicketField k={o.direction === "long" ? "Buy limit" : "Sell limit"} v={px2(o.limit_price)} />
-                        <TicketField k="Stop loss" v={px2(o.current_stop ?? o.stop)} cls="text-rose-300" />
+                        <TicketField k="Stop loss" v={px2(o.current_stop ?? o.stop)} sub={i ? `${num(i.stopPct, 2)}% from the limit` : undefined} cls="text-rose-300" />
                         <TicketField k="TP1" v={px2(o.tp1)} sub={o.plan_r == null ? undefined : `${num(o.plan_r, 1)}R`} cls="text-accent-green" />
                         <TicketField k="TP2 · runner" v={o.tp2 == null ? "—" : px2(o.tp2)} cls="text-accent-green" />
                       </TicketRow>
-                      <TicketRow className="mt-3" label="Position">
-                        <TicketField k="Size" v={o.quantity != null ? `${num(o.quantity, 4)} ${o.symbol}` : i ? `${i.qty} ${o.symbol}` : "—"} sub={o.quantity == null && i ? "suggested — see Trade inputs" : undefined} />
+                      <TicketRow className="mt-3" label={o.quantity == null && i ? "Position · suggested" : "Position"} cols={i ? 5 : 4}>
+                        <TicketField k="Size" v={o.quantity != null ? `${num(o.quantity, 4)} ${o.symbol}` : i ? `${i.qty} ${o.symbol}` : "—"} sub={o.quantity == null && i ? `≈ ${money(i.notional)}` : undefined} />
                         <TicketField k="Leverage" v={o.leverage != null ? `${num(o.leverage, 0)}x` : i ? `${i.leverage}x` : "—"} />
                         <TicketField k="Margin" v={o.margin != null ? money(o.margin) : i ? money(i.margin) : "—"} />
                         <TicketField k="Risk" v={o.risk_dollars != null ? money(o.risk_dollars) : i ? money(i.riskUsd) : "—"} sub={o.risk_percent != null ? `${num(o.risk_percent, 2)}% of the account` : o.risk_dollars == null && i ? `${num(i.riskPct, 2)}% of the account` : undefined} cls="text-rose-300" />
+                        {i ? <TicketField k="Liq ≈" v={px2(i.liq)} sub={i.liqOk ? "beyond 1.25× stop" : "⚠ too close to stop"} cls={i.liqOk ? "text-amber-200" : "text-rose-300"} /> : null}
                       </TicketRow>
                       {o.invalid_if && <div className="mt-3 rounded-md bg-amber-300/[0.06] px-2.5 py-1.5 text-[12.5px] leading-snug text-amber-100/90"><strong className="text-amber-100">Cancel if:</strong> {o.invalid_if}</div>}
                       <TicketFoot>
                         <Updated label="order" at={o.updated_at} cadenceH={24} verb="updated" />
+                        <span>recorded {whenShort(o.created_at)}</span>
                         <span>cancel by {o.expires_at ? whenShort(o.expires_at) : "— (until cancelled)"}</span>
                         {o.touched_at && <span className="text-amber-200/80">touched {whenShort(o.touched_at)}</span>}
                         <Id>{o.limit_id}</Id>
+                        {i ? <a href={`#inputs-${o.limit_id}`} className="-my-3 ml-auto inline-flex min-h-[40px] items-center whitespace-nowrap text-accent-cyan hover:underline">full trade inputs ↓</a> : null}
                       </TicketFoot>
                     </Ticket>
                   );
                 })}
               </div>
             )}
+            {/* the side-by-side table: every limit incl. paper. Hidden on a phone only when the tickets above already show each row. */}
+            <div className={limits.open.length > 0 ? "hidden md:block" : ""}>
             <Table
               head={["Coin", "Side", "Limit", "Stop", "TP1", "TP2", "R : R", "Size", "Status", "Expires", "Updated"]}
               align={["l", "l", "r", "r", "r", "r", "r", "r", "l", "l", "l"]}
@@ -301,6 +314,7 @@ export default async function LeveragePage() {
               ])}
               empty="No resting limits. Tell Grok when you place one and it shows up here with a TradingView alert at its price."
             />
+            </div>
             {yourLimits.some((o) => (o as typeof o & { invalid_if?: string | null }).invalid_if) && (
               <div className="mt-3 space-y-1.5 rounded-lg border border-amber-400/20 bg-amber-400/[0.04] px-3 py-2 text-[13px] text-white/80">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-200/80">Invalid if → cancel the limit (TradingView pings you)</div>
@@ -313,47 +327,68 @@ export default async function LeveragePage() {
             {sizing && limits.open.some((o) => inputsFor(o)) && (
               <Section
                 title="Trade inputs"
-                right={<span>balance {money(sizing.equity)}{sizing.equityAt ? ` · reported ${whenShort(sizing.equityAt)}` : ""}</span>}
+                right={<span className="font-mono text-[11.5px] tabular-nums text-white/60">sized on balance <span className="text-white/85">{money(sizing.equity)}</span>{sizing.equityAt ? ` · reported ${whenShort(sizing.equityAt)} (${ago(sizing.equityAt)})` : ""}</span>}
               >
                 <div className="grid gap-2">
                   {limits.open.map((o) => {
                     const i = inputsFor(o);
                     if (!i) return null;
                     const sideWord = o.direction === "long" ? "Buy" : "Sell";
+                    const long = o.direction === "long";
                     return (
                       <div key={o.limit_id} id={`inputs-${o.limit_id}`} className="scroll-mt-32">
                         <Expander
                           summary={
-                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span>
-                                <strong className="text-white">{o.symbol}</strong> {sideWord.toLowerCase()} limit <Mono>{px2(o.limit_price)}</Mono> →{" "}
-                                <strong className="text-white">{i.qty} {o.symbol}</strong> · {i.leverage}x · margin {money(i.margin)} · risk {money(i.riskUsd)} ({num(i.riskPct, 2)}%)
-                                {i.notes.length > 0 && <> · <Badge tone="amber">{i.notes.length} note{i.notes.length > 1 ? "s" : ""}</Badge></>}
+                            <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                              <span className="whitespace-nowrap">
+                                <strong className="text-white">{o.symbol}</strong>{" "}
+                                <span className={`text-[12px] font-semibold tracking-wide ${long ? "text-accent-green" : "text-rose-300"}`}>{long ? "▲ BUY" : "▼ SELL"} LIMIT</span>{" "}
+                                <span className="fig font-mono font-semibold text-white">{px2(o.limit_price)}</span>
                               </span>
+                              <span className="font-mono text-[12px] tabular-nums text-white/55">
+                                <span className="text-white/85">{i.qty} {o.symbol}</span> · {i.leverage}x · margin {money(i.margin)} · risk <span className="text-rose-300">{money(i.riskUsd)}</span> ({num(i.riskPct, 2)}%)
+                              </span>
+                              <Badge tone={o.origin === "paper" ? "gray" : "cyan"}>{o.origin === "paper" ? "paper" : o.origin === "moonbag" ? "Moonbag pick" : "yours"}</Badge>
+                              {i.notes.length > 0 && <Badge tone="amber">{i.notes.length} note{i.notes.length > 1 ? "s" : ""}</Badge>}
                             </span>
                           }
                         >
-                          <div className="space-y-0.5 text-[13px] text-white/80">
-                            {i.plan.map((x) => <div key={x}>{x}</div>)}
+                          {/* laid out like BloFin's order form: what to type (Order), what it commits (Position), how it comes off (Exits) */}
+                          <div className="-ml-[22px] sm:ml-0">
+                            <div className="space-y-0.5 text-[13px] leading-snug text-white/80">
+                              {i.plan.map((x) => <div key={x}>{x}</div>)}
+                            </div>
+                            <TicketRow className="mt-3" label="Order · limit · cross margin">
+                              <TicketField k={`${sideWord} limit`} v={px2(o.limit_price)} />
+                              <TicketField k="Stop loss" v={px2(o.current_stop ?? o.stop)} sub={`${num(i.stopPct, 2)}% from the limit`} cls="text-rose-300" />
+                              <TicketField k="TP1" v={px2(o.tp1)} sub={fmtRR(o.plan_r == null ? null : Number(o.plan_r))} cls="text-accent-green" />
+                              <TicketField k="TP2 · runner" v={px2(o.tp2)} cls="text-accent-green" />
+                            </TicketRow>
+                            <TicketRow className="mt-3" label={`Position · set BloFin's size unit to ${o.symbol}`} cols={5}>
+                              <TicketField k="Size" v={`${i.qty} ${o.symbol}`} sub={`≈ ${money(i.notional)}`} />
+                              <TicketField k="Leverage" v={`${i.leverage}x`} sub={`max ${i.ceiling}x`} />
+                              <TicketField k="Margin" v={money(i.margin)} />
+                              <TicketField k="Risk" v={money(i.riskUsd)} sub={`${num(i.riskPct, 2)}% of ${money(sizing.equity)}`} cls="text-rose-300" />
+                              <TicketField k="Liq ≈" v={px2(i.liq)} sub={i.liqOk ? "beyond 1.25× stop" : "⚠ too close to stop"} cls={i.liqOk ? "text-amber-200" : "text-rose-300"} />
+                            </TicketRow>
+                            <TicketRow className="mt-3" label="Exits · three take-profits" cols={3}>
+                              <TicketField k="+1R · take 50%" v={px2(i.halfAt)} sub={`${i.qtyHalf} ${o.symbol} · then stop to entry`} cls="text-accent-green" />
+                              <TicketField k="TP1 · take 30%" v={px2(o.tp1)} sub={`${i.qtyTp1} ${o.symbol} · ${fmtRR(o.plan_r == null ? null : Number(o.plan_r))}`} cls="text-accent-green" />
+                              <TicketField k="TP2 · last 20%" v={px2(o.tp2)} sub={`${i.qtyTp2} ${o.symbol}`} cls="text-accent-green" />
+                            </TicketRow>
+                            <TicketRow className="mt-3" label="Quick mode instead · one target">
+                              <TicketField k="Take profit · 2R" v={px2(i.quickTp)} cls="text-accent-green" />
+                              <TicketField k="Stop to entry at +1R" v={px2(i.quickBe)} />
+                            </TicketRow>
+                            <div className="mt-3 rounded-md bg-amber-300/[0.06] px-2.5 py-1.5 text-[12.5px] leading-snug text-amber-100/90"><strong className="text-amber-100">Cancel:</strong> {o.expires_at ? `${whenShort(o.expires_at)} if not filled, ` : ""}or if price reaches TP1 first</div>
+                            {i.notes.length > 0 && <Note className="mt-2">{i.notes.join(" · ")}</Note>}
+                            <TicketFoot>
+                              <Updated label="order" at={o.updated_at} cadenceH={24} verb="updated" />
+                              <span>balance {money(sizing.equity)}{sizing.equityAt ? ` · reported ${whenShort(sizing.equityAt)}` : ""}</span>
+                              <Id>{o.limit_id}</Id>
+                            </TicketFoot>
+                            <div className="mt-2 text-[12px] text-white/45">After you place it, tell Grok so it records the order.</div>
                           </div>
-                          <KV
-                            className="mt-3"
-                            cols={2}
-                            rows={[
-                              ["Order", `${sideWord} limit ${px2(o.limit_price)} · cross`],
-                              ["Size", `${i.qty} ${o.symbol} (≈ ${money(i.notional)}) — set BloFin's size unit to ${o.symbol}`],
-                              ["Leverage", `${i.leverage}x (max ${i.ceiling}x) · margin ${money(i.margin)}`],
-                              ["Stop loss", `${px2(o.current_stop ?? o.stop)} (${num(i.stopPct, 2)}%) · liq ≈ ${px2(i.liq)}${i.liqOk ? "" : " ⚠"}`],
-                              ["+1R", `${px2(i.halfAt)}: take ${i.qtyHalf} ${o.symbol} (50%), stop to entry`],
-                              ["TP1", `${px2(o.tp1)} for ${i.qtyTp1} ${o.symbol} (30% · ${fmtRR(o.plan_r == null ? null : Number(o.plan_r))})`],
-                              ["TP2", `${px2(o.tp2)} for ${i.qtyTp2} ${o.symbol} (last 20%)`],
-                              ["Risk", `${money(i.riskUsd)} = ${num(i.riskPct, 2)}% of ${money(sizing.equity)}`],
-                              ["Quick mode", `TP ${px2(i.quickTp)} (2R), stop to entry at +1R (${px2(i.quickBe)})`],
-                              ["Cancel", `${o.expires_at ? `${whenShort(o.expires_at)} if not filled, ` : ""}or if price reaches TP1 first`],
-                            ]}
-                          />
-                          {i.notes.length > 0 && <Note className="mt-2">{i.notes.join(" · ")}</Note>}
-                          <div className="mt-3 text-[12px] text-white/45">After you place it, tell Grok so it records the order.</div>
                         </Expander>
                       </div>
                     );
@@ -364,15 +399,27 @@ export default async function LeveragePage() {
             )}
             {limits.scoreboard.length > 0 && (
               <Section title="Limit scoreboard" right={<span>feeds the Saturday review</span>}>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {limits.scoreboard.map((b) => (
-                    <div key={b.origin} className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3 text-[13px]">
-                      <div className="text-[11px] uppercase tracking-[0.12em] text-white/45">{b.origin === "paper" ? "Moonbag paper" : b.origin === "moonbag" ? "Moonbag picks you placed" : "Your own limits"}</div>
-                      <div className="mt-1 text-white/85">{b.placed} placed · {b.filled} filled · {b.closed} closed</div>
-                      <div className="text-white/70">{b.targets} target · {b.breakevens} break-even · {b.stops} stop</div>
-                      <div className={Number(b.avg_r) > 0 ? "text-accent-green" : Number(b.avg_r) < 0 ? "text-rose-300" : "text-white/50"}>avg {b.avg_r == null ? "—" : `${Number(b.avg_r).toFixed(2)}R`} · total {b.total_r == null ? "—" : `${Number(b.total_r).toFixed(1)}R`}</div>
-                    </div>
-                  ))}
+                <div className="grid gap-3 lg:grid-cols-3">
+                  {limits.scoreboard.map((b) => {
+                    const rTone = Number(b.avg_r) > 0 ? "text-accent-green" : Number(b.avg_r) < 0 ? "text-rose-300" : "text-white/50";
+                    return (
+                      <div key={b.origin} className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">{b.origin === "paper" ? "Moonbag paper" : b.origin === "moonbag" ? "Moonbag picks you placed" : "Your own limits"}</div>
+                          <div className={`fig font-mono text-[17px] font-semibold leading-none ${rTone}`}>{b.avg_r == null ? "—" : `${Number(b.avg_r).toFixed(2)}R`} <span className="text-[11px] font-normal tracking-normal text-white/40">avg</span></div>
+                        </div>
+                        <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-2.5">
+                          <TicketField k="Placed" v={b.placed} cls="text-white/85" />
+                          <TicketField k="Filled" v={b.filled} cls="text-white/85" />
+                          <TicketField k="Closed" v={b.closed} cls="text-white/85" />
+                          <TicketField k="Target" v={b.targets} cls="text-accent-green" />
+                          <TicketField k="Break-even" v={b.breakevens} cls="text-white/70" />
+                          <TicketField k="Stop" v={b.stops} cls="text-rose-300" />
+                        </div>
+                        <div className="mt-3 border-t border-white/[0.06] pt-2 font-mono text-[11.5px] tabular-nums text-white/45">total <span className={rTone}>{b.total_r == null ? "—" : `${Number(b.total_r).toFixed(1)}R`}</span> across {b.closed} closed</div>
+                      </div>
+                    );
+                  })}
                 </div>
               </Section>
             )}
@@ -895,16 +942,12 @@ function SignalCard({ s, max, live, stored }: { s: LevSignal; max?: Record<strin
   const label = signalLabel(s);
   const alert = label === "DESK ALERT";
   return (
-    <Tile tone={alert ? "accent" : undefined}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <strong className="text-[15px] text-white">{s.asset}</strong>
-          <Badge tone={biasTone(s.direction)}>{biasGlyph(s.direction)} {s.direction}</Badge>
-          <Badge tone={signalTone(s.status)} dot>{s.status}</Badge>
-          <Badge tone={alert ? "green" : "gray"}>{label}</Badge>
-        </div>
-        <Badge tone={gradeTone(s.confidence_grade)}>grade {s.confidence_grade} · {num(s.confidence_score, 0)}/100</Badge>
-      </div>
+    <Ticket tone={alert ? "ready" : "plain"}>
+      {/* the same ticket object as the A+ card, Sweep ticket and resting limit: head, ORDER rail, POSITION rail, clocks in the foot */}
+      <TicketHead coin={s.asset} side={s.direction} right={<Badge tone={gradeTone(s.confidence_grade)}>grade {s.confidence_grade} · {num(s.confidence_score, 0)}/100</Badge>}>
+        <Badge tone={signalTone(s.status)} dot>{s.status}</Badge>
+        <Badge tone={alert ? "green" : "gray"}>{label}</Badge>
+      </TicketHead>
       <div className="mt-1 text-[12.5px] text-white/50"><Mono className="text-white/60">{s.setup_id}</Mono>{s.timeframe ? ` · ${s.timeframe}` : ""}</div>
       {s.trigger_condition && <LongText text={s.trigger_condition} label="Trigger:" max={150} className="mt-2 text-[13.5px] leading-snug text-white/85" />}
 
@@ -916,16 +959,18 @@ function SignalCard({ s, max, live, stored }: { s: LevSignal; max?: Record<strin
         <LiveMetric symbol={s.asset} kind="crypto" initial={live} stored={stored} metric="distPct" level={s.trigger_price ?? s.entry} />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Cell k="Entry" v={num(s.entry)} />
-        <Cell k="Stop" v={num(s.stop)} tone="red" />
-        <Cell k={`TP1 (${num(s.rr_tp1, 1)}R)`} v={num(s.tp1)} tone="green" />
-        <Cell k="R : R" v={fmtRR(s.rr_tp1)} />
-        <Cell k="Size" v={s.quantity != null ? `${num(s.quantity, 4)} (${money(s.notional)})` : "—"} />
-        <Cell k="Leverage · margin" v={s.leverage != null ? `${num(s.leverage, 0)}x · ${money(s.margin)}` : "—"} />
-        <Cell k="Risk $" v={money(s.risk_dollars)} />
-        <Cell k="Account % (stop / TP1)" v={s.risk_percent != null ? `${fmtPct(-Number(s.risk_percent))} / ${fmtPct(Number(s.risk_percent) * Number(s.rr_tp1 ?? 0))}` : "—"} />
-      </div>
+      <TicketRow className="mt-3" label="Order">
+        <TicketField k="Entry" v={num(s.entry)} />
+        <TicketField k="Stop" v={num(s.stop)} cls="text-rose-300" />
+        <TicketField k="TP1" v={num(s.tp1)} sub={`${num(s.rr_tp1, 1)}R`} cls="text-accent-green" />
+        <TicketField k="R : R" v={fmtRR(s.rr_tp1)} />
+      </TicketRow>
+      <TicketRow className="mt-3" label="Position">
+        <TicketField k="Size" v={s.quantity != null ? num(s.quantity, 4) : "—"} sub={s.quantity != null ? money(s.notional) : undefined} />
+        <TicketField k="Leverage" v={s.leverage != null ? `${num(s.leverage, 0)}x` : "—"} sub={s.leverage != null ? `margin ${money(s.margin)}` : undefined} />
+        <TicketField k="Risk $" v={money(s.risk_dollars)} cls="text-rose-300" />
+        <TicketField k="Account %" v={s.risk_percent != null ? `${fmtPct(-Number(s.risk_percent))} / ${fmtPct(Number(s.risk_percent) * Number(s.rr_tp1 ?? 0))}` : "—"} sub="at stop / at TP1" />
+      </TicketRow>
       {(s.tp2 || s.tp3) && <div className="mt-2 text-[12.5px] text-white/50">Runner targets: <span className="font-mono tabular-nums text-white/70">{[s.tp2, s.tp3].filter(Boolean).map((x) => num(x)).join(" · ")}</span></div>}
 
       {!!comps.length && (
@@ -941,10 +986,11 @@ function SignalCard({ s, max, live, stored }: { s: LevSignal; max?: Record<strin
         <LongText text={s.reasoning} label="Why:" max={160} className="text-[13px] leading-relaxed text-white/70" />
         <LongText text={s.evidence_against} label="Wrong if:" max={140} className="text-[13px] leading-relaxed text-white/70" />
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <TicketFoot>
+        <span>setup logged {whenShort(s.created_at)} ({ago(s.created_at)})</span>
+        {s.expires_at && <span>expires {when(s.expires_at)}</span>}
         <Id>{s.signal_id}</Id>
-        {s.expires_at && <Mono>· expires {when(s.expires_at)}</Mono>}
-      </div>
-    </Tile>
+      </TicketFoot>
+    </Ticket>
   );
 }
