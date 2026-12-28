@@ -8,6 +8,27 @@ Auth header on every call: `Authorization: Bearer <key>`
 
 Chat history is never the source of truth. These records are (spec §15, §25).
 
+## UPDATE 2026-12-28 — WHAT CHANGED 12/21–12/26 (overrides anything older below that disagrees)
+
+**1. Two slots and swaps (CR-174, 12/21; Stavros: "yes i want 1-2 trades, based on ranking, and if a better setup comes along, we can replace open limit orders").** Replaces "one trade at a time". On a 2-shot account, up to 2 working trades at once, resting limits and open positions counted together (`prop_pass_rules.max_slots = 2`). Best EV / rating first. Floor watch: the second trade is sized inside the room left after the first one's worst case (stop + fees + 0.1% slippage), so a double stop cannot cross the floor. With both slots used, a setup at least +0.15R EV and +15 rating better than the weakest RESTING limit comes as SWAP CANDIDATE (cancel that limit, then place this), sized as if that limit were gone. A filled position is never swapped.
+
+**2. Market gate at +0.10R with 30+ trades (CR-177, live 12/23 7:28 AM Phoenix; Stavros: "yes, but only for strategies with at least 30 trades of history", then "yes" to switching it on).** Replaces the +0.35R / 29-trade bar everywhere (A+, standby gate, desk):
+- A strategy side sends when its tested record in the market type on now has 30+ trades, +0.10R or better, both halves positive, positive in at least half the years with 5+ trades, t ≥ 1.65.
+- The exact trend + volatility type wins: if it has 30+ trades and is below +0.10R, the side stays off even if a broader type passes.
+- A+ config `prop_aplus_config` = +0.10R / 30. Desk EV floor = +0.10R (was +0.20R).
+- Paper blocks still win over a tested record (h30s2bo, h60s2bo, breakout_4h, pd_dev, pd_trend_core, trend_pullback_4h, monday_dev). Retired (`off`) strategies stay off; only `paper` ones can move to standby.
+- Grok's #2217 asked for no 30-trade minimum. Stavros's own words in Cowork keep it.
+
+**3. Who sends now (BTC −17%/30 days, downtrend, high volatility):** 1H and 4H "fade of a coin that outran BTC" shorts (`rf1h_pump` 48 trades +0.31R, `rf4h_pump` 99 trades +0.34R in this market type), Monday range breakout, Gold daily breakout, his plans. No long qualifies in a high-volatility downtrend. When BTC's trend turns up, the uptrend longs (rs4h_bo, ladder_4h, daily breakouts) switch on by themselves; `pb1h_long` (standby) only when BTC is up 15%+ over 30 days. `fbo4h_short` (failed 7-day-high breakout) is paper and lab-only, never sent.
+
+**4. Pump-fade desk window (12/23).** For rf1h_pump / rf4h_pump only, the desk sends with 10 minutes or more left (others need 30), and a short still goes out while price is up to 1% above the entry: the sell limit fills at once at the same or a better price; stop and size stay as planned.
+
+**5. Exits: his call at support/resistance (12/26; Stavros: "i will let runners run, but if we hit support/resistance, i may close position depending on my view of market. this shouldnt be a rule break but lets track me vs target").** Target stays 2R and runners run, but an early close at support/resistance is NOT a deviation; do not flag it as one. Log it and compare: view `v_prop_exit_vs_plan` puts each closed Breakout trade from a desk setup next to the same setup held to stop/target (`his_r`, `plan_r`, `his_edge_r`, `his_edge_usd`). Report "his exits vs plan" in the 72h review. First read (12/26, 9 graded): his exits +6.6R better than holding; only BCH 11/29 was worse.
+
+**6. Fills and results (12/23–12/24, Grok #2252).** A price touch is "TOUCHED — UNCONFIRMED", never "filled", until Grok posts `FILL CONFIRMED <setup_id>` from his screenshot or his own words. A RESULT from a price touch is void if he cancelled (ZEC 12/23 was corrected to cancelled). The hourly writer still prints the old "+0.35R/29+" line and can say FILLED from a touch: that is CR-179, still to build.
+
+**7. Records.** Closed Breakout trades are written to `trades` (venue breakout, setup id in `origin_notes`) from Grok's RESULT CONFIRMED notes, and each confirmed balance goes to `prop_snapshots`. 10K-2 after ENA (+$231.81) and ZEC (+$172.84): $10,105.13, $705 above the floor, $895 to target. Next shot after a win: up to $270, capped by the room.
+
 ## UPDATE 2026-12-18 — EVAL-TO-PAYOUT ROI (CR-169; Stavros: "from here on out lets use this math - the ROI is getting payout to cover failed evals")
 
 - **BRK-PRO-10K-2 now uses the 2-shot sizing** (2.7% of start, 2.0% after a loss, one trade at a time, hold to 2R). Nothing new is sent until its open trades close. The next eval is seeded the same way (`mb_seed_two_shot`).

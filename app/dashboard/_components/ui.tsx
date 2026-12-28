@@ -190,7 +190,7 @@ export function TicketHead({ coin, side, children, right }: { coin: ReactNode; s
 export function TicketField({ k, v, sub, cls = "text-white" }: { k: ReactNode; v: ReactNode; sub?: ReactNode; cls?: string }) {
   return (
     <div className="min-w-0 border-l border-white/[0.1] py-0.5 pl-2.5">
-      <div className="text-[10.5px] uppercase leading-tight tracking-[0.12em] text-white/40">{k}</div>
+      <div className="text-[11px] uppercase leading-tight tracking-[0.12em] text-white/40">{k}</div>
       <div className={`fig mt-1 break-words font-mono text-[15px] font-semibold leading-tight ${cls}`}>{v}</div>
       {sub && <div className="mt-0.5 break-words font-mono text-[11px] leading-snug tabular-nums text-white/45">{sub}</div>}
     </div>
