@@ -1,0 +1,74 @@
+tests 3072
+finalists 60
+long  btc+15    div obv 4h mkt             wick|3R|240h  pre 0.57/376 t4.7    17-22 0.51/151 t2.9   23-25 0.61/225 t3.8   2026 0.22/55 t0.8
+long  btc+15    div obv 4h lim             wick|3R|240h  pre 0.56/369 t4.7    17-22 0.46/147 t2.6   23-25 0.62/222 t3.9   2026 0.26/55 t0.9
+long  btc+15    div obv 4h lim             wick|2R|120h  pre 0.37/397 t4.1    17-22 0.25/156 t2.0   23-25 0.44/241 t3.7   2026 -0.01/56 t-0.1
+long  btc+15    div obv 4h mkt             wick|2R|120h  pre 0.37/405 t4.1    17-22 0.28/160 t2.2   23-25 0.44/245 t3.6   2026 -0.05/56 t-0.2
+long  btc+15    monthVWAP reclaim 1h lim   wick|3R|240h  pre 0.49/278 t3.9    17-22 0.54/115 t3.0   23-25 0.45/163 t2.6   2026 0.84/46 t2.6
+long  btc+15    monthVWAP reclaim 4h mkt   wick|2R|120h  pre 0.42/295 t3.7    17-22 0.41/118 t3.5   23-25 0.43/177 t2.5   2026 0.81/48 t3.0
+long  btc+15    weekVWAP reclaim 4h mkt    wick|3R|240h  pre 0.54/379 t3.6    17-22 0.68/160 t3.8   23-25 0.43/219 t2.0   2026 0.79/54 t1.2
+long  btc+15    fvg1 4h lim                5%|2R|120h    pre 0.32/310 t3.6    17-22 0.32/139 t2.5   23-25 0.32/171 t2.6   2026 0.60/37 t2.8
+long  btc+15    div obv 4h lim             5%|3R|240h    pre 0.47/387 t3.5    17-22 0.33/150 t1.9   23-25 0.55/237 t3.0   2026 0.73/48 t2.2
+long  btc+15    monthVWAP reclaim 1h mkt   wick|3R|240h  pre 0.53/304 t3.5    17-22 0.59/125 t3.6   23-25 0.49/179 t2.1   2026 1.11/55 t3.0
+long  btc+15    fvg0.5 1h lim              5%|3R|240h    pre 0.22/1684 t3.5   17-22 0.20/785 t2.6   23-25 0.24/899 t2.5   2026 0.52/165 t2.4
+long  btc+15    div obv 4h mkt             5%|3R|240h    pre 0.47/393 t3.5    17-22 0.35/153 t1.9   23-25 0.55/240 t2.9   2026 0.71/48 t2.1
+long  btc+15    weekVWAP reclaim 4h lim    wick|3R|240h  pre 0.49/308 t3.4    17-22 0.57/135 t3.2   23-25 0.43/173 t2.0   2026 0.46/44 t0.8
+long  btc+15    pdSFP 1h lim               5%|3R|240h    pre 0.30/928 t3.4    17-22 0.32/402 t2.9   23-25 0.28/526 t2.2   2026 0.66/103 t2.6
+long  btc+15    weekVWAP reclaim 1h mkt    wick|3R|240h  pre 0.44/466 t3.3    17-22 0.56/199 t3.4   23-25 0.35/267 t1.8   2026 0.59/68 t1.1
+long  btc+15    monthVWAP reclaim 4h lim   wick|2R|120h  pre 0.31/240 t3.3    17-22 0.33/98 t2.4    23-25 0.30/142 t2.3   2026 0.67/31 t2.1
+long  btc+15    monthVWAP reclaim 1h mkt   wick|2R|120h  pre 0.34/342 t3.3    17-22 0.33/142 t2.9   23-25 0.35/200 t2.2   2026 0.67/57 t1.8
+long  btc+15    monthVWAP reclaim 4h mkt   wick|3R|240h  pre 0.48/265 t3.2    17-22 0.56/108 t3.4   23-25 0.42/157 t1.9   2026 1.24/45 t3.6
+long  btc+15    pdSFP 4h mkt               5%|3R|240h    pre 0.29/1167 t3.2   17-22 0.34/522 t3.0   23-25 0.25/645 t1.9   2026 0.42/121 t1.6
+long  btc+15    monthVWAP reclaim 4h lim   5%|2R|120h    pre 0.35/255 t3.2    17-22 0.42/106 t2.5   23-25 0.30/149 t2.1   2026 0.58/31 t1.5
+long  btc+15    pdSFP 1h mkt               5%|3R|240h    pre 0.29/1065 t3.2   17-22 0.26/464 t2.5   23-25 0.30/601 t2.3   2026 0.51/114 t2.1
+long  btc+15    fvg0.5 4h lim              wick|3R|240h  pre 0.27/712 t3.2    17-22 0.27/343 t2.4   23-25 0.26/369 t2.2   2026 0.34/78 t1.5
+long  btc+15    fvg1 1h lim                5%|2R|120h    pre 0.20/924 t3.2    17-22 0.18/464 t2.5   23-25 0.22/460 t2.2   2026 0.30/118 t1.5
+long  btc+15    div obv 4h lim             5%|2R|120h    pre 0.30/408 t3.2    17-22 0.16/159 t1.2   23-25 0.39/249 t3.1   2026 0.36/51 t1.2
+long  btc+15    monthVWAP reclaim 4h lim   wick|3R|240h  pre 0.43/224 t3.2    17-22 0.55/95 t2.9    23-25 0.35/129 t1.9   2026 0.92/31 t2.7
+long  btc+15    div obv 4h mkt             5%|2R|120h    pre 0.30/414 t3.2    17-22 0.16/162 t1.2   23-25 0.39/252 t3.1   2026 0.35/52 t1.2
+long  btc+15    fvg1 4h lim                5%|3R|240h    pre 0.37/305 t3.2    17-22 0.27/141 t1.6   23-25 0.46/164 t2.8   2026 0.58/37 t2.0
+long  btc+15    monthVWAP reclaim 1h lim   wick|2R|120h  pre 0.28/307 t3.1    17-22 0.25/127 t2.1   23-25 0.30/180 t2.3   2026 0.53/47 t1.4
+long  btc+15    fvg0.5 4h lim              5%|2R|120h    pre 0.19/825 t3.1    17-22 0.22/389 t2.6   23-25 0.16/436 t1.8   2026 0.51/87 t2.8
+long  btc+15    pdSFP 4h lim               5%|3R|240h    pre 0.29/931 t3.1    17-22 0.37/415 t3.0   23-25 0.22/516 t1.6   2026 0.80/98 t2.1
+long  btc+15    weekVWAP reclaim 1h lim    wick|3R|240h  pre 0.40/426 t3.0    17-22 0.49/179 t2.9   23-25 0.34/247 t1.8   2026 0.49/62 t0.9
+long  btc+15    fvg0.5 4h lim              5%|3R|240h    pre 0.24/768 t3.0    17-22 0.25/364 t2.3   23-25 0.24/404 t2.0   2026 0.66/81 t2.4
+long  btc+15    weekVWAP reclaim 4h mkt    wick|2R|120h  pre 0.24/427 t3.0    17-22 0.30/183 t2.8   23-25 0.19/244 t1.7   2026 0.31/60 t0.6
+long  btc+15    fvg1 1h lim                wick|3R|240h  pre 0.24/950 t2.9    17-22 0.32/466 t3.2   23-25 0.16/484 t1.2   2026 0.17/135 t0.7
+long  btc+15    weekVWAP reclaim 1h mkt    5%|3R|240h    pre 0.37/537 t2.9    17-22 0.34/236 t1.9   23-25 0.40/301 t2.2   2026 0.87/70 t1.7
+long  btc+15    fvg1 4h lim                wick|2R|120h  pre 0.22/315 t2.8    17-22 0.17/147 t1.5   23-25 0.26/168 t2.5   2026 0.79/36 t3.0
+long  btc+15    weekVWAP reclaim 1h mkt    wick|2R|120h  pre 0.25/523 t2.8    17-22 0.32/232 t2.8   23-25 0.19/291 t1.5   2026 0.25/78 t0.6
+long  btc+15    weekVWAP reclaim 4h lim    5%|3R|240h    pre 0.42/339 t2.8    17-22 0.46/150 t2.3   23-25 0.40/189 t1.8   2026 0.72/43 t1.7
+long  btc+15    weekVWAP reclaim 1h lim    5%|3R|240h    pre 0.38/472 t2.8    17-22 0.32/206 t1.8   23-25 0.42/266 t2.2   2026 0.98/58 t2.4
+long  btc+15    fvg0.5 1h lim              5%|2R|120h    pre 0.13/2008 t2.8   17-22 0.12/939 t2.1   23-25 0.14/1069 t2.0  2026 0.25/199 t1.3
+long  chop/low  div both 1h lim            5%|2R|120h    pre 0.57/130 t3.3    17-22 0.18/39 t0.7    23-25 0.74/91 t3.6    2026 -0.50/18 t-2.7
+long  chop/low  div both 1h mkt            5%|2R|120h    pre 0.55/132 t3.3    17-22 0.20/40 t0.8    23-25 0.70/92 t3.5    2026 -0.52/18 t-2.8
+long  up/high   fvg0.5 4h lim              wick|3R|240h  pre 0.31/498 t3.3    17-22 0.40/203 t2.6   23-25 0.25/295 t2.1   2026 0.17/144 t0.7
+long  up/high   fvg0.5 4h lim              wick|2R|120h  pre 0.20/566 t3.1    17-22 0.23/223 t2.1   23-25 0.18/343 t2.3   2026 0.08/166 t0.5
+long  up/high   fvg0.5 4h lim              5%|3R|240h    pre 0.29/535 t3.1    17-22 0.31/203 t2.2   23-25 0.27/332 t2.2   2026 0.24/140 t0.9
+long  up/low    monthVWAP reclaim 4h mkt   wick|3R|240h  pre 0.64/408 t4.1    17-22 0.89/89 t3.8    23-25 0.57/319 t3.0   2026 0.42/116 t1.4
+long  up/low    monthVWAP reclaim 4h mkt   wick|2R|120h  pre 0.45/434 t4.0    17-22 0.65/94 t4.0    23-25 0.39/340 t2.9   2026 0.35/121 t1.5
+long  up/low    monthVWAP reclaim 4h lim   wick|3R|240h  pre 0.59/334 t4.0    17-22 0.88/74 t3.7    23-25 0.51/260 t2.9   2026 0.07/88 t0.3
+long  up/low    monthVWAP reclaim 4h lim   5%|3R|240h    pre 0.60/345 t4.0    17-22 0.88/75 t3.6    23-25 0.52/270 t2.9   2026 0.14/90 t0.5
+long  up/low    monthVWAP reclaim 4h mkt   5%|2R|120h    pre 0.44/444 t3.7    17-22 0.54/95 t3.3    23-25 0.42/349 t2.9   2026 0.27/127 t1.0
+long  up/low    monthVWAP reclaim 4h mkt   5%|3R|240h    pre 0.63/432 t3.6    17-22 0.72/92 t3.5    23-25 0.61/340 t2.8   2026 0.44/123 t1.1
+long  up/low    monthVWAP reclaim 4h lim   5%|2R|120h    pre 0.39/352 t3.5    17-22 0.60/77 t3.2    23-25 0.33/275 t2.5   2026 0.02/89 t0.1
+long  up/low    monthVWAP reclaim 4h lim   wick|2R|120h  pre 0.36/347 t3.4    17-22 0.62/76 t3.6    23-25 0.29/271 t2.3   2026 0.08/89 t0.5
+long  up/low    monthVWAP reclaim 1h mkt   5%|3R|240h    pre 0.56/486 t3.4    17-22 0.63/105 t2.7   23-25 0.54/381 t2.7   2026 0.43/141 t1.2
+long  up/low    monthVWAP reclaim 1h lim   5%|3R|240h    pre 0.50/423 t3.2    17-22 0.57/87 t2.7    23-25 0.49/336 t2.6   2026 0.34/124 t1.1
+long  up/low    monthVWAP reclaim 1h mkt   wick|3R|240h  pre 0.54/453 t3.2    17-22 0.70/99 t3.2    23-25 0.49/354 t2.4   2026 0.35/132 t1.1
+long  up/low    monthVWAP reclaim 1h mkt   5%|2R|120h    pre 0.35/509 t3.1    17-22 0.39/113 t2.2   23-25 0.34/396 t2.5   2026 0.20/147 t0.7
+long  up/low    monthVWAP reclaim 1h lim   wick|3R|240h  pre 0.45/405 t3.0    17-22 0.67/86 t3.3    23-25 0.39/319 t2.1   2026 0.24/120 t0.9
+long  up/low    monthVWAP reclaim 1h mkt   wick|2R|120h  pre 0.32/494 t2.9    17-22 0.46/110 t3.2   23-25 0.28/384 t2.0   2026 0.17/141 t0.7
+long  up/low    monthVWAP reclaim 1h lim   5%|2R|120h    pre 0.31/443 t2.8    17-22 0.39/91 t2.2    23-25 0.29/352 t2.2   2026 0.13/127 t0.6
+
+best pre-2026 in down/high
+long weekVWAP reclaim 4h lim wick|2R|120h 0.09/356 t0.8
+long weekVWAP reclaim 4h lim wick|3R|240h 0.11/330 t0.7
+long weekVWAP reclaim 4h mkt wick|3R|240h 0.10/373 t0.6
+long monthVWAP reclaim 1h lim wick|3R|240h 0.06/361 t0.5
+long weekVWAP reclaim 4h lim 5%|2R|120h 0.06/371 t0.5
+short monthVWAP reclaim 4h lim 5%|3R|240h 0.44/252 t2.5
+short monthVWAP reclaim 4h lim wick|3R|240h 0.33/221 t2.2
+short monthVWAP reclaim 4h lim 5%|2R|120h 0.26/250 t2.1
+short monthVWAP reclaim 4h mkt wick|3R|240h 0.29/251 t1.8
+short monthVWAP reclaim 1h lim wick|3R|240h 0.24/277 t1.7

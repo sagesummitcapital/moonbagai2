@@ -1,0 +1,7 @@
+// rows at the desk's real 2R target; s24 (daily, limit good 24h) and v4 (4H, limit good 4h)
+const fs=require('fs'),L=require('./lib'),D=864e5;const J=f=>JSON.parse(fs.readFileSync(f));const C='BTC,ETH,SOL,XRP,BNB,DOGE,AVAX,LINK,SUI,HYPE,AAVE,APT,ARB,BCH,DOT,ENA,INJ,LTC,NEAR,OP,SEI,TIA,UNI,ZEC'.split(',');
+const N=J('sfp/live_new.json'),O=J('sfp/live_old.json');const m=q=>q.length?q.reduce((a,z)=>a+z[1],0)/q.length:NaN;
+const dly={};const tr=(a,t,d)=>{const b=dly[a]??=L.agg(L.load(a),24);const x=b.filter(k=>k.t<Math.floor(t/D)*D).slice(-50).map(k=>k.c);if(x.length<50)return'n/a';const c=x.at(-1),s2=x.slice(-20).reduce((p,q)=>p+q)/20,s5=x.reduce((p,q)=>p+q)/50;const u=c>s2&&s2>s5,dn=c<s2&&s2<s5;return d>0?(u?'with':dn?'against':'mixed'):(dn?'with':u?'against':'mixed')};
+for(const [n,T0,d] of [['sfp',[...O.s24,...N.s24],-1],['vwap',N.v4,1]]){const T=T0.sort((a,b)=>a[0]-b[0]);fs.writeFileSync('sfp/rows_'+n+'.txt',T.map(z=>[C.indexOf(z[2])+1,z[0]/36e5,Math.round((z[3]-z[0])/36e5),Math.round(z[4]*1e4),Math.round(z[1]*100)].join(',')).join(';'));
+const h=T.length>>1,y={};for(const z of T)(y[new Date(z[0]).getUTCFullYear()]??=[]).push(z);console.log(n,T.length,m(T).toFixed(3),'badcoin',T.filter(z=>!C.includes(z[2])).length,'halves',m(T.slice(0,h)).toFixed(2),m(T.slice(h)).toFixed(2),Object.entries(y).map(([k,v])=>k+' '+m(v).toFixed(2)+'/'+v.length).join(' '));
+const g={};for(const z of (n==='sfp'?N.s24:T))(g[tr(z[2],z[0],d)]??=[]).push(z);console.log('  coin own trend (2023+):',Object.entries(g).map(([k,v])=>k+' '+m(v).toFixed(2)+'/'+v.length).join(' '))}

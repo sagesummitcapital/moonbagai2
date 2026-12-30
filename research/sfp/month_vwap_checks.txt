@@ -1,0 +1,69 @@
+L up/low | base                    pre 0.60/408 t3.9     2026 0.38/116 t1.2
+L up/low | 3 closes                pre 0.26/648 t2.1     2026 0.30/165 t1.2
+L up/low | 5 closes                pre 0.43/530 t3.1     2026 0.29/142 t1.1
+L up/low | 12 closes               pre 0.61/322 t3.6     2026 0.43/103 t1.3
+L up/low | 18 closes               pre 0.64/212 t3.3     2026 0.55/78 t1.4
+L up/low | anchor month15          pre 0.05/457 t0.4     2026 0.22/140 t0.6
+L up/low | anchor roll30           pre 0.21/259 t1.5     2026 0.74/82 t2.5
+L up/low | after day 7             pre 0.25/272 t1.5     2026 0.31/108 t0.9
+L up/low | 2h late                 pre 0.58/411 t3.9     2026 0.33/116 t1.2
+L up/low | wick 2R 120h            pre 0.43/434 t3.9     2026 0.33/121 t1.4
+L up/low | wick 2R 240h            pre 0.47/410 t3.9     2026 0.29/116 t1.1
+L up/low | wick 4R 240h            pre 0.66/406 t3.8     2026 0.40/116 t1.2
+L up/low | 5% 2R 120h              pre 0.42/444 t3.5     2026 0.25/127 t0.9
+L up/low | 5% 3R 240h              pre 0.60/432 t3.5     2026 0.41/123 t1.1
+L up/low | 5% 4R 240h              pre 0.75/432 t3.5     2026 0.58/123 t1.3
+L btc+15 | base                    pre 0.43/265 t3.0     2026 1.20/45 t3.5
+L btc+15 | 3 closes                pre 0.45/500 t4.2     2026 1.18/77 t4.2
+L btc+15 | 5 closes                pre 0.46/373 t3.6     2026 1.22/64 t4.2
+L btc+15 | 12 closes               pre 0.46/207 t2.8     2026 1.09/34 t2.4
+L btc+15 | 18 closes               pre 0.64/134 t3.1     2026 1.36/22 t3.2
+L btc+15 | anchor month15          pre 0.43/316 t3.5     2026 1.07/58 t2.0
+L btc+15 | anchor roll30           pre 0.60/154 t4.4     2026 1.23/37 t3.1
+L btc+15 | after day 7             pre 0.40/207 t2.3     2026 1.05/32 t2.3
+L btc+15 | 2h late                 pre 0.50/265 t3.8     2026 1.19/45 t3.6
+L btc+15 | wick 2R 120h            pre 0.39/295 t3.5     2026 0.79/48 t2.9
+L btc+15 | wick 2R 240h            pre 0.41/272 t3.5     2026 0.88/46 t3.2
+L btc+15 | wick 4R 240h            pre 0.45/263 t3.2     2026 1.28/45 t3.2
+L btc+15 | 5% 2R 120h              pre 0.20/318 t1.5     2026 0.72/49 t1.9
+L btc+15 | 5% 3R 240h              pre 0.30/305 t1.7     2026 1.21/47 t2.2
+L btc+15 | 5% 4R 240h              pre 0.37/305 t1.7     2026 1.58/47 t2.5
+S down/high | base                 pre 0.27/258 t1.7     2026 0.58/75 t1.4
+S down/high | 3 closes             pre 0.27/407 t1.9     2026 0.62/150 t1.9
+S down/high | 5 closes             pre 0.28/338 t1.8     2026 0.62/116 t1.7
+S down/high | 12 closes            pre 0.17/208 t1.1     2026 0.09/47 t0.3
+S down/high | 18 closes            pre 0.09/143 t0.6     2026 0.07/21 t0.3
+S down/high | anchor month15       pre 0.22/277 t1.4     2026 0.27/91 t1.0
+S down/high | anchor roll30        pre 0.19/127 t1.0     2026 -0.30/25 t-1.0
+S down/high | after day 7          pre 0.25/205 t1.4     2026 -0.06/42 t-0.3
+S down/high | 2h late              pre 0.29/261 t1.9     2026 0.55/75 t1.4
+S down/high | wick 2R 120h         pre 0.10/275 t1.1     2026 0.34/89 t1.4
+S down/high | wick 2R 240h         pre 0.21/258 t1.5     2026 0.40/75 t1.3
+S down/high | wick 4R 240h         pre 0.26/258 t1.6     2026 0.49/74 t1.3
+S down/high | 5% 2R 120h           pre 0.10/305 t0.8     2026 0.19/95 t0.8
+S down/high | 5% 3R 240h           pre 0.25/303 t1.3     2026 0.32/88 t0.8
+S down/high | 5% 4R 240h           pre 0.31/301 t1.4     2026 0.42/87 t0.8
+all mkts L up/high                 pre -0.00/218 t-0.0   2026 0.37/53 t0.9
+all mkts S up/high                 pre -0.15/305 t-1.6   2026 -0.40/86 t-2.0
+all mkts L up/low                  pre 0.60/408 t3.9     2026 0.38/116 t1.2
+all mkts S up/low                  pre 0.21/567 t2.0     2026 0.17/119 t1.0
+all mkts L chop/high               pre 0.25/104 t1.6     2026 0.06/31 t0.2
+all mkts S chop/high               pre -0.11/106 t-0.7   2026 0.09/34 t0.3
+all mkts L chop/low                pre 0.21/160 t0.9     2026 -0.07/19 t-0.2
+all mkts S chop/low                pre -0.20/208 t-1.5   2026 -0.18/33 t-1.3
+all mkts L down/high               pre -0.06/336 t-0.6   2026 -0.33/111 t-3.8
+all mkts S down/high               pre 0.27/258 t1.7     2026 0.58/75 t1.4
+all mkts L down/low                pre 0.04/370 t0.3     2026 -0.64/40 t-3.7
+all mkts S down/low                pre 0.41/291 t2.2     2026 0.12/46 t0.4
+
+L up/low | base stop median 8.1%
+  1 slot 0.29/91 t1.7 2026 0.30/15 t0.7 win 44% DD 11.5 streak 8 2018 -1.05/2 2019 2.28/4 2020 0.36/10 2021 0.33/9 2022 0.96/4 2023 0.68/9 2024 -0.06/17 2025 -0.04/21 2026 0.30/15
+  2 slot 0.31/167 t2.2 2026 0.36/31 t1.1 win 44% DD 17.6 streak 13 2018 -1.05/2 2019 1.85/5 2020 0.18/18 2021 0.53/16 2022 1.24/7 2023 0.65/21 2024 -0.12/30 2025 0.06/37 2026 0.36/31
+
+L btc+15 | base stop median 8.9%
+  1 slot 0.42/67 t2.3 2026 0.30/5 t0.4 win 52% DD 7.5 streak 4 2017 0.95/4 2018 -1.02/1 2019 0.08/4 2020 0.35/15 2021 0.74/13 2022 2.93/1 2023 0.40/11 2024 0.05/10 2025 0.18/3 2026 0.30/5
+  2 slot 0.38/120 t2.7 2026 0.49/10 t0.9 win 52% DD 8.3 streak 5 2017 1.02/5 2018 -1.02/1 2019 -0.00/7 2020 0.33/27 2021 0.65/21 2022 2.94/2 2023 0.32/21 2024 0.22/19 2025 -0.29/7 2026 0.49/10
+
+S down/high | base stop median 10.7%
+  1 slot 0.14/60 t0.9 2026 0.05/11 t0.1 win 48% DD 10.4 streak 6 2018 -0.16/5 2019 0.33/2 2020 0.46/4 2021 0.93/7 2022 -0.20/10 2023 -0.63/4 2024 -0.54/8 2025 0.97/9 2026 0.05/11
+  2 slot 0.15/101 t0.9 2026 0.20/19 t0.5 win 43% DD 15.6 streak 10 2018 -0.40/7 2019 0.22/3 2020 -0.23/9 2021 0.96/11 2022 -0.12/17 2023 -0.78/6 2024 -0.41/13 2025 1.04/16 2026 0.20/19
