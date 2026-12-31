@@ -1,12 +1,13 @@
 // Login gate, powered by Clerk.
 //   /dashboard/*  private owner desk (owner allowlist checked again in app/dashboard/layout.tsx)
+//   /evals/*  private prop-eval tool (owner + invited family; checked again in lib/evals/server.ts)
 //   /app/*, /welcome  member area (launch phase 2): any signed-in member; plan checks live in getMember()
 // The public landing page, waitlist, the Stripe webhook and the Claude/Grok API (/api/moonbag/*,
 // protected by its own API keys) are NOT gated here.
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-const isPrivate = createRouteMatcher(["/dashboard(.*)", "/app(.*)", "/welcome(.*)"]);
+const isPrivate = createRouteMatcher(["/dashboard(.*)", "/app(.*)", "/welcome(.*)", "/evals(.*)"]);
 
 const withClerk = clerkMiddleware(async (auth, req) => {
   if (!isPrivate(req)) return;
@@ -33,7 +34,7 @@ export default function middleware(req: NextRequest, ev: NextFetchEvent) {
 export const config = {
   // Clerk must run on every route that reads the signed-in user, including the checkout and portal APIs.
   matcher: [
-    "/dashboard/:path*", "/app/:path*", "/welcome/:path*",
+    "/dashboard/:path*", "/app/:path*", "/welcome/:path*", "/evals/:path*",
     "/sign-in/:path*", "/sign-up/:path*",
     "/api/stripe/checkout", "/api/stripe/portal",
     "/go/:path*", // public partner-link redirect; Clerk runs only so the click can carry the member id

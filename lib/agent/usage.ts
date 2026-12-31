@@ -2,7 +2,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 /** Records one call if the member is under both caps. Returns the usage row id, or null when a cap is hit. */
-export async function takeQuota(memberId: string, channel: "ask" | "api" | "mcp", perMin: number, perDay: number): Promise<number | null> {
+export async function takeQuota(memberId: string, channel: "ask" | "api" | "mcp" | "evals", perMin: number, perDay: number): Promise<number | null> {
   const r = await supabaseAdmin().rpc("member_agent_take", { p_member: memberId, p_channel: channel, p_per_min: perMin, p_per_day: perDay });
   if (r.error) throw new Error(`member_agent_take: ${r.error.message}`);
   return r.data == null ? null : Number(r.data);

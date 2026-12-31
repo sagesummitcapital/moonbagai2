@@ -9,3 +9,4 @@ date | paper R (n) | limit R (n) | over-limit R (n) | his R (n) / $ | top idea
 2026-12-27 | -17.43 (41) | 0 (0) | 0 (0) | 0 (0) / $0 | Switch rf1h_pump off when BTC's 30-day drop ends (about Jan 2); new: keep lab-only fb4h_long out of the eligible list
 2026-12-28 | -17.42 (42) | 0 (0) | 0 (0) | 0 (0) / $0 | Make hold to 2R the starting point for the +1R exit helper (CR-184); half off at +1R tested about 0.1R per trade worse
 2026-12-29 | -7.02 (54) | -2.06 (2) | 0 (0) | 0 (0) / $0 | Stop sending rf1h_pump while BTC is up over 14 days: none of its 35 test trades came in that market
+2026-12-30 | -41.69 (95) | -4.07 (4) | 0 (0) | +0.09 (2) / +$20.92 | Feed the rating and EV honest numbers: exact market type blended with the live record (rating failed to rank R at 30 graded)
