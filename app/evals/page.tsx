@@ -81,7 +81,7 @@ export default async function EvalsPage({ searchParams }: { searchParams: { e?: 
       {(st.need === "start" || st.need === "balance") && <Balance first={st.need === "start"} sure={sure} tradeOpen={!st.flat} />}
       {(st.payoutReady || payouts.length > 0) && <Payouts st={st} acct={acct} payouts={payouts} />}
       {/* One order at a time: the next one is sized after this one is placed or skipped, so two can never share the same room. */}
-      {offers.slice(0, 1).map((o) => <OfferCard key={o.signal_id} o={o} />)}
+      {offers.slice(0, 1).map((o) => <OfferCard key={o.ref} o={o} />)}
       {st.status === "OPEN" && !st.reason && offers.length === 0 && (
         <Card><H>No trade right now</H><p className="text-[14px] text-white/60">Nothing passes the rules at the moment. That is normal, and some days have none. Check back later.</p></Card>
       )}
@@ -158,8 +158,8 @@ function OfferCard({ o }: { o: Offer }) {
       <p className="mt-1 text-[12px] text-white/40">{z.why} {o.coin} was {px(o.price)} at the last update.</p>
       <p className="mt-4 rounded-2xl bg-black/40 px-4 py-3 text-[14px] text-white/80">Place this exact order in the Breakout Terminal with the stop-loss and take-profit attached.</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <form action={placeCard}><input type="hidden" name="signal_id" value={o.signal_id} /><input type="hidden" name="qty" value={z.qty} /><Go kind="main">I placed it</Go></form>
-        <form action={skipCard}><input type="hidden" name="signal_id" value={o.signal_id} /><Go kind="quiet">Skip</Go></form>
+        <form action={placeCard}><input type="hidden" name="ref" value={o.ref} /><input type="hidden" name="qty" value={z.qty} /><Go kind="main">I placed it</Go></form>
+        <form action={skipCard}><input type="hidden" name="ref" value={o.ref} /><Go kind="quiet">Skip</Go></form>
       </div>
     </Card>
   );

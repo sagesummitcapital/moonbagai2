@@ -59,7 +59,7 @@ export async function runLinkTool(memberId: string, name: string): Promise<unkno
     const r = await supabaseAdmin().from("evals_alerts").select("kind,text,trade,created_at").eq("account_id", acct.id)
       .gt("created_at", new Date(Date.now() - 48 * 3_600_000).toISOString()).order("created_at", { ascending: false }).limit(50);
     if (r.error) throw new Error("Alerts couldn't be read.");
-    return { as_of, alerts: r.data };
+    return { as_of, alerts: (r.data ?? []).map((x) => ({ at: x.created_at, kind: x.kind, text: x.text, trade: publicTrade(x.trade) })) };
   }
   const { state: s, cards } = await loadBook(acct);
   if (name === "my_account") {
@@ -80,6 +80,13 @@ export async function runLinkTool(memberId: string, name: string): Promise<unkno
   };
 }
 
+/** What a trade looks like outside the server: the internal signal id contains the strategy key, so it is dropped. */
+function publicTrade(trade: unknown) {
+  if (!trade || typeof trade !== "object") return null;
+  const { signal_id: _private, ...rest } = trade as Record<string, unknown>;
+  return rest;
+}
+
 /** Posts one alert to the person's AI. Returns null when it was accepted, or what went wrong. */
 export async function postAlert(url: string, hookKey: string | null, a: { kind: string; text: string; trade?: unknown }): Promise<string | null> {
   let safe: string;
@@ -88,7 +95,7 @@ export async function postAlert(url: string, hookKey: string | null, a: { kind: 
     const r = await fetch(safe, {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(5000),
       headers: { "Content-Type": "application/json", ...(hookKey ? { Authorization: `Bearer ${hookKey}` } : {}) },
-      body: JSON.stringify({ event: "trade.alert", kind: a.kind, text: a.text, trade: a.trade ?? null, sent_at: new Date().toISOString(), app: "https://www.moonbag.ai/evals", note: "Suggestion only. You decide on and place every trade yourself." }),
+      body: JSON.stringify({ event: "trade.alert", kind: a.kind, text: a.text, trade: publicTrade(a.trade), sent_at: new Date().toISOString(), app: "https://www.moonbag.ai/evals", note: "Suggestion only. You decide on and place every trade yourself." }),
     });
     return r.status >= 200 && r.status < 300 ? null : `Their server replied ${r.status}.`;
   } catch (e) {

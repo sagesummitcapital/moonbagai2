@@ -169,3 +169,7 @@ test("alerts: place, cancel, touched, expiry, missing stop, result, balance; eac
   assert.deepEqual(kinds([], { S9: { status: "pending", cancel: null } }, s, null, old), []);
   assert.deepEqual(kinds([], { S9: { status: "expired", cancel: "the setup is over" } }, s, null, old), ["gone"]);
 });
+
+test("reaching the exact target passes on every plan and size", () => {
+  for (const p of PLANS) assert.equal(st([proof("2027-01-10T14:00:00Z", (p.size * (100 + p.targetPct)) / 100)], [], plan(p.key, p.size)).passReady, true, p.name);
+});

@@ -20,10 +20,11 @@ export default async function ConnectAi() {
         <H right={c?.hook_url ? <span className={`chip ${c.last_error ? "chip-down" : "chip-up"}`}>{c.last_error ? "Not getting through" : "On"}</span> : undefined}>Trade alerts</H>
         <p className="mb-4 text-[14px] leading-relaxed text-white/65">Your AI gets a message when there is an order to place, when to cancel one, when the price reaches your limit, before an order expires, and when a trade looks finished. It checks every 5 minutes.</p>
         <ol className="mb-4 list-decimal space-y-1.5 pl-5 text-[14px] text-white/65">
-          <li>In Grok or your AI app, make an automation that starts from a webhook. It gives you an address, and often a key.</li>
+          <li>In the app where your Grok or other AI runs, make an automation that starts from a webhook (Cursor, Zapier and n8n have this). It gives you an address, and often a key.</li>
           <li>Tell it: &ldquo;When a message arrives, send me its text as a notification, word for word.&rdquo;</li>
           <li>Paste the address and key here.</li>
         </ol>
+        <p className="mb-4 text-[13px] text-white/50">No webhooks in your app? Use the private link below and set a repeating task: &ldquo;Check my Moonbag alerts and tell me anything new.&rdquo;</p>
         {c?.hook_url && <p className="mb-3 text-[13px] text-white/50">Sending to {new URL(c.hook_url).host}. {c.last_error ? c.last_error : `Last alert: ${c.last_sent_at ? when(c.last_sent_at) : "none yet"}.`}</p>}
         <HookForm has={Boolean(c?.hook_url)} />
       </Card>

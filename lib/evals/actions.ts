@@ -101,7 +101,7 @@ export async function sendBalance(form: FormData) {
 export async function placeCard(form: FormData) {
   const { acct } = await mine();
   const { cards, state } = await loadBook(acct);
-  const o = (await getOffers(acct, state, cards)).find((x) => x.signal_id === String(form.get("signal_id")));
+  const o = (await getOffers(acct, state, cards)).find((x) => x.ref === String(form.get("ref")));
   if (!o) back("?e=gone");
   if (Number(form.get("qty")) !== o!.size.qty) back("?e=changed");
   if (!(await lock(acct))) back("?e=busy");
@@ -116,7 +116,7 @@ export async function placeCard(form: FormData) {
 export async function skipCard(form: FormData) {
   const { acct } = await mine();
   const { cards, state } = await loadBook(acct);
-  const o = (await getOffers(acct, state, cards)).find((x) => x.signal_id === String(form.get("signal_id")));
+  const o = (await getOffers(acct, state, cards)).find((x) => x.ref === String(form.get("ref")));
   if (o) {
     const z = o.size;
     await supabaseAdmin().from("evals_cards").insert({

@@ -97,7 +97,8 @@ export function planState(acct: Account, proofs: Proof[], cards: CardRow[], now:
   const last = ok[ok.length - 1] ?? null;
   const newest = [...proofs].sort((a, b) => t(b.created_at) - t(a.created_at))[0] ?? null;
 
-  const target = start * (1 + plan.targetPct / 100), floor = start * (1 - plan.maxDdPct / 100);
+  const cents = (v: number) => Math.round(v * 100) / 100; // 25,000 × 1.12 is 28,000.000000000004 in floating point: a pass at exactly the target must count
+  const target = cents(start * (1 + plan.targetPct / 100)), floor = cents(start * (1 - plan.maxDdPct / 100));
   const openWorst = working.reduce((s, c) => s + worstCase(c), 0);
   const flat = !cards.some((c) => c.status === "filled");
   const base: State = {
@@ -222,6 +223,7 @@ const LEAD: Record<AlertKind, string> = {
   result: "RESULT", balance: "BALANCE NEEDED", passed: "PASSED", payout: "PAYOUT READY",
 };
 const EXPIRY_NOTICE = 60 * 60_000;
+const when = (iso: string) => `${new Date(iso).toLocaleString("en-US", { timeZone: "America/Phoenix", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} Arizona time`;
 
 /** Everything this person should hear about right now. The caller drops keys it already sent. `sent`: earlier PLACE alerts nobody acted on. */
 export function buildAlerts(acct: Account, st: State, cards: AlertCard[], offer: AlertOffer | null, sent: Sent[],
@@ -253,7 +255,7 @@ export function buildAlerts(acct: Account, st: State, cards: AlertCard[], offer:
   if (st.need === "start" || st.need === "balance") add("balance", day, "send today's balance in the app. No new trades are sent until you do.");
   if (offer) {
     const z = offer.size;
-    add("place", `${offer.signal_id}:${z.qty}`, `${offer.coin} ${offer.side === "long" ? "BUY (long)" : "SELL (short)"} ${z.qty} at ${z.entry}. Stop ${z.stop}. Target ${z.tp}. Loses ${usd(z.riskUsd)} if stopped, makes ${usd(z.winUsd)} at the target. Good until ${offer.good_until}. Place it on Breakout with the stop and target attached, then tap "I placed it" in the app.`,
+    add("place", `${offer.signal_id}:${z.qty}`, `${offer.coin} ${offer.side === "long" ? "BUY (long)" : "SELL (short)"} ${z.qty} at ${z.entry}. Stop ${z.stop}. Target ${z.tp}. Loses ${usd(z.riskUsd)} if stopped, makes ${usd(z.winUsd)} at the target. Good until ${when(offer.good_until)}. Place it on Breakout with the stop and target attached, then tap "I placed it" in the app.`,
       { signal_id: offer.signal_id, coin: offer.coin, side: offer.side, entry: z.entry, stop: z.stop, target: z.tp, qty: z.qty, risk_usd: z.riskUsd, good_until: offer.good_until });
   }
   return out;

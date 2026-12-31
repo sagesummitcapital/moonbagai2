@@ -23,7 +23,10 @@ type Candidate = {
   price: number; test_n: number | null; test_r: number | null; live_n: number; live_r: number | null; lev: number;
 };
 /** What the page may show. No strategy name or key: those stay private. */
-export type Offer = { signal_id: string; coin: string; side: "long" | "short"; good_until: string; price: number; record: string; size: Sized };
+export type Offer = { ref: string; coin: string; side: "long" | "short"; good_until: string; price: number; record: string; size: Sized };
+
+/** Server side only: signal ids contain the strategy key, so the page and the alerts carry `ref` instead. */
+export type Found = Offer & { signal_id: string; strategy_key: string };
 
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export const newToken = () => randomBytes(24).toString("base64url");
@@ -87,7 +90,7 @@ function recordLine(c: Candidate): string {
 }
 
 /** Setups this account can take now, sized for it. Skipped, used and same-coin setups are left out. */
-export async function getOffers(acct: AccountRow, st: State, cards: CardDb[]): Promise<(Offer & { strategy_key: string })[]> {
+export async function getOffers(acct: AccountRow, st: State, cards: CardDb[]): Promise<Found[]> {
   if (st.status !== "OPEN" || st.reason) return [];
   const db = supabaseAdmin();
   const ref = await db.rpc("evals_pause_refresh"); // must run before the candidates: it takes losing strategies out
@@ -95,11 +98,11 @@ export async function getOffers(acct: AccountRow, st: State, cards: CardDb[]): P
   const [list, red] = await Promise.all([db.rpc("evals_candidates"), redDay()]);
   const seen = new Set(cards.map((c) => c.signal_id));
   const busy = new Set(cards.filter((c) => c.status === "placed" || c.status === "filled").map((c) => c.coin));
-  const out: (Offer & { strategy_key: string })[] = [];
+  const out: Found[] = [];
   for (const c of must(list, "evals candidates") as Candidate[]) {
     if (seen.has(c.signal_id) || busy.has(c.coin)) continue;
     const size = sizeSetup(acct, st, cards, { signal_id: c.signal_id, coin: c.coin, side: c.side, entry: Number(c.entry), stop: Number(c.stop), lev: Number(c.lev) }, red);
-    if (size) out.push({ signal_id: c.signal_id, strategy_key: c.strategy_key, coin: c.coin, side: c.side, good_until: c.valid_until, price: Number(c.price), record: recordLine(c), size });
+    if (size) out.push({ ref: hashToken(c.signal_id).slice(0, 16), signal_id: c.signal_id, strategy_key: c.strategy_key, coin: c.coin, side: c.side, good_until: c.valid_until, price: Number(c.price), record: recordLine(c), size });
   }
   return out;
 }

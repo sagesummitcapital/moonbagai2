@@ -72,7 +72,7 @@ export function BalanceFields({ sure, tradeOpen }: { sure: boolean; tradeOpen: b
   );
 }
 
-const KINDS: [PlanKey, string, string][] = [["classic", "Classic", "Most room for losses"], ["pro", "Pro", "Middle price, higher target"], ["turbo", "Turbo", "Cheapest, least room"]];
+const KINDS: [PlanKey, string, string][] = [["classic", "Classic", "Most room for losses"], ["pro", "Pro", "Middle ground"], ["turbo", "Turbo", "Cheapest, least room"]];
 const usd0 = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
 const pick = (on: boolean) => `press rounded-2xl border px-3 py-3 text-left ${on ? "border-accent-green bg-accent-green/10" : "border-white/12 hover:border-white/30"}`;
 
