@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DataNotice } from "../_components/Notice";
 import { Badge, Card, Empty, Expander, Fold, KV, LongText, Mono, Money, Note, PageHeader, RMult, Section, Table, Ticket, TicketField, TicketFoot, TicketHead, TicketRow, Updated, biasGlyph, biasTone, money, whenShort, type Tone } from "../_components/ui";
 import { getPlanState, PRE_TRADE_CHECKLIST, type PlanState } from "@/lib/moonbag/propPlan";
-import { getPropData, getPropCaps, capsLine, lossesToLimit, edgeLines, GROK_PROP_PLAYBOOK, type PropCaps, type DeskEdge, type PropStatus, type PropTrade, type PropDay, type PropRoi, type PropPayout } from "@/lib/moonbag/prop";
+import { getPropData, getPropCaps, capsLine, lossesToLimit, edgeLines, GROK_PROP_PLAYBOOK, type PropCaps, type DeskEdge, type PropStatus, type PropTrade, type PropDay, type PropRoi, type PropPayout, type PropNote } from "@/lib/moonbag/prop";
 import { requireOwner } from "@/lib/auth/owner";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ function Meter({ value, max, tone }: { value: number; max: number; tone: Tone })
 }
 
 const LABEL = "text-[11px] font-medium uppercase tracking-[0.16em] text-white/45";
-const BAND = "border-t border-white/[0.06] px-4 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30 md:px-5";
+const BAND = "border-t border-white/[0.06] px-4 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/35 md:px-5";
 // Room numbers stay white while there is plenty; amber when it is getting thin; rose when it is nearly or fully gone.
 const roomText = (t: Tone) => (t === "red" ? "text-rose-300" : t === "amber" ? "text-amber-200" : "text-white");
 
@@ -96,6 +96,7 @@ function Cockpit({ a, p, gain, targetGain, ddLimit, dailyTone, ddTone, resetPhx 
   const ring = bad ? "border-rose-400/30 bg-rose-400/[0.04]" : open ? "border-accent-green/25 bg-accent-green/[0.03]" : "border-white/[0.08] bg-white/[0.02]";
   const rail = bad ? "bg-rose-400" : open ? "bg-accent-green" : "bg-white/20";
   const HERO = "fig mt-2.5 font-mono font-semibold leading-none";
+  const readAt = new Date().toISOString(); // when this page was drawn — display only
   return (
     <section aria-label="Prop account now" className={`min-w-0 overflow-hidden rounded-2xl border ${ring}`}>
       <div className="relative px-4 py-5 pl-5 md:px-6 md:py-6 md:pl-7">
@@ -199,7 +200,46 @@ function Cockpit({ a, p, gain, targetGain, ddLimit, dailyTone, ddTone, resetPhx 
           </div>
         </>
       )}
+      {/* Panel footer: the clocks every number above depends on (same place as the Today page). */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] px-4 py-2.5 font-mono text-[11.5px] leading-[18px] tabular-nums text-white/45 md:px-5">
+        {p?.snapshot_at && <Updated label="plan uses balance" at={p.snapshot_at} cadenceH={24} verb="snapshot" />}
+        <span className="whitespace-nowrap">firm day resets · <span className="text-white/80">{resetPhx}</span> Phoenix</span>
+        <span className="whitespace-nowrap">page read · <span className="text-white/80">{whenShort(readAt, true)}</span> Phoenix</span>
+      </div>
     </section>
+  );
+}
+
+// How many rows stay in view before the rest folds one tap away (nothing is dropped).
+const SHOW_TRADES = 8;
+const SHOW_DAYS = 7;
+const SHOW_NOTES = 5;
+const DAY_GRID = "grid grid-cols-[minmax(0,1.25fr)_minmax(0,0.6fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1.1fr)] items-baseline gap-x-2";
+
+/** "Earlier … · N more": the older rows of a list, one 40px tap away, at the same width as the rows above them. */
+function More({ label, count, children }: { label: ReactNode; count: number; children: ReactNode }) {
+  return (
+    <details className="group border-t border-white/[0.06]">
+      <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-2 text-[12.5px] text-white/60 hover:text-white [&::-webkit-details-marker]:hidden">
+        <span className="font-mono text-white/40 transition group-open:rotate-90" aria-hidden>›</span>
+        <span>{label}</span>
+        <span className="font-mono text-[11.5px] tabular-nums text-white/40">· {count} more</span>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+/** One firm day in the Daily log: same five columns as before, fixed widths so the folded older days line up with the recent ones. */
+function DayRow({ d }: { d: PropDay }) {
+  return (
+    <li className={`${DAY_GRID} border-b border-white/[0.05] py-2 font-mono text-[12.5px] tabular-nums text-white/80 last:border-b-0`}>
+      <span className="whitespace-nowrap">{d.day_utc}</span>
+      <span className="text-right">{d.trades}</span>
+      <span className="text-right"><Money v={d.day_pnl} /></span>
+      <span className="text-right">{d.day_pct != null ? pct(n(d.day_pct), 2) : "—"}</span>
+      <span className="text-right text-white/60">{money(d.daily_limit_usd)}</span>
+    </li>
   );
 }
 
@@ -241,8 +281,10 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
   const risk05 = n(a.risk_low_usd);
   const winsToPass = (r: number) => (r > 0 && a.to_target != null ? Math.ceil(n(a.to_target) / r) : null);
   const breached = a.stage === "breached";
+  // A breached or closed account with nothing open is a closed book: kept whole, one tap away, so the live account leads the page.
+  const shelved = (breached || a.stage === "closed") && live.length === 0 && n(a.open_trades) === 0;
 
-  return (
+  const body = (
     <div className="space-y-5">
       <PageHeader
         title={a.firm}
@@ -255,7 +297,9 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
       <Stepper stage={a.stage} />
 
       <Card title="Trades" right={<Mono>{a.trades} total · {a.open_trades} open{a.total_r != null ? ` · ${n(a.total_r) > 0 ? "+" : ""}${n(a.total_r).toFixed(2)}R · win ${pct(n(a.win_pct), 0)}` : ""}</Mono>}
-        sub={flagged.length ? `${flagged.length} trade(s) with firm flags` : "Tell Grok each fill (with a screenshot) and he logs it here."}>
+        sub={flagged.length
+          ? <span className="inline-flex items-center gap-2 font-semibold text-rose-300"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" aria-hidden />{flagged.length} trade(s) with firm flags — marked in rose below</span>
+          : "Tell Grok each fill (with a screenshot) and he logs it here."}>
         {/* Open prop trades read like every other ticket on the desk. Same rows as the list below — nothing new is decided here. */}
         {live.length > 0 && (
           <div className="mb-4 grid gap-3 md:grid-cols-2">
@@ -280,9 +324,19 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
             ))}
           </div>
         )}
-        {mine.length > 0 && <ul className="md:hidden">{mine.map((t) => <TradeLine key={t.trade_id} t={t} />)}</ul>}
+        {mine.length > 0 && (
+          <div className="md:hidden">
+            <ul>{mine.slice(0, SHOW_TRADES).map((t) => <TradeLine key={t.trade_id} t={t} />)}</ul>
+            {mine.length > SHOW_TRADES && (
+              <More label="Earlier trades" count={mine.length - SHOW_TRADES}>
+                <ul>{mine.slice(SHOW_TRADES).map((t) => <TradeLine key={t.trade_id} t={t} />)}</ul>
+              </More>
+            )}
+          </div>
+        )}
         <div className={mine.length > 0 ? "hidden md:block" : ""}>
         <Table
+          maxHeight={mine.length > SHOW_TRADES ? 400 : undefined}
           head={["Opened", "Symbol", "Side", "Lev", "Risk", "Risk %", "R", "Status", "Firm flags", "Note"]}
           align={["l", "l", "l", "r", "r", "r", "r", "l", "l", "l"]}
           empty="No prop trades yet. Tell Grok each fill and he logs it here."
@@ -299,24 +353,24 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
             t.guidance_note ? <span className="text-white/50">{t.guidance_note}</span> : "",
           ])}
         />
+        {mine.length > SHOW_TRADES && <p className="mt-2 font-mono text-[11.5px] tabular-nums text-white/40">{mine.length} trades, newest first · scroll inside the list for earlier ones</p>}
         </div>
       </Card>
 
       <Card title="Daily log" sub="The firm's trading days (they reset at 5:30 PM Phoenix). Daily limit is 3% of the balance that day started with.">
-        <Table
-          dense
-          minWidth={0}
-          head={["Firm day", "Trades", "P&L", "P&L %", "Limit"]}
-          align={["l", "r", "r", "r", "r"]}
-          empty="No trading days yet."
-          rows={myDays.map((d) => [
-            <span key="d" className="whitespace-nowrap font-mono tabular-nums">{d.day_utc}</span>,
-            d.trades,
-            <span key="p" className={n(d.day_pnl) >= 0 ? "text-accent-green" : "text-rose-300"}>{money(d.day_pnl)}</span>,
-            d.day_pct != null ? pct(n(d.day_pct), 2) : "—",
-            money(d.daily_limit_usd),
-          ])}
-        />
+        {myDays.length === 0 ? <Empty>No trading days yet.</Empty> : (
+          <>
+            <div className={`${DAY_GRID} border-b border-white/[0.1] pb-2 text-[11px] font-medium uppercase tracking-[0.1em] text-white/40`}>
+              <span>Firm day</span><span className="text-right">Trades</span><span className="text-right">P&amp;L</span><span className="text-right">P&amp;L %</span><span className="text-right">Limit</span>
+            </div>
+            <ul>{myDays.slice(0, SHOW_DAYS).map((d) => <DayRow key={d.day_utc} d={d} />)}</ul>
+            {myDays.length > SHOW_DAYS && (
+              <More label="Earlier days" count={myDays.length - SHOW_DAYS}>
+                <ul>{myDays.slice(SHOW_DAYS).map((d) => <DayRow key={d.day_utc} d={d} />)}</ul>
+              </More>
+            )}
+          </>
+        )}
       </Card>
       <div className="grid items-start gap-3 lg:grid-cols-2">
         <Fold title="Firm rules" sub="Hard limits. Breaking any one fails the account.">
@@ -383,13 +437,30 @@ function AccountView({ a, trades, days, edge, caps, plan }: { a: PropStatus; tra
       {a.notes && <Fold title="Account notes"><LongText text={a.notes} /></Fold>}
     </div>
   );
+  if (!shelved) return body;
+  return (
+    <Fold
+      title={<>{a.firm} · {a.program}</>}
+      count={a.wallet_name ?? a.account_id}
+      right={<><Badge tone={breached ? "red" : "gray"} dot>{a.stage}</Badge><Updated label="snapshot" at={a.last_snapshot_at} cadenceH={24} verb="taken" /></>}
+      sub="Closed book — no open trades and nothing to place here. Its limits, trades, daily log and rules are all kept below."
+    >
+      {body}
+    </Fold>
+  );
 }
 
 /** Fees against payouts since the Dec 3 $10K eval (CR-169). The one number that says whether the plan is working. */
 function Scoreboard({ r, payouts }: { r: PropRoi; payouts: PropPayout[] }) {
   return (
-    <Card title="ROI scoreboard" sub="Eval fees against payouts received, counted from the Dec 3 $10K eval." right={<Mono>{r.evals} evals · {r.failed} failed · {r.passed} passed · {r.running} running</Mono>}>
-      <div className="overflow-hidden">
+    <Fold
+      open
+      title="ROI scoreboard"
+      right={<span className="flex flex-wrap items-baseline justify-end gap-x-2 font-mono tabular-nums"><span className="text-white/45">net</span><span className="text-[13.5px] font-semibold"><Money v={r.net} /></span><span className="whitespace-nowrap text-white/45">· still to cover {money(r.to_cover)}</span></span>}
+      sub="Eval fees against payouts received, counted from the Dec 3 $10K eval."
+    >
+      <div className="mb-3"><Mono>{r.evals} evals · {r.failed} failed · {r.passed} passed · {r.running} running</Mono></div>
+      <div className="overflow-hidden border-b border-white/[0.06]">
         <div className="-ml-px -mt-px grid grid-cols-2 lg:grid-cols-4">
           <Gauge k="Net" v={<Money v={r.net} />} sub={r.roi_pct != null ? `ROI ${r.roi_pct}%` : undefined} />
           <Gauge k="Fees paid" v={money(r.fees)} />
@@ -398,10 +469,27 @@ function Scoreboard({ r, payouts }: { r: PropRoi; payouts: PropPayout[] }) {
         </div>
       </div>
       {payouts.length > 0 && (
+        <div className="mt-3">
         <Table dense minWidth={0} head={["Requested", "Account", "Your share", "Status"]} align={["l", "l", "r", "l"]}
-          rows={payouts.map((p) => [whenShort(p.requested_at), p.account_id, money(p.net), p.paid_at ? "received" : "on the way"])} />
+          rows={payouts.map((p) => [whenShort(p.requested_at), p.account_id, money(p.net), p.paid_at ? `received ${whenShort(p.paid_at)}` : "on the way"])} />
+        </div>
       )}
-    </Card>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px] leading-[18px] tabular-nums text-white/45">
+        <span className="whitespace-nowrap">counted at page read · <span className="text-white/80">{whenShort(new Date().toISOString(), true)}</span> Phoenix</span>
+        {payouts.length > 0 && <span className="whitespace-nowrap">newest payout request · <span className="text-white/80">{whenShort(payouts[0].requested_at)}</span></span>}
+      </div>
+    </Fold>
+  );
+}
+
+function JournalNote({ j }: { j: PropNote }) {
+  return (
+    <li className="border-b border-white/[0.05] pb-3 last:border-b-0">
+      <div className="mb-1 flex flex-wrap items-center gap-2 text-[12px] text-white/45">
+        <Mono>#{j.id}</Mono><span>{j.author}</span><span>{whenShort(j.created_at)}</span>
+      </div>
+      <LongText text={j.body} max={260} />
+    </li>
   );
 }
 
@@ -423,18 +511,18 @@ export default async function PropPage() {
         </Fold>
       )}
       {data && (
-        <Card title="Prop journal" sub="Desk notes about the prop account (Breakout / prop firm mentions).">
+        <Card title="Prop journal" right={<Mono>{data.notes.length} notes · newest first</Mono>} sub="Desk notes about the prop account (Breakout / prop firm mentions).">
           {data.notes.length ? (
-            <ul className="space-y-3">
-              {data.notes.map((j) => (
-                <li key={j.id} className="border-b border-white/[0.05] pb-3 last:border-b-0">
-                  <div className="mb-1 flex flex-wrap items-center gap-2 text-[12px] text-white/45">
-                    <Mono>#{j.id}</Mono><span>{j.author}</span><span>{whenShort(j.created_at)}</span>
-                  </div>
-                  <LongText text={j.body} max={260} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="space-y-3">{data.notes.slice(0, SHOW_NOTES).map((j) => <JournalNote key={j.id} j={j} />)}</ul>
+              {data.notes.length > SHOW_NOTES && (
+                <div className="mt-3">
+                  <More label="Earlier notes" count={data.notes.length - SHOW_NOTES}>
+                    <ul className="space-y-3 pt-1">{data.notes.slice(SHOW_NOTES).map((j) => <JournalNote key={j.id} j={j} />)}</ul>
+                  </More>
+                </div>
+              )}
+            </>
           ) : <Empty>No prop notes yet.</Empty>}
         </Card>
       )}

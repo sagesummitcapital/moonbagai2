@@ -30,7 +30,7 @@ function Field({ label, children, hint }: { label: ReactNode; children: ReactNod
     </label>
   );
 }
-const INPUT = "w-full rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[13px] text-white outline-none focus:border-accent-cyan/50";
+const INPUT = "w-full rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 min-h-[40px] font-mono text-[13px] text-white outline-none focus:border-accent-cyan/50";
 
 function NumIn({ v, on, step = 1, min }: { v: number; on: (n: number) => void; step?: number; min?: number }) {
   return <input type="number" className={INPUT} value={Number.isFinite(v) ? v : ""} step={step} min={min} onChange={(e) => on(Number(e.target.value))} />;
@@ -111,9 +111,16 @@ export default function PropSimulator({ pools }: { pools: SimPools }) {
 
   const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   const target = rules.start * (rules.targetPct / 100);
+  const asOf = new Date(pools.as_of).toLocaleString("en-US", { timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short" });
 
   return (
     <div className="space-y-5">
+      {/* The clock for every result on this page: when the trade pools were read. Always on screen, not only after a run. */}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11.5px] leading-[18px] tabular-nums text-white/45">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-cyan" aria-hidden />
+        <span>Data: trade results as of <span className="text-white/80">{asOf}</span> Phoenix</span>
+        <span className="text-white/35">· research only, changes nothing on the live account</span>
+      </p>
       <Card title="1 · The account and its rules" sub="Filled from the prop account on file. Change any number to test a different program (for example the 50K eval).">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Field label="Account">
@@ -144,7 +151,7 @@ export default function PropSimulator({ pools }: { pools: SimPools }) {
         <div className="mb-3 flex flex-wrap gap-2">
           {(Object.keys(SOURCE_LABEL) as Source[]).map((s) => (
             <button key={s} type="button" onClick={() => setSource(s)}
-              className={`rounded-full border px-3 py-1 text-[12.5px] ${source === s ? "border-accent-cyan/50 bg-accent-cyan/[0.12] text-accent-cyan" : "border-white/10 text-white/60 hover:text-white"}`}>
+              className={`inline-flex min-h-[40px] items-center rounded-full border px-3.5 text-[12.5px] ${source === s ? "border-accent-cyan/50 bg-accent-cyan/[0.12] text-accent-cyan" : "border-white/10 text-white/60 hover:text-white"}`}>
               {SOURCE_LABEL[s]}
             </button>
           ))}
@@ -200,7 +207,7 @@ export default function PropSimulator({ pools }: { pools: SimPools }) {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" disabled={stats.tooFew} onClick={() => setRan({ key })}
-            className="rounded-lg bg-accent-cyan px-4 py-2 text-[13.5px] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-40">
+            className="min-h-[40px] rounded-lg bg-accent-cyan px-4 py-2 text-[13.5px] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-40">
             Run simulation
           </button>
           <span className="text-[12.5px] text-white/55">
